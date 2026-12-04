@@ -23,7 +23,7 @@ SmugMug folder (galleries, photos, sizes, captions, camera data) into `src/data/
 ## Adding a story
 1. Upload its photos to a SmugMug folder, one gallery per part of the trip.
 2. Add the folder to `src/data/collections.json` and the story HTML to `src/stories/<slug>.html`.
-3. Add an entry to `src/data/stories.json` (slug, title, place, dates, published, dek, cover photo number, coverAlt, chapters).
+3. Add an entry to `src/data/stories.json` (slug, title, place, dates, `trip` = the first day of the trip as YYYY-MM-DD, published, dek, cover photo number, coverAlt, chapters). Stories, the home page and the galleries list the newest trip first, by `trip`.
 4. Preview, get approval, then merge to `main`.
 
 ## Run locally
