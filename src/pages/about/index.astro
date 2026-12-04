@@ -53,8 +53,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     {sunset && (
       <figure class="ab-wide">
-        <img src={sunset.src} srcset={sunset.srcset} sizes="100vw" width={sunset.w} height={sunset.h} loading="lazy" alt="Sunset over the Chicago skyline" />
-        <figcaption class="wrap">Chicago sunset, named Best Sunset Photo by Chicago Magazine</figcaption>
+        <img src={sunset.src} srcset={sunset.srcset} sizes="100vw" width={sunset.w} height={sunset.h} loading="lazy" alt="Chicago Harbor Lighthouse at sunset, with the moon over Lake Michigan" />
+        <figcaption class="wrap">Chicago Harbor Lighthouse at sunset, named Best Sunset Photo by Chicago Magazine</figcaption>
       </figure>
     )}
 
@@ -112,13 +112,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .ab-cta a{color:var(--accent);text-decoration:none}
   .ab-wide{margin:72px 0}
   .ab-wide img{width:100%;max-height:78vh;object-fit:cover}
-  .ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;border-top:1px solid var(--rule);padding-top:56px;margin-top:56px}
+  .ab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;border-top:1px solid var(--rule);padding-top:56px;margin-top:56px}
   .ab-wide + .ab-grid{margin-top:0}
   .ab-list{list-style:none;margin:0;padding:0}
   .ab-list li{border-top:1px solid var(--rule);padding:14px 0;color:var(--ink-2);font-size:17px;line-height:1.5}
   .ab-list b{color:var(--ink);font-weight:600}
   .ab-list a,.ab-grid p a{color:var(--accent)}
-  .ab-side{margin:0}
+  .ab-side{margin:0;min-width:0}
+  .ab-side img{width:100%}
   .ab-quiet{font-size:16px;color:var(--muted) !important}
   @media (max-width:860px){
     .ab-hero{grid-template-columns:1fr;gap:28px;padding-top:24px}

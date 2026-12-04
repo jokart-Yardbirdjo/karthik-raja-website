@@ -46,7 +46,7 @@ const shopExt = !!site.shopUrl;
         <a href={`${base}/stories/`} aria-current={current === 'stories' ? 'page' : undefined}>Stories</a>
         <a href={`${base}/galleries/`} aria-current={current === 'galleries' ? 'page' : undefined}>Galleries</a>
         <a href={shopHref} aria-current={current === 'shop' ? 'page' : undefined} target={shopExt ? '_blank' : undefined} rel={shopExt ? 'noopener' : undefined}>Shop</a>
-        <a href={`${base}/about/`} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+        <a class="nav-about" href={`${base}/about/`} aria-current={current === 'about' ? 'page' : undefined}>About</a>
         <a class="nav-search" href={`${base}/search/`} aria-label="Search" title="Search" aria-current={Astro.url.pathname.includes('/search/') ? 'page' : undefined}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21" stroke-linecap="round"/></svg></a>
         <Instagram />
       </nav>
