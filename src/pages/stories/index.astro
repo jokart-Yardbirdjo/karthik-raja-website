@@ -1,0 +1,15 @@
+---
+import Site from '../../layouts/Site.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import stories from '../../data/stories.json';
+const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
+---
+<Site title="Stories" current="stories">
+  <div class="wrap">
+    <h1 class="page-title"><em>Stories</em></h1>
+    <p class="lede">Long-form travel writing, one trip at a time.</p>
+    <div class="cards">
+      {sorted.map((s) => <StoryCard story={s} />)}
+    </div>
+  </div>
+</Site>

@@ -1,0 +1,9 @@
+---
+const { story } = Astro.props;
+---
+<a class="card" href={`/stories/${story.slug}/`}>
+  <div class="ph"><img src={story.coverSmall} alt={story.coverAlt} loading="lazy" decoding="async" width="900" height="600"></div>
+  <p class="meta">{story.place} · {story.dates} · {story.photos} photographs</p>
+  <h3>{story.title}</h3>
+  <p>{story.dek}</p>
+</a>
