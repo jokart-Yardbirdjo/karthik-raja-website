@@ -1,7 +1,8 @@
 ---
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
-import { collections, storyFor, base } from '../../../lib/galleries.js';
+import Share from '../../../components/Share.astro';
+import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
 export function getStaticPaths() {
   return collections.flatMap((c) => c.galleries.map((g, i) => ({
     params: { collection: c.slug, gallery: g.slug },
@@ -14,7 +15,7 @@ const photos = g.photos;
 const chapters = [...new Set(photos.map((p) => p.chapter).filter((x) => x && x !== 'top'))];
 const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
 ---
-<Site title={`${g.title} · ${c.title}`} current="galleries" description={`${photos.length} photographs: ${g.title}, ${c.title}.`}>
+<Site image={g.cover?.src} title={`${g.title} · ${c.title}`} current="galleries" description={`${photos.length} photographs: ${g.title}, ${c.title}.`}>
   <div class="wrap">
     <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / <a href={`${base}/galleries/${c.slug}/`}>{c.title}</a></p>
     <div class="head">
@@ -31,15 +32,16 @@ const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id ===
     {chapterInfo.length > 0 && (
       <p class="in-story">In the story: {chapterInfo.map((ch, k) => (<>{k > 0 && ' · '}<a href={`${base}/stories/${st.slug}/#${ch.id}`}>{ch.title}</a></>))}</p>
     )}
+    <div class="share-row"><Share url={`${siteUrl}/galleries/${c.slug}/${g.slug}/`} title={`${g.title}: photographs by Karthik Raja`} image={g.cover?.src} label="Share this gallery" /></div>
   </div>
 
   <section class="photos" aria-label="Photographs">
     <div class="jgrid" id="grid" data-lb-group>
       {photos.map((p) => (
-        <a class="ph" href={p.buy} style={`--r:${(p.w / p.h).toFixed(3)}`}
+        <a class="ph" id={`p-${p.key}`} href={p.buy} style={`--r:${(p.w / p.h).toFixed(3)}`}
            data-lb data-full={p.full} data-title={p.title} data-place={p.place}
            data-caption={p.caption} data-camera={p.camera} data-time={p.time}
-           data-buy={p.buy} data-story={p.storyHref ?? undefined}>
+           data-buy={p.buy} data-share={p.share} data-story={p.storyHref ?? undefined}>
           <img src={p.thumb} srcset={p.srcset} sizes={`(max-width:600px) ${Math.round(p.w / p.h * 200)}px, ${Math.round(p.w / p.h * 420)}px`} alt={p.title} width={p.w} height={p.h} loading="lazy" decoding="async" />
           <span class="cap">{p.title}</span>
         </a>
@@ -67,6 +69,7 @@ const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id ===
   .btn:hover{opacity:.8}
   .in-story{font:400 15px/1.6 var(--sans);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:18px;margin:28px 0 0}
   .in-story a{color:var(--accent)}
+  .share-row{margin:24px 0 0}
   .photos{padding:32px 24px 24px}
   .jgrid{display:flex;flex-wrap:wrap;gap:8px}
   .jgrid::after{content:"";flex-grow:999}

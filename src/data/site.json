@@ -3,5 +3,9 @@
   "role": "Photographer & storyteller",
   "shopUrl": "https://www.karthikrajaphotography.com/PrintSale",
   "smugmugUser": "karthikraja",
-  "smugmugSite": "https://www.karthikrajaphotography.com"
+  "smugmugSite": "https://www.karthikrajaphotography.com",
+  "instagram": {
+    "handle": "thekarthikraja.travel",
+    "url": "https://www.instagram.com/thekarthikraja.travel/"
+  }
 }

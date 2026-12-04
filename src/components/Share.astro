@@ -1,0 +1,41 @@
+---
+// Share buttons for a page. No third-party scripts: plain links to each network's
+// share page, plus the phone's own share sheet and copy-link where the browser supports them.
+interface Props { url: string; title: string; image?: string; label?: string; tone?: 'light' | 'dark' }
+const { url, title, image, label = 'Share', tone = 'light' } = Astro.props;
+const u = encodeURIComponent(url), t = encodeURIComponent(title);
+const links = [
+  { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'X', href: `https://x.com/intent/post?url=${u}&text=${t}` },
+  { name: 'Pinterest', href: `https://www.pinterest.com/pin/create/button/?url=${u}&description=${t}${image ? `&media=${encodeURIComponent(image)}` : ''}` },
+  { name: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}` },
+  { name: 'Email', href: `mailto:?subject=${t}&body=${u}` },
+];
+---
+<div class:list={['kr-share', tone]} data-url={url} data-title={title}>
+  <span class="kr-share-l">{label}</span>
+  <button type="button" class="kr-native" hidden>Share…</button>
+  {links.map((l) => <a href={l.href} target={l.name === 'Email' ? undefined : '_blank'} rel="noopener">{l.name}</a>)}
+  <button type="button" class="kr-copy">Copy link</button>
+</div>
+<style is:inline>
+  .kr-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  .kr-share-l{color:var(--muted,#7a756c);margin-right:6px}
+  .kr-share a,.kr-share button{font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:none;cursor:pointer;padding:10px 12px;border:1px solid var(--rule,#d8d1c5);background:transparent;color:var(--ink,#1c1b19)}
+  .kr-share a:hover,.kr-share button:hover{border-color:currentColor}
+  .kr-share.dark .kr-share-l{color:#8f887d}
+  .kr-share.dark a,.kr-share.dark button{border-color:#3a3733;color:#ece7de}
+</style>
+<script is:inline>
+(function(){
+  if(window.__krShare) return; window.__krShare=1;
+  document.querySelectorAll('.kr-share .kr-native').forEach(function(b){ if(navigator.share) b.hidden=false; });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.kr-share button'); if(!b) return;
+    var box=b.closest('.kr-share'), url=box.dataset.url, title=box.dataset.title;
+    if(b.classList.contains('kr-native')){ navigator.share({title:title,url:url}).catch(function(){}); return; }
+    var done=function(){var o=b.textContent;b.textContent='Link copied';setTimeout(function(){b.textContent=o},1800)};
+    if(navigator.clipboard){navigator.clipboard.writeText(url).then(done,function(){prompt('Copy this link',url)})}else{prompt('Copy this link',url)}
+  });
+})();
+</script>

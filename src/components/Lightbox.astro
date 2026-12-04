@@ -2,7 +2,7 @@
 // Full-screen photo viewer with captions, camera settings and a slideshow.
 // Any element with data-lb inside a [data-lb-group] opens it. Attributes read:
 // data-full, data-title, data-place, data-caption, data-camera, data-time, data-alt,
-// data-buy (SmugMug print page), data-story (link into the story)
+// data-buy (SmugMug print page), data-story (link into the story), data-share (link to this photo)
 ---
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
   <div class="lbx-stage" id="lbxStage">
@@ -66,7 +66,7 @@
   var lb=document.getElementById('lbx'); if(!lb) return;
   var img=document.getElementById('lbxImg'), $=function(id){return document.getElementById(id)};
   var items=[], i=0, timer=null, playing=false, DUR=6000, lastFocus=null;
-  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',alt:el.dataset.alt||el.dataset.title||''}}
+  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',alt:el.dataset.alt||el.dataset.title||''}}
   function show(n,instant){
     i=(n+items.length)%items.length; var d=items[i];
     var go=function(){img.src=d.full;img.alt=d.alt;img.classList.remove('fading')};
@@ -76,6 +76,11 @@
     $('lbxCap').textContent=d.cap; $('lbxCam').innerHTML='';[d.cam,d.time].filter(Boolean).forEach(function(t){var s=document.createElement('span');s.style.display='block';s.textContent=t;$('lbxCam').appendChild(s)});
     var L=$('lbxLinks');L.innerHTML='';
     if(d.story){var a=document.createElement('a');a.href=d.story;a.textContent='Read this in the story →';L.appendChild(a)}
+    if(d.share){var sh=document.createElement('a');sh.href=d.share;sh.textContent='Share this photo';sh.onclick=function(e){e.preventDefault();
+      if(navigator.share){navigator.share({title:d.title,url:d.share}).catch(function(){})}
+      else if(navigator.clipboard){navigator.clipboard.writeText(d.share).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.textContent='Share this photo'},1800)})}};L.appendChild(sh);
+      var pin=document.createElement('a');pin.target='_blank';pin.rel='noopener';pin.textContent='Pin it ↗';
+      pin.href='https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent(d.share)+'&media='+encodeURIComponent(d.full)+'&description='+encodeURIComponent(d.title+', '+d.place);L.appendChild(pin)}
     if(d.buy){var b=document.createElement('a');b.href=d.buy;b.target='_blank';b.rel='noopener';b.textContent='Buy a print ↗';L.appendChild(b)}
     var nx=items[(i+1)%items.length]; if(nx){var p=new Image();p.src=nx.full}
     if(playing) restart();
@@ -88,13 +93,16 @@
     lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
     show(n,true); play(!!autoplay); $('lbxClose').focus();
   }
-  function close(){play(false);lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus()}
+  function close(){play(false);lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus();if(/^#p-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-lb]'); var s=e.target.closest('[data-lb-play]');
     if(s){var g=document.querySelector(s.getAttribute('data-lb-play'));if(g){e.preventDefault();open(g,0,true)}return}
     if(!t) return; var g2=t.closest('[data-lb-group]'); if(!g2) return; e.preventDefault();
     open(g2,[].indexOf.call(g2.querySelectorAll('[data-lb]'),t),false);
   });
+  // Open straight to a photo when the link ends in #p-<photo>.
+  if(/^#p-/.test(location.hash)){var el=document.getElementById(location.hash.slice(1));var gr=el&&el.closest('[data-lb-group]');
+    if(gr) setTimeout(function(){open(gr,[].indexOf.call(gr.querySelectorAll('[data-lb]'),el),false)},50)}
   $('lbxPrev').onclick=function(){show(i-1)}; $('lbxNext').onclick=function(){show(i+1)};
   $('lbxClose').onclick=close; $('lbxPlay').onclick=function(){play(!playing)};
   $('lbxInfo').onclick=function(){var on=lb.classList.toggle('noinfo');this.setAttribute('aria-pressed',!on)};
