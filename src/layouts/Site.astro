@@ -1,9 +1,12 @@
 ---
 import '../styles/site.css';
-interface Props { title: string; description?: string; current?: 'home' | 'stories' | 'photos'; overlay?: boolean; }
+import site from '../data/site.json';
+interface Props { title: string; description?: string; current?: 'home' | 'stories' | 'galleries' | 'shop'; overlay?: boolean; }
 const { title, description = 'Travel stories and photographs by Karthik Raja.', current, overlay = false } = Astro.props;
 const fullTitle = current === 'home' ? title : `${title} · Karthik Raja`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const shopHref = site.shopUrl || `${base}/shop/`;
+const shopExt = !!site.shopUrl;
 ---
 <!doctype html>
 <html lang="en">
@@ -22,7 +25,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a class="brand" href={`${base}/`}>Karthik Raja</a>
       <nav class="site-nav" aria-label="Main">
         <a href={`${base}/stories/`} aria-current={current === 'stories' ? 'page' : undefined}>Stories</a>
-        <a href={`${base}/photos/`} aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
+        <a href={`${base}/galleries/`} aria-current={current === 'galleries' ? 'page' : undefined}>Galleries</a>
+        <a href={shopHref} aria-current={current === 'shop' ? 'page' : undefined} target={shopExt ? '_blank' : undefined} rel={shopExt ? 'noopener' : undefined}>Shop</a>
       </nav>
     </div>
   </header>
@@ -30,7 +34,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <footer class="site-foot">
     <div class="wrap">
       <span>Words and photographs © {new Date().getFullYear()} Karthik Raja. All rights reserved.</span>
-      <span><a href={`${base}/stories/`}>Stories</a> · <a href={`${base}/photos/`}>Photos</a></span>
+      <span><a href={`${base}/stories/`}>Stories</a> · <a href={`${base}/galleries/`}>Galleries</a> · <a href={shopHref}>Shop</a></span>
     </div>
   </footer>
   {overlay && <script is:inline>
