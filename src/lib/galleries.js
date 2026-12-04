@@ -61,7 +61,9 @@ const renumber = (c, img) => {
   return hit && img.n != null ? { ...img, n: img.n + hit[1] } : img;
 };
 
-export const collections = config.filter((c) => snapshots[c.slug]).map((c) => {
+// Newest trip first, by the trip date of each collection's story.
+const tripOf = (c) => stories.find((s) => s.slug === c.story)?.trip ?? '';
+export const collections = [...config].sort((a, b) => tripOf(b).localeCompare(tripOf(a))).filter((c) => snapshots[c.slug]).map((c) => {
   const snap = snapshots[c.slug];
   const galleries = snap.albums.filter((a) => a.images.length).map((a) => {
     const slug = slugFor(c, a);
