@@ -68,5 +68,14 @@
     "folder": "/Explore/Worldgalleries/Mauritius",
     "story": "mauritius-inside-the-reef",
     "cover": 8
+  },
+  {
+    "slug": "bahamas",
+    "title": "Bahamas",
+    "year": "2026",
+    "folder": "/Explore/Worldgalleries/Bahamas",
+    "story": "bahamas-spring-break",
+    "cover": 1,
+    "cleanCaptions": true
   }
 ]
