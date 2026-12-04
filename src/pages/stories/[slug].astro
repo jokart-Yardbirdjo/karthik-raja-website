@@ -1,0 +1,30 @@
+---
+// Each story is a hand-made HTML page in src/stories/. Its photographs are written as
+// story-images/<name>-NNN.jpg (NNN = photo number) and are swapped here for the same
+// photo served from SmugMug, so no photos are stored in this repository.
+import stories from '../../data/stories.json';
+import { storyPhoto } from '../../lib/galleries.js';
+
+const files = import.meta.glob('../../stories/*.html', { query: '?raw', import: 'default', eager: true });
+export function getStaticPaths() {
+  return stories.map((s) => ({ params: { slug: s.slug } }));
+}
+const { slug } = Astro.params;
+const raw = files[`../../stories/${slug}.html`];
+if (!raw) throw new Error(`Missing src/stories/${slug}.html`);
+
+const missing = new Set();
+const ref = /story-images\/[a-z0-9-]*?-(\d{3})(-sm)?\.jpg/;
+const html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (tag) => {
+  const m = ref.exec(tag);
+  if (!m) return tag;
+  const p = storyPhoto(slug, +m[1]);
+  if (!p) { missing.add(+m[1]); return tag; }
+  const small = !!m[2] && !/\ssrcset=/.test(tag);
+  return tag
+    .replace(/\ssrc="[^"]*"/, ` src="${small ? p.thumb : p.src}"`)
+    .replace(/\ssrcset="[^"]*"/, ` srcset="${p.srcset}"`);
+});
+if (missing.size) throw new Error(`${slug}: photos not found on SmugMug: ${[...missing].sort((a, b) => a - b).join(', ')}`);
+---
+<Fragment set:html={html} />

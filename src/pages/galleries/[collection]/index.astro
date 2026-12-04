@@ -1,0 +1,68 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Lightbox from '../../../components/Lightbox.astro';
+import { collections, storyFor, base } from '../../../lib/galleries.js';
+export function getStaticPaths() { return collections.map((c) => ({ params: { collection: c.slug }, props: { c } })); }
+const { c } = Astro.props;
+const st = storyFor(c);
+const cv = c.cover;
+const total = c.total;
+---
+<Site title={`${c.title} galleries`} current="galleries" description={`${total} photographs from ${c.title}, ${c.year}.`}>
+  <header class="col-hero">
+    <img src={cv.src} srcset={cv.srcset} sizes="100vw" alt={cv.title} />
+    <div class="shade"></div>
+    <div class="wrap txt">
+      <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / {c.title}</p>
+      <h1>{c.title}</h1>
+      <p class="meta">{c.year} · {c.galleries.length} galleries · {total} photographs</p>
+      <div class="ctas">
+        {st && <a class="btn" href={`${base}/stories/${st.slug}/`}>Read the story: {st.title}</a>}
+        <button class="btn ghost" data-lb-play="#allPhotos">▶ Slideshow of all {total}</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="grid">
+      {c.galleries.map((g) => {
+        const gc = g.cover;
+        return (
+          <a class="g" href={`${base}/galleries/${c.slug}/${g.slug}/`}>
+            <span class="ph"><img src={gc.thumb} srcset={gc.srcset} sizes="(max-width:760px) 100vw, 33vw" alt={gc.title} loading="lazy" /></span>
+            <span class="n">{g.photos.length} photographs</span>
+            <span class="t">{g.title}</span>
+          </a>
+        );
+      })}
+    </div>
+    <p class="foot">Full-resolution originals live on <a href={c.smugmugUrl} target="_blank" rel="noopener">SmugMug ↗</a></p>
+  </div>
+  <div id="allPhotos" data-lb-group hidden>
+    {c.all.map((p) => (
+      <a data-lb data-full={p.full} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
+        data-buy={p.buy} data-story={p.storyHref ?? undefined}></a>
+    ))}
+  </div>
+  <Lightbox />
+</Site>
+<style>
+  .col-hero{position:relative;height:72vh;min-height:460px;color:#fff;overflow:hidden;background:#0b1a22}
+  .col-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 40%,rgba(0,0,0,.7))}
+  .txt{position:absolute;left:0;right:0;bottom:44px}
+  .crumbs{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0 0 16px}
+  .crumbs a{text-decoration:none}
+  h1{font:300 clamp(56px,9vw,120px)/.95 var(--display);margin:0 0 12px}
+  .meta{font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin:0 0 26px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:15px 20px;background:#fff;color:#111;border:1px solid #fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:40px 28px;margin:64px 0 40px}
+  .g{text-decoration:none;display:block}
+  .g .ph{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--paper-2)}
+  .g img{width:100%;height:100%;object-fit:cover;transition:transform .9s ease}
+  .g:hover img{transform:scale(1.04)}
+  .n{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+  .t{display:block;font:400 26px/1.15 var(--display)}
+  .foot{font:400 14px/1.6 var(--sans);color:var(--muted);border-top:1px solid var(--rule);padding:24px 0 96px}
+</style>

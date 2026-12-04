@@ -1,58 +1,128 @@
 ---
 import Site from '../layouts/Site.astro';
-import StoryCard from '../components/StoryCard.astro';
 import stories from '../data/stories.json';
-const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
-const lead = sorted[0];
+import site from '../data/site.json';
+import { storyPhoto } from '../lib/galleries.js';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const lead = [...stories].sort((a, b) => b.published.localeCompare(a.published))[0];
+// Featured photographs come from SmugMug, chosen by their number in the Mauritius story.
+const pick = (n) => storyPhoto('mauritius-inside-the-reef', n);
+
+// Hero: wide landscapes that hold white type.
+const hero = [8, 119, 76, 123, 92].map(pick).filter(Boolean);
+
+const shopExt = !!site.shopUrl;
+const doors = [
+  { n: '01', title: 'Stories', line: 'Long-form travel writing, one trip at a time, told in the order it happened.',
+    sub: `Latest: ${lead.title}, ${lead.place}`, cta: 'Read the stories', href: `${base}/stories/`, photo: pick(14) },
+  { n: '02', title: 'Galleries', line: 'Every trip in full, shown large, with captions and camera settings.',
+    sub: 'Slideshow in every gallery', cta: 'View the galleries', href: `${base}/galleries/`, photo: pick(88) },
+  { n: '03', title: 'Shop', line: 'Fine art prints and merchandise from the stories and galleries.',
+    sub: 'Prints made to order', cta: 'Visit the shop', href: site.shopUrl || `${base}/shop/`, ext: shopExt, photo: pick(119) },
+];
 ---
-<Site title="Karthik Raja · Travel stories and photographs" current="home">
-  <section class="home-hero">
-    <img src={base + lead.cover} srcset={`${base}${lead.coverSmall} 900w, ${base}${lead.cover} 2400w`} sizes="100vw" alt={lead.coverAlt} fetchpriority="high">
-    <div class="home-hero-txt wrap">
-      <p class="eyebrow light">Latest story · {lead.place}</p>
-      <h1><a href={`${base}/stories/${lead.slug}/`}>{lead.title}</a></h1>
-      <p class="dek">{lead.dek}</p>
-      <a class="btn" href={`${base}/stories/${lead.slug}/`}>Read the story</a>
+<Site title="Karthik Raja · Photographer & storyteller" current="home" overlay
+      description="Karthik Raja, photographer and storyteller. Travel stories, photo galleries and fine art prints.">
+  <section class="hero" aria-label="Featured photographs">
+    {hero.map((p, i) => (
+      <figure class:list={['slide', { on: i === 0 }]}>
+        <img src={p.src} srcset={p.srcset} sizes="100vw"
+             alt={p.title} width={p.w} height={p.h}
+             loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+      </figure>
+    ))}
+    <div class="hero-shade"></div>
+    <div class="hero-inner wrap">
+      <div class="hero-txt">
+        <h1>Karthik Raja</h1>
+        <p class="role">{site.role}</p>
+        <nav class="hero-links" aria-label="Sections">
+          {doors.map((d) => <a href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>{d.title}</a>)}
+        </nav>
+      </div>
+      <div class="hero-meta">
+        {hero.map((p, i) => (
+          <p class:list={['cap', { on: i === 0 }]}>
+            <span class="cap-t">{p.title}</span>
+            <span class="cap-p">{p.place}</span>
+          </p>
+        ))}
+        <div class="dots" aria-label="Choose photograph">
+          {hero.map((p, i) => <button class:list={{ on: i === 0 }} aria-label={`Show ${p.title}`}></button>)}
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <div class="intro">
-      <p class="eyebrow">Travel stories and photographs</p>
-      <p class="lede">Places told slowly, in the order they happened, with the photographs doing most of the talking.</p>
-    </div>
-
-    <div class="section-head"><h2>Stories</h2><a href={`${base}/stories/`}>All stories →</a></div>
-    <div class="cards">
-      {sorted.map((s) => <StoryCard story={s} />)}
-    </div>
-
-    <a class="photos-band" href={`${base}/photos/`}>
-      <span class="eyebrow">Photos</span>
-      <span class="pb-title">The galleries</span>
-      <span class="pb-sub">Full galleries from every trip, with captions and camera settings, and a slideshow.</span>
-    </a>
-  </div>
+  <section class="doors" aria-label="Explore">
+    {doors.map((d) => (
+      <a class="door" href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>
+        <img src={d.photo.src} srcset={d.photo.srcset}
+             sizes="(max-width: 900px) 160vw, 60vw" alt="" width={d.photo.w} height={d.photo.h} loading="lazy" decoding="async" />
+        <span class="door-shade"></span>
+        <span class="door-txt">
+          <span class="door-n">{d.n}</span>
+          <span class="door-t">{d.title}</span>
+          <span class="door-l">{d.line}</span>
+          <span class="door-s">{d.sub}</span>
+          <span class="door-cta">{d.cta} {d.ext ? '↗' : '→'}</span>
+        </span>
+      </a>
+    ))}
+  </section>
 </Site>
 
+<script is:inline>
+(function(){
+  var slides=document.querySelectorAll('.hero .slide'), caps=document.querySelectorAll('.hero .cap'), dots=document.querySelectorAll('.hero .dots button');
+  if(slides.length<2) return;
+  var i=0, t=null, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(n){i=(n+slides.length)%slides.length;
+    [slides,caps,dots].forEach(function(list){list.forEach(function(el,k){el.classList.toggle('on',k===i)})});
+    [i,(i+1)%slides.length].forEach(function(k){var im=slides[k].querySelector('img');if(im.loading==='lazy')im.loading='eager'});
+    sched();}
+  function sched(){clearTimeout(t); if(!reduce) t=setTimeout(function(){go(i+1)},7000)}
+  dots.forEach(function(d,k){d.addEventListener('click',function(){go(k)})});
+  document.addEventListener('visibilitychange',function(){document.hidden?clearTimeout(t):sched()});
+  sched();
+})();
+</script>
+
 <style>
-  .home-hero{position:relative;height:calc(100svh - 60px);min-height:520px;max-height:960px;overflow:hidden;background:#0b1a22;color:#fff}
-  .home-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .home-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.6))}
-  .home-hero-txt{position:absolute;left:0;right:0;bottom:56px;z-index:2}
-  .home-hero h1{font-size:clamp(48px,9vw,120px);line-height:.95;margin:0 0 18px}
-  .home-hero h1 a{text-decoration:none}
-  .home-hero .dek{font-size:clamp(17px,2vw,21px);max-width:620px;margin:0 0 26px;color:rgba(255,255,255,.92)}
-  .eyebrow.light{color:rgba(255,255,255,.85)}
-  .btn{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:1px solid rgba(255,255,255,.8);color:#fff}
-  .btn:hover{background:#fff;color:#111}
-  .intro{padding:72px 0 8px}
-  .section-head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);padding:24px 0 32px}
-  .section-head h2{font-size:40px}
-  .section-head a{font:500 13px/1 var(--sans);text-decoration:none;color:var(--accent)}
-  .photos-band{display:grid;gap:10px;text-decoration:none;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:48px 0;margin:0 0 96px}
-  .pb-title{font:400 clamp(36px,5vw,56px)/1 var(--display)}
-  .pb-sub{color:var(--ink-2);max-width:560px}
-  .photos-band:hover .pb-title{color:var(--accent)}
+  .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b1a22;color:#fff}
+  .slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s ease}
+  .slide.on{opacity:1}
+  .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s ease-out}
+  .slide.on img{transform:scale(1)}
+  .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 40%,rgba(0,0,0,.65) 100%)}
+  .hero-inner{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;z-index:2}
+  .hero h1{font:300 clamp(56px,10vw,148px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 12px}
+  .role{font:italic 300 clamp(24px,3vw,40px)/1.2 var(--display);margin:0 0 32px;color:rgba(255,255,255,.92)}
+  .hero-links{display:flex;gap:28px;flex-wrap:wrap;font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+  .hero-links a{text-decoration:none;padding-bottom:6px;border-bottom:1.5px solid rgba(255,255,255,.5)}
+  .hero-links a:hover{border-color:#fff}
+  .hero-meta{width:380px;flex:none;text-align:right}
+  .cap{display:none;margin:0 0 14px;font:400 12px/1.45 var(--sans);color:rgba(255,255,255,.75)}
+  .cap.on{display:block}
+  .cap-t{display:block;font:italic 400 16px/1.3 var(--display);color:#fff;margin-bottom:3px}
+  .dots{display:flex;gap:8px;justify-content:flex-end}
+  .dots button{width:26px;height:2px;padding:0;border:0;background:rgba(255,255,255,.4);cursor:pointer}
+  .dots button.on{background:#fff}
+  @media (max-width:760px){.hero-inner{flex-direction:column;align-items:flex-start;gap:28px;bottom:32px}.hero-meta{width:auto;text-align:left}.dots{justify-content:flex-start}}
+
+  .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b0b0a;padding:4px 0}
+  .door{position:relative;display:block;height:min(78vh,760px);min-height:480px;overflow:hidden;color:#fff;text-decoration:none;background:#1c1b19}
+  .door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
+  .door:hover img{transform:scale(1.04)}
+  .door-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0,rgba(0,0,0,0) 35%,rgba(0,0,0,.78) 100%);transition:background .4s}
+  .door:hover .door-shade{background:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.1) 35%,rgba(0,0,0,.85) 100%)}
+  .door-txt{position:absolute;left:0;right:0;bottom:0;padding:36px;display:flex;flex-direction:column}
+  .door-n{font:500 12px/1 var(--sans);letter-spacing:.2em;color:rgba(255,255,255,.7);margin-bottom:16px}
+  .door-t{font:300 clamp(44px,4.6vw,68px)/1 var(--display);margin-bottom:14px}
+  .door-l{font:400 17px/1.5 var(--serif);color:rgba(255,255,255,.9);max-width:340px;margin-bottom:10px}
+  .door-s{font:400 12px/1.4 var(--sans);color:rgba(255,255,255,.65);margin-bottom:24px}
+  .door-cta{align-self:flex-start;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding-bottom:6px;border-bottom:1.5px solid rgba(255,255,255,.6)}
+  .door:hover .door-cta{border-color:#fff}
+  @media (max-width:900px){.doors{grid-template-columns:1fr}.door{height:72vh;min-height:420px}.door-txt{padding:28px 16px}}
 </style>

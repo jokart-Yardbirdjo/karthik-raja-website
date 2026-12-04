@@ -6,10 +6,90 @@
     "dates": "2 to 7 August 2026",
     "published": "2026-12-04",
     "dek": "An island held still by a ring of coral, walled by old volcanoes, and built almost entirely by people who were brought here. Six days from the northern lagoons to the dry west, with a camera.",
-    "cover": "/stories/mauritius-inside-the-reef/story-images/mauritius-008.jpg",
-    "coverSmall": "/stories/mauritius-inside-the-reef/story-images/mauritius-008-sm.jpg",
+    "cover": 8,
     "coverAlt": "The Rempart Range above Tamarin Bay",
     "photos": 123,
-    "smugmugGallery": null
+    "smugmugGallery": null,
+    "chapters": [
+      {
+        "id": "arrival",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-004-sm.jpg",
+        "label": "Day one · Prologue",
+        "title": "Coming in over the reef",
+        "date": "Sunday 2 August"
+      },
+      {
+        "id": "bay",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-011-sm.jpg",
+        "label": "Day one · Evening",
+        "title": "The bay at Balaclava",
+        "date": "Sunday 2 August"
+      },
+      {
+        "id": "garden",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-019-sm.jpg",
+        "label": "Day two · Morning",
+        "title": "The garden Poivre built",
+        "date": "Monday 3 August"
+      },
+      {
+        "id": "sugar",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-039-sm.jpg",
+        "label": "Day two · Midday",
+        "title": "Cane, rum and the old mill",
+        "date": "Monday 3 August"
+      },
+      {
+        "id": "ghat",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-046-sm.jpg",
+        "label": "Day two · Afternoon",
+        "title": "The steps at Aapravasi Ghat",
+        "date": "Monday 3 August"
+      },
+      {
+        "id": "caudan",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-053-sm.jpg",
+        "label": "Day two · Late afternoon",
+        "title": "Caudan, at the end of the working day",
+        "date": "Monday 3 August"
+      },
+      {
+        "id": "dolphins",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-068-sm.jpg",
+        "label": "Day three · Morning",
+        "title": "Out with the dolphins",
+        "date": "Tuesday 4 August"
+      },
+      {
+        "id": "west",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-092-sm.jpg",
+        "label": "Day four · All day",
+        "title": "West, under the Rempart",
+        "date": "Wednesday 5 August"
+      },
+      {
+        "id": "dusk",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-105-sm.jpg",
+        "label": "Day four · Evening",
+        "title": "Twenty minutes of gold",
+        "date": "Wednesday 5 August"
+      },
+      {
+        "id": "turtle",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-109-sm.jpg",
+        "label": "Day five · The last full day",
+        "title": "Inside the reef",
+        "date": "Thursday 6 August"
+      },
+      {
+        "id": "departure",
+        "img": "/stories/mauritius-inside-the-reef/story-images/mauritius-122-sm.jpg",
+        "label": "Day six · Epilogue",
+        "title": "The climb out",
+        "date": "Friday 7 August"
+      }
+    ],
+    "days": 6,
+    "gallery": "mauritius"
   }
 ]

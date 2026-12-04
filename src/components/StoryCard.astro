@@ -1,9 +1,11 @@
 ---
 const { story } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { base, storyPhoto } from '../lib/galleries.js';
+// cover is a photo number from the story's SmugMug galleries, or an image URL.
+const cv = typeof story.cover === 'number' ? storyPhoto(story.slug, story.cover) : { thumb: story.cover };
 ---
 <a class="card" href={`${base}/stories/${story.slug}/`}>
-  <div class="ph"><img src={base + story.coverSmall} alt={story.coverAlt} loading="lazy" decoding="async" width="900" height="600"></div>
+  <div class="ph"><img src={cv?.thumb} srcset={cv?.srcset} sizes="(max-width:760px) 100vw, 50vw" alt={story.coverAlt} loading="lazy" decoding="async" width="900" height="600"></div>
   <p class="meta">{story.place} · {story.dates} · {story.photos} photographs</p>
   <h3>{story.title}</h3>
   <p>{story.dek}</p>
