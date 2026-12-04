@@ -2,6 +2,7 @@
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Share from '../../../components/Share.astro';
+import GalleryMenu from '../../../components/GalleryMenu.astro';
 import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
 import { storyChapters } from '../../../lib/stories.js';
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ const chapters = [...new Set(photos.map((p) => p.chapter).filter((x) => x && x !
 const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
 ---
 <Site image={g.cover?.src} title={`${g.title} · ${c.title}`} current="galleries" description={`${photos.length} photographs: ${g.title}, ${c.title}.`}>
+  <GalleryMenu c={c} current={g.slug} />
   <div class="wrap">
     <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / <a href={`${base}/galleries/${c.slug}/`}>{c.title}</a></p>
     <div class="head">

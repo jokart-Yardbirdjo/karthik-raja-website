@@ -2,6 +2,7 @@
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Share from '../../../components/Share.astro';
+import GalleryMenu from '../../../components/GalleryMenu.astro';
 import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
 export function getStaticPaths() { return collections.map((c) => ({ params: { collection: c.slug }, props: { c } })); }
 const { c } = Astro.props;
@@ -23,6 +24,7 @@ const total = c.total;
       </div>
     </div>
   </header>
+  <GalleryMenu c={c} />
   <div class="wrap">
     <div class="grid">
       {c.galleries.map((g) => {

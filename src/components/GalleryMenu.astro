@@ -1,0 +1,117 @@
+---
+// A bar under the site header with previous/next gallery arrows and a "Galleries"
+// button that opens a drawer listing every gallery in the trip, like the Contents
+// drawer in the stories.
+import { collections, base, storyFor } from '../lib/galleries.js';
+interface Props { c: any; current?: string }
+const { c, current } = Astro.props;
+const i = c.galleries.findIndex((g) => g.slug === current);
+const prev = i > 0 ? c.galleries[i - 1] : null;
+const next = i > -1 && i < c.galleries.length - 1 ? c.galleries[i + 1] : null;
+const href = (g) => `${base}/galleries/${c.slug}/${g.slug}/`;
+const st = storyFor(c);
+const others = collections.filter((x) => x.slug !== c.slug);
+const label = i > -1 ? c.galleries[i].title : `${c.title} galleries`;
+---
+<div class="gm-bar">
+  <div class="gm-in">
+    <a class="gm-crumb" href={`${base}/galleries/${c.slug}/`}>{c.title}</a>
+    <div class="gm-mid">
+      {i > -1 && <a class="gm-arrow" href={prev ? href(prev) : undefined} aria-disabled={prev ? undefined : 'true'} aria-label={prev ? `Previous gallery: ${prev.title}` : 'No previous gallery'}>‹</a>}
+      <button class="gm-cur" type="button" data-gm-open aria-haspopup="dialog">{label} <span aria-hidden="true">▾</span></button>
+      {i > -1 && <a class="gm-arrow" href={next ? href(next) : undefined} aria-disabled={next ? undefined : 'true'} aria-label={next ? `Next gallery: ${next.title}` : 'No next gallery'}>›</a>}
+    </div>
+    <button class="gm-btn" type="button" data-gm-open aria-haspopup="dialog"><span>Galleries</span><i aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<div class="gm-back" id="gmBack"></div>
+<aside class="gm-drawer" id="gmDrawer" role="dialog" aria-modal="true" aria-label={`${c.title} galleries`} aria-hidden="true">
+  <div class="gm-head"><p>{c.title} · Galleries</p><button type="button" id="gmClose">Close ✕</button></div>
+  <a class:list={['gm-all', { current: i === -1 }]} href={`${base}/galleries/${c.slug}/`}>All {c.galleries.length} galleries · {c.total} photographs</a>
+  <ol class="gm-list">
+    {c.galleries.map((g, k) => (
+      <li>
+        <a class:list={{ current: k === i }} href={href(g)} aria-current={k === i ? 'page' : undefined}>
+          <img src={g.cover.thumb} alt="" loading="lazy" />
+          <span class="gm-txt">
+            <span class="gm-k">Gallery {k + 1} · {g.photos.length} photographs</span>
+            <span class="gm-t">{g.title}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  {st && <a class="gm-story" href={`${base}/stories/${st.slug}/`}>Read the story <b>{st.title} →</b></a>}
+  {others.length > 0 && (
+    <div class="gm-others">
+      <p>Other trips</p>
+      {others.map((o) => <a href={`${base}/galleries/${o.slug}/`}><img src={o.cover.thumb} alt="" loading="lazy" /><span>{o.title}<small>{o.galleries.length} galleries · {o.total} photographs</small></span></a>)}
+    </div>
+  )}
+</aside>
+
+<style is:global>
+  .gm-bar{position:sticky;top:60px;z-index:15;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+  .gm-in{max-width:1400px;margin:0 auto;padding:0 24px;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+  .gm-crumb{font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gm-crumb::before{content:"← "}
+  .gm-crumb:hover{color:var(--ink)}
+  .gm-mid{display:flex;align-items:center;gap:4px;min-width:0}
+  .gm-arrow{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:300 22px/1 Georgia,serif;color:var(--muted);text-decoration:none}
+  .gm-arrow:hover{color:var(--ink);background:var(--paper-2)}
+  .gm-arrow[aria-disabled="true"]{opacity:.25;pointer-events:none}
+  .gm-cur{background:none;border:0;cursor:pointer;color:var(--ink-2);font:500 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 6px}
+  .gm-cur:hover{color:var(--ink)}
+  .gm-btn{justify-self:end;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:8px 14px;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  .gm-btn i{width:14px;height:10px;background:linear-gradient(currentColor,currentColor) 0 0/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat}
+  .gm-back{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+  .gm-back.open{opacity:1;pointer-events:auto}
+  .gm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(440px,100vw);background:var(--paper);border-left:1px solid var(--rule);overflow:auto;padding:20px 24px 32px;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+  .gm-drawer.open{transform:none;visibility:visible}
+  .gm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .gm-head p{margin:0;font:italic 400 20px/1 var(--display)}
+  .gm-head button{background:none;border:0;color:var(--ink);font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:10px}
+  .gm-all{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);text-decoration:none;padding:14px 0;border-top:2px solid var(--ink)}
+  .gm-all.current{color:var(--coral)}
+  .gm-list{list-style:none;margin:0 0 8px;padding:0}
+  .gm-list li{border-top:1px solid var(--rule)}
+  .gm-list a{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:10px 0;text-decoration:none;border-radius:4px;transition:background .2s}
+  .gm-list a:hover{background:var(--paper-2)}
+  .gm-list img{width:76px;height:52px;object-fit:cover;border-radius:2px}
+  .gm-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .gm-k{font:500 10px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .gm-t{font:400 18px/1.2 var(--display);color:var(--ink)}
+  .gm-list a.current{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--coral);padding-left:10px}
+  .gm-list a.current .gm-k{color:var(--coral)}
+  .gm-list a.current .gm-k::after{content:" · You are here"}
+  .gm-story{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:2px solid var(--ink);padding:16px 0;text-decoration:none;font:600 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .gm-story b{font:italic 400 18px/1.25 var(--display);letter-spacing:0;text-transform:none;color:var(--accent);text-align:right}
+  .gm-others{border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
+  .gm-others p{margin:0 0 10px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .gm-others a{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:8px 0;text-decoration:none}
+  .gm-others img{width:76px;height:52px;object-fit:cover;border-radius:2px}
+  .gm-others span{font:400 18px/1.2 var(--display);color:var(--ink)}
+  .gm-others small{display:block;font:500 10px/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  @media (max-width:640px){
+    .gm-in{grid-template-columns:auto 1fr auto;padding:0 12px;gap:6px}
+    .gm-crumb{max-width:28vw}
+    .gm-mid{justify-content:center}
+    .gm-cur{max-width:36vw;padding:8px 2px}
+    .gm-btn{padding:8px 11px}
+    .gm-btn span{display:none}
+  }
+</style>
+
+<script is:inline>
+(function(){
+  var d=document.getElementById('gmDrawer'), back=document.getElementById('gmBack'); if(!d) return;
+  var last=null;
+  function open(){last=document.activeElement;d.classList.add('open');back.classList.add('open');d.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
+    var cur=d.querySelector('.gm-list a.current'); if(cur) cur.scrollIntoView({block:'center'}); document.getElementById('gmClose').focus();}
+  function close(){d.classList.remove('open');back.classList.remove('open');d.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(last)last.focus();}
+  document.querySelectorAll('[data-gm-open]').forEach(function(b){b.addEventListener('click',open)});
+  document.getElementById('gmClose').addEventListener('click',close); back.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('open'))close()});
+})();
+</script>

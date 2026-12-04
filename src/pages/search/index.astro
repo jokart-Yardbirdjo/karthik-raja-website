@@ -1,0 +1,94 @@
+---
+import Site from '../../layouts/Site.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Site title="Search" description="Search Karthik Raja's travel stories, galleries and photographs.">
+  <div class="wrap srch">
+    <h1 class="page-title"><em>Search</em></h1>
+    <form class="sbox" role="search" action="" method="get">
+      <label for="q" class="vh">Search stories, galleries and photographs</label>
+      <input id="q" name="q" type="search" placeholder="Try New Mexico, dolphins, adobe…" autocomplete="off" autofocus />
+      <button type="submit">Search</button>
+    </form>
+    <p class="snote" id="snote" aria-live="polite"></p>
+    <section id="rStories" class="rsec" hidden><h2>Stories</h2><ul class="rlist"></ul></section>
+    <section id="rGalleries" class="rsec" hidden><h2>Galleries</h2><ul class="rlist"></ul></section>
+    <section id="rPhotos" class="rsec" hidden><h2>Photographs</h2><div class="rgrid"></div><button type="button" class="rmore" hidden>Show more photographs</button></section>
+  </div>
+</Site>
+
+<script is:inline define:vars={{ indexUrl: `${base}/search-index.json` }}>
+(function(){
+  var q=document.getElementById('q'), note=document.getElementById('snote');
+  var secs={story:document.getElementById('rStories'),gallery:document.getElementById('rGalleries'),photo:document.getElementById('rPhotos')};
+  var items=null, shown=24, lastPhotos=[];
+  var fold=function(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
+  function score(it,terms){
+    var title=fold(it.title), sub=fold(it.sub), total=0;
+    for(var i=0;i<terms.length;i++){var t=terms[i], s=0;
+      if(title.indexOf(t)>-1) s+=6; if(sub.indexOf(t)>-1) s+=3;
+      if((' '+it.words+' ').indexOf(' '+t)>-1) s+=1;
+      if(!s) return 0; total+=s;}
+    return total+(it.t==='story'||it.t==='collection'?2:0);
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function row(it){
+    var li=el('li'), a=el('a'); a.href=it.url;
+    if(it.img){var im=el('img');im.src=it.img;im.alt='';im.loading='lazy';a.appendChild(im)}
+    var tx=el('span','rtx');
+    tx.appendChild(el('span','rk',it.t==='chapter'?'Chapter':it.t==='story'?'Story':it.t==='collection'?'All galleries':'Gallery'));
+    tx.appendChild(el('span','rt',it.title)); tx.appendChild(el('span','rs',it.sub));
+    if(it.desc) tx.appendChild(el('span','rd',it.desc));
+    a.appendChild(tx); li.appendChild(a); return li;
+  }
+  function renderPhotos(){
+    var grid=secs.photo.querySelector('.rgrid'); grid.innerHTML='';
+    lastPhotos.slice(0,shown).forEach(function(it){var a=el('a','rph');a.href=it.url;var im=el('img');im.src=it.img;im.alt=it.title;im.loading='lazy';a.appendChild(im);a.appendChild(el('span','rpc',it.title));grid.appendChild(a)});
+    secs.photo.querySelector('.rmore').hidden=lastPhotos.length<=shown;
+  }
+  function run(){
+    var raw=q.value.trim(); var terms=fold(raw).split(/[^a-z0-9']+/).filter(function(t){return t.length>1});
+    Object.keys(secs).forEach(function(k){secs[k].hidden=true});
+    if(!terms.length){note.textContent='';return}
+    if(!items){note.textContent='Loading…';return}
+    var hits=items.map(function(it){return {it:it,s:score(it,terms)}}).filter(function(h){return h.s>0}).sort(function(a,b){return b.s-a.s}).map(function(h){return h.it});
+    var st=hits.filter(function(h){return h.t==='story'}).concat(hits.filter(function(h){return h.t==='chapter'}).slice(0,6)), ga=hits.filter(function(h){return h.t==='collection'}).concat(hits.filter(function(h){return h.t==='gallery'})); lastPhotos=hits.filter(function(h){return h.t==='photo'});
+    note.textContent=hits.length?('Results for “'+raw+'”'):('Nothing found for “'+raw+'”. Try a place, like Santa Fe or Port Louis.');
+    [[secs.story,st],[secs.gallery,ga]].forEach(function(p){var ul=p[0].querySelector('.rlist');ul.innerHTML='';p[1].forEach(function(it){ul.appendChild(row(it))});p[0].hidden=!p[1].length});
+    shown=24; renderPhotos(); secs.photo.hidden=!lastPhotos.length;
+  }
+  secs.photo.querySelector('.rmore').addEventListener('click',function(){shown+=48;renderPhotos()});
+  var t=null; q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){history.replaceState(null,'',q.value?('?q='+encodeURIComponent(q.value)):location.pathname);run()},150)});
+  document.querySelector('.sbox').addEventListener('submit',function(e){e.preventDefault();run()});
+  q.value=new URLSearchParams(location.search).get('q')||'';
+  fetch(indexUrl).then(function(r){return r.json()}).then(function(d){items=d;run()}).catch(function(){note.textContent='Search is unavailable right now.'});
+})();
+</script>
+
+<style is:global>
+  .srch{padding-bottom:120px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .sbox{display:flex;gap:10px;max-width:760px;margin:0 0 14px}
+  .sbox input{flex:1;min-width:0;font:400 20px/1.3 var(--serif);padding:14px 16px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
+  .sbox button{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:0 20px;background:var(--ink);color:var(--paper);border:0;cursor:pointer}
+  .snote{color:var(--muted);font:400 14px/1.5 var(--sans);margin:0 0 32px;min-height:1.5em}
+  .rsec{margin:0 0 48px}
+  .rsec h2{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-top:2px solid var(--ink);padding-top:14px;margin:0 0 6px}
+  .rlist{list-style:none;margin:0;padding:0}
+  .rlist li{border-bottom:1px solid var(--rule)}
+  .rlist a{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;padding:14px 0;text-decoration:none;color:var(--ink)}
+  .rlist a:hover .rt{color:var(--accent)}
+  .rlist img{width:120px;height:80px;object-fit:cover;background:var(--paper-2)}
+  .rtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .rk{font:600 10px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+  .rt{font:400 22px/1.2 var(--display)}
+  .rs{font:500 11px/1.5 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .rd{font:400 15px/1.5 var(--serif);color:var(--ink-2);margin-top:4px}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+  .rph{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;background:var(--paper-2)}
+  .rph img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+  .rph:hover img{transform:scale(1.04)}
+  .rpc{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font:italic 400 14px/1.25 var(--display)}
+  .rmore{margin:20px 0 0;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:14px 18px;background:transparent;border:1px solid var(--ink);color:var(--ink);cursor:pointer}
+  @media (max-width:600px){.rlist a{grid-template-columns:84px 1fr;gap:12px}.rlist img{width:84px;height:58px}.rt{font-size:19px}.rd{display:none}.rgrid{grid-template-columns:repeat(2,1fr)}.sbox input{font-size:17px}}
+</style>
