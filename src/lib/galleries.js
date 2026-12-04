@@ -7,9 +7,7 @@ import site from '../data/site.json';
 const snapshots = {};
 for (const [path, mod] of Object.entries(import.meta.glob('../data/smugmug/*.json', { eager: true })))
   snapshots[path.split('/').pop().replace('.json', '')] = mod.default ?? mod;
-const chapterMaps = {};
-for (const [path, mod] of Object.entries(import.meta.glob('../data/chapters/*.json', { eager: true })))
-  chapterMaps[path.split('/').pop().replace('.json', '')] = mod.default ?? mod;
+import { storyChapters } from './stories.js';
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const siteUrl = (import.meta.env.SITE || '').replace(/\/$/, '') + base;
@@ -37,8 +35,9 @@ function sized(sizes, min) {
 }
 
 function toPhoto(img, album, c, slug) {
-  const [title, ...rest] = img.title.split(', ');
-  const chapter = chapterMaps[c.story]?.[img.n];
+  // SmugMug titles read "Title, Place, Country" (a trailing year is dropped).
+  const [title, ...rest] = img.title.replace(/,?\s+\d{4}$/, '').split(', ');
+  const chapter = c.story ? storyChapters(c.story).byN[img.n] : undefined;
   const srcset = ORDER.filter((k) => img.sizes[k]).map((k) => `${img.sizes[k][0]} ${img.sizes[k][1]}w`).join(', ');
   return {
     n: img.n, key: img.key, title: title || c.title, place: rest.join(', ') || c.title,
@@ -50,18 +49,20 @@ function toPhoto(img, album, c, slug) {
 }
 
 const slugOf = (urlName, prefix) => urlName.replace(new RegExp(`^${prefix}-`, 'i'), '').toLowerCase();
+// A collection lists either a SmugMug folder or its albums ({ path, slug }) in order.
+const slugFor = (c, a) => c.albums?.find((x) => x.path.split('/').pop() === a.urlName)?.slug ?? slugOf(a.urlName, c.title);
 
 export const collections = config.filter((c) => snapshots[c.slug]).map((c) => {
   const snap = snapshots[c.slug];
   const galleries = snap.albums.filter((a) => a.images.length).map((a) => {
-    const slug = slugOf(a.urlName, c.title);
+    const slug = slugFor(c, a);
     const photos = a.images.map((img) => toPhoto(img, a, c, slug));
     return { slug, title: a.title, description: a.description, smugmugUrl: a.webUri, photos, cover: photos[0] };
   });
   const all = galleries.flatMap((g) => g.photos);
   const byN = Object.fromEntries(all.filter((p) => p.n != null).map((p) => [p.n, p]));
   return { ...c, galleries, all, byN, total: all.length, cover: byN[c.cover] ?? all[0],
-    smugmugUrl: site.smugmugSite + c.folder };
+    smugmugUrl: c.folder ? site.smugmugSite + c.folder : galleries[0]?.smugmugUrl };
 });
 
 export function storyFor(collection) {
