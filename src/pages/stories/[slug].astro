@@ -22,7 +22,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 // 1. Photos from SmugMug.
 const missing = new Set();
-const ref = /story-images\/[a-z0-9-]*?-(\d{3})(-sm)?\.jpg/;
+const ref = /story-images\/[a-z0-9-]*?-(\d{3,4})(-sm)?\.jpg/;
 let html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (tag) => {
   const m = ref.exec(tag);
   if (!m) return tag;

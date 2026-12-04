@@ -4,7 +4,7 @@
     "title": "Ireland",
     "year": "2026",
     "story": "ireland-dublin-and-beyond",
-    "cover": 1,
+    "cover": 101,
     "albums": [
       {
         "path": "/Explore/Worldgalleries/Ireland/Ireland-Dublin",
@@ -23,10 +23,13 @@
         "slug": "galway"
       }
     ],
-    "_numbers": "Photo numbers restart in each SmugMug file series, so these offsets keep them unique: Dublin 1001-1162, Galway 2001-2047, Castles/Cliffs 1-126.",
+    "cleanCaptions": true,
+    "_captions": "The Ireland captions on SmugMug include photo-review notes; cleanCaptions keeps only the descriptions (see src/data/caption-filter.json).",
+    "_numbers": "Photo numbers restart in each SmugMug file series, so these offsets keep them unique: Dublin 1001-1162, Galway 2001-2047, Dublin extras 3012-3044, Castles/Cliffs 1-126.",
     "numberOffsets": {
       "Dublin Ireland 2026-": 1000,
-      "Ireland - Galway-": 2000
+      "Ireland - Galway-": 2000,
+      "Dublin Ireland 2026 extras-": 3000
     }
   },
   {
