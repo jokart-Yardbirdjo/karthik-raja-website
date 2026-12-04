@@ -68,5 +68,27 @@
     "folder": "/Explore/Worldgalleries/Mauritius",
     "story": "mauritius-inside-the-reef",
     "cover": 8
+  },
+  {
+    "slug": "singapore",
+    "title": "Singapore",
+    "year": "2025",
+    "story": "singapore-layers-light-and-living-history",
+    "cover": 1,
+    "cleanCaptions": true,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-City",
+        "slug": "city"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-Mandai-River-Wonders",
+        "slug": "river-wonders"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-Sentosa",
+        "slug": "sentosa"
+      }
+    ]
   }
 ]
