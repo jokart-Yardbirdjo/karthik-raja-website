@@ -43,6 +43,7 @@ const doors = [
       <div class="hero-txt">
         <h1>Karthik Raja</h1>
         <p class="role">{site.role}</p>
+        {site.brand && <p class="brandline">{site.brand}</p>}
         <nav class="hero-links" aria-label="Sections">
           {doors.map((d) => <a href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>{d.title}</a>)}
         </nav>
@@ -113,7 +114,8 @@ const doors = [
   .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 40%,rgba(0,0,0,.65) 100%)}
   .hero-inner{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;z-index:2}
   .hero h1{font:300 clamp(56px,10vw,148px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 12px}
-  .role{font:italic 300 clamp(24px,3vw,40px)/1.2 var(--display);margin:0 0 32px;color:rgba(255,255,255,.92)}
+  .role{font:italic 300 clamp(24px,3vw,40px)/1.2 var(--display);margin:0 0 10px;color:rgba(255,255,255,.92)}
+  .brandline{font:600 clamp(12px,1.1vw,14px)/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.85);margin:0 0 32px}
   .hero-links{display:flex;gap:28px;flex-wrap:wrap;font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase}
   .hero-links a{text-decoration:none;padding-bottom:6px;border-bottom:1.5px solid rgba(255,255,255,.5)}
   .hero-links a:hover{border-color:#fff}
