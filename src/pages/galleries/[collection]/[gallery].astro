@@ -2,8 +2,8 @@
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Share from '../../../components/Share.astro';
-import { collections, storyFor, base, siteUrl }
-import { storyChapters } from '../../../lib/stories.js'; from '../../../lib/galleries.js';
+import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
+import { storyChapters } from '../../../lib/stories.js';
 export function getStaticPaths() {
   return collections.flatMap((c) => c.galleries.map((g, i) => ({
     params: { collection: c.slug, gallery: g.slug },
