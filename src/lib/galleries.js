@@ -12,6 +12,7 @@ for (const [path, mod] of Object.entries(import.meta.glob('../data/chapters/*.js
   chapterMaps[path.split('/').pop().replace('.json', '')] = mod.default ?? mod;
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const siteUrl = (import.meta.env.SITE || '').replace(/\/$/, '') + base;
 const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4', 'X5'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -35,7 +36,7 @@ function sized(sizes, min) {
   return sizes[k][0];
 }
 
-function toPhoto(img, album, c) {
+function toPhoto(img, album, c, slug) {
   const [title, ...rest] = img.title.split(', ');
   const chapter = chapterMaps[c.story]?.[img.n];
   const srcset = ORDER.filter((k) => img.sizes[k]).map((k) => `${img.sizes[k][0]} ${img.sizes[k][1]}w`).join(', ');
@@ -44,7 +45,7 @@ function toPhoto(img, album, c) {
     caption: img.caption, camera: camera(img.exif), time: when(img.exif.taken),
     w: img.w, h: img.h, srcset,
     thumb: sized(img.sizes, 600), src: sized(img.sizes, 1600), full: sized(img.sizes, 2000),
-    buy: img.webUri, chapter, storyHref: chapter && chapter !== 'top' ? `${base}/stories/${c.story}/#${chapter}` : null,
+    buy: img.webUri, chapter, share: `${siteUrl}/galleries/${c.slug}/${slug}/#p-${img.key}`, storyHref: chapter && chapter !== 'top' ? `${base}/stories/${c.story}/#${chapter}` : null,
   };
 }
 
@@ -53,8 +54,9 @@ const slugOf = (urlName, prefix) => urlName.replace(new RegExp(`^${prefix}-`, 'i
 export const collections = config.filter((c) => snapshots[c.slug]).map((c) => {
   const snap = snapshots[c.slug];
   const galleries = snap.albums.filter((a) => a.images.length).map((a) => {
-    const photos = a.images.map((img) => toPhoto(img, a, c));
-    return { slug: slugOf(a.urlName, c.title), title: a.title, description: a.description, smugmugUrl: a.webUri, photos, cover: photos[0] };
+    const slug = slugOf(a.urlName, c.title);
+    const photos = a.images.map((img) => toPhoto(img, a, c, slug));
+    return { slug, title: a.title, description: a.description, smugmugUrl: a.webUri, photos, cover: photos[0] };
   });
   const all = galleries.flatMap((g) => g.photos);
   const byN = Object.fromEntries(all.filter((p) => p.n != null).map((p) => [p.n, p]));

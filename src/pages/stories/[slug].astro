@@ -3,7 +3,9 @@
 // story-images/<name>-NNN.jpg (NNN = photo number) and are swapped here for the same
 // photo served from SmugMug, so no photos are stored in this repository.
 import stories from '../../data/stories.json';
-import { storyPhoto } from '../../lib/galleries.js';
+import { storyPhoto, siteUrl } from '../../lib/galleries.js';
+import Share from '../../components/Share.astro';
+import Instagram from '../../components/Instagram.astro';
 
 const files = import.meta.glob('../../stories/*.html', { query: '?raw', import: 'default', eager: true });
 export function getStaticPaths() {
@@ -25,6 +27,31 @@ const html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (t
     .replace(/\ssrc="[^"]*"/, ` src="${small ? p.thumb : p.src}"`)
     .replace(/\ssrcset="[^"]*"/, ` srcset="${p.srcset}"`);
 });
+const story = stories.find((s) => s.slug === slug);
+const url = `${siteUrl}/stories/${slug}/`;
+const cover = typeof story.cover === 'number' ? storyPhoto(slug, story.cover) : null;
+const og = [
+  ['og:type', 'article'], ['og:site_name', 'Karthik Raja'], ['og:title', `${story.title} · ${story.place}`],
+  ['og:description', story.dek], ['og:url', url], ['og:image', cover?.src],
+].filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${String(v).replace(/"/g, '&quot;')}">`).join('\n')
+  + '\n<meta name="twitter:card" content="summary_large_image">';
+const withHead = html.replace('</head>', og + '\n</head>');
+const cut = withHead.indexOf('<p class="colophon">');
+const before = cut > -1 ? withHead.slice(0, cut) : withHead;
+const after = cut > -1 ? withHead.slice(cut) : '';
 if (missing.size) throw new Error(`${slug}: photos not found on SmugMug: ${[...missing].sort((a, b) => a - b).join(', ')}`);
 ---
-<Fragment set:html={html} />
+<Fragment set:html={before} />
+{after && (
+  <div class="story-social">
+    <style is:inline>
+      .story-social{margin:32px 0 28px;padding:24px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+      .story-ig{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0!important;font:400 14px/1.4 var(--sans)}
+      .story-ig .kr-ig{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--accent);text-decoration:none}
+      .story-ig span{color:var(--muted)}
+    </style>
+    <Share url={url} title={`${story.title}: ${story.place}, by Karthik Raja`} image={cover?.src} label="Share this story" />
+    <p class="story-ig"><Instagram text /> <span>More from the road on Instagram</span></p>
+  </div>
+)}
+<Fragment set:html={after} />

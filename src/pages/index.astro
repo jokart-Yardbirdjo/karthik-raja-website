@@ -3,6 +3,7 @@ import Site from '../layouts/Site.astro';
 import stories from '../data/stories.json';
 import site from '../data/site.json';
 import { storyPhoto } from '../lib/galleries.js';
+import Instagram from '../components/Instagram.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const lead = [...stories].sort((a, b) => b.published.localeCompare(a.published))[0];
@@ -71,6 +72,14 @@ const doors = [
       </a>
     ))}
   </section>
+
+  {site.instagram && (
+    <section class="follow wrap" aria-label="Instagram">
+      <p class="follow-k">Between stories</p>
+      <p class="follow-t">Follow the travels as they happen on Instagram</p>
+      <a class="follow-a" href={site.instagram.url} target="_blank" rel="noopener"><Instagram bare /> @{site.instagram.handle} ↗</a>
+    </section>
+  )}
 </Site>
 
 <script is:inline>
@@ -124,5 +133,10 @@ const doors = [
   .door-s{font:400 12px/1.4 var(--sans);color:rgba(255,255,255,.65);margin-bottom:24px}
   .door-cta{align-self:flex-start;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding-bottom:6px;border-bottom:1.5px solid rgba(255,255,255,.6)}
   .door:hover .door-cta{border-color:#fff}
+  .follow{text-align:center;padding:88px 24px 96px}
+  .follow-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .follow-t{font:300 clamp(28px,3.6vw,44px)/1.15 var(--display);margin:0 auto 28px;max-width:720px}
+  .follow-a{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:16px 22px;border:1px solid var(--ink)}
+  .follow-a:hover{background:var(--ink);color:var(--paper)}
   @media (max-width:900px){.doors{grid-template-columns:1fr}.door{height:72vh;min-height:420px}.door-txt{padding:28px 16px}}
 </style>
