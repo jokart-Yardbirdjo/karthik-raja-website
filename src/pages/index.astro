@@ -4,15 +4,16 @@ import StoryCard from '../components/StoryCard.astro';
 import stories from '../data/stories.json';
 const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
 const lead = sorted[0];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Site title="Karthik Raja · Travel stories and photographs" current="home">
   <section class="home-hero">
-    <img src={lead.cover} srcset={`${lead.coverSmall} 900w, ${lead.cover} 2400w`} sizes="100vw" alt={lead.coverAlt} fetchpriority="high">
+    <img src={base + lead.cover} srcset={`${base}${lead.coverSmall} 900w, ${base}${lead.cover} 2400w`} sizes="100vw" alt={lead.coverAlt} fetchpriority="high">
     <div class="home-hero-txt wrap">
       <p class="eyebrow light">Latest story · {lead.place}</p>
-      <h1><a href={`/stories/${lead.slug}/`}>{lead.title}</a></h1>
+      <h1><a href={`${base}/stories/${lead.slug}/`}>{lead.title}</a></h1>
       <p class="dek">{lead.dek}</p>
-      <a class="btn" href={`/stories/${lead.slug}/`}>Read the story</a>
+      <a class="btn" href={`${base}/stories/${lead.slug}/`}>Read the story</a>
     </div>
   </section>
 
@@ -22,12 +23,12 @@ const lead = sorted[0];
       <p class="lede">Places told slowly, in the order they happened, with the photographs doing most of the talking.</p>
     </div>
 
-    <div class="section-head"><h2>Stories</h2><a href="/stories/">All stories →</a></div>
+    <div class="section-head"><h2>Stories</h2><a href={`${base}/stories/`}>All stories →</a></div>
     <div class="cards">
       {sorted.map((s) => <StoryCard story={s} />)}
     </div>
 
-    <a class="photos-band" href="/photos/">
+    <a class="photos-band" href={`${base}/photos/`}>
       <span class="eyebrow">Photos</span>
       <span class="pb-title">The galleries</span>
       <span class="pb-sub">Full galleries from every trip, with captions and camera settings, and a slideshow.</span>

@@ -3,6 +3,7 @@ import '../styles/site.css';
 interface Props { title: string; description?: string; current?: 'home' | 'stories' | 'photos'; }
 const { title, description = 'Travel stories and photographs by Karthik Raja.', current } = Astro.props;
 const fullTitle = current === 'home' ? title : `${title} · Karthik Raja`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -18,10 +19,10 @@ const fullTitle = current === 'home' ? title : `${title} · Karthik Raja`;
 <body>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="/">Karthik Raja</a>
+      <a class="brand" href={`${base}/`}>Karthik Raja</a>
       <nav class="site-nav" aria-label="Main">
-        <a href="/stories/" aria-current={current === 'stories' ? 'page' : undefined}>Stories</a>
-        <a href="/photos/" aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
+        <a href={`${base}/stories/`} aria-current={current === 'stories' ? 'page' : undefined}>Stories</a>
+        <a href={`${base}/photos/`} aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
       </nav>
     </div>
   </header>
@@ -29,7 +30,7 @@ const fullTitle = current === 'home' ? title : `${title} · Karthik Raja`;
   <footer class="site-foot">
     <div class="wrap">
       <span>Words and photographs © {new Date().getFullYear()} Karthik Raja. All rights reserved.</span>
-      <span><a href="/stories/">Stories</a> · <a href="/photos/">Photos</a></span>
+      <span><a href={`${base}/stories/`}>Stories</a> · <a href={`${base}/photos/`}>Photos</a></span>
     </div>
   </footer>
 </body>

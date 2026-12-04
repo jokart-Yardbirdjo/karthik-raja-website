@@ -1,5 +1,6 @@
 ---
 import Site from '../../layouts/Site.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Site title="Photos" current="photos" description="Photo galleries by Karthik Raja.">
   <div class="wrap">
@@ -7,7 +8,7 @@ import Site from '../../layouts/Site.astro';
     <p class="lede">Full galleries from each trip, shown large, with captions, camera settings and a slideshow.</p>
     <div class="soon">
       <p class="eyebrow">Coming soon</p>
-      <p>The galleries are being connected to SmugMug. Meanwhile, every photograph in <a href="/stories/mauritius-inside-the-reef/">Inside the Reef</a> opens full size with its caption and camera settings.</p>
+      <p>The galleries are being connected to SmugMug. Meanwhile, every photograph in <a href={`${base}/stories/mauritius-inside-the-reef/`}>Inside the Reef</a> opens full size with its caption and camera settings.</p>
     </div>
   </div>
 </Site>
