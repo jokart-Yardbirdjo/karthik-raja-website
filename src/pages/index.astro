@@ -1,58 +1,221 @@
 ---
 import Site from '../layouts/Site.astro';
 import StoryCard from '../components/StoryCard.astro';
+import Lightbox from '../components/Lightbox.astro';
 import stories from '../data/stories.json';
+import mauritius from '../data/photos/mauritius-inside-the-reef.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
 const lead = sorted[0];
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const byN = Object.fromEntries(mauritius.photos.map((p) => [p.n, p]));
+
+// Hand-picked frames. Hero: wide landscapes that hold white type. Selected: a mix.
+const hero = [8, 119, 76, 123, 92].map((n) => byN[n]);
+const selected = [23, 62, 104, 115, 97, 88, 120, 18, 56, 4, 110, 71].map((n) => byN[n]);
+const featuredChapters = lead.chapters.filter((_, i) => [0, 4, 6, 9].includes(i));
+const place = (p) => `${p.place}, ${mauritius.country}`;
 ---
-<Site title="Karthik Raja · Travel stories and photographs" current="home">
-  <section class="home-hero">
-    <img src={base + lead.cover} srcset={`${base}${lead.coverSmall} 900w, ${base}${lead.cover} 2400w`} sizes="100vw" alt={lead.coverAlt} fetchpriority="high">
-    <div class="home-hero-txt wrap">
-      <p class="eyebrow light">Latest story · {lead.place}</p>
-      <h1><a href={`${base}/stories/${lead.slug}/`}>{lead.title}</a></h1>
-      <p class="dek">{lead.dek}</p>
-      <a class="btn" href={`${base}/stories/${lead.slug}/`}>Read the story</a>
+<Site title="Karthik Raja · Travel stories and photographs" current="home" overlay>
+  <!-- 1. Full-bleed rotating hero -->
+  <section class="hero" aria-label="Featured photographs">
+    {hero.map((p, i) => (
+      <figure class:list={['slide', { on: i === 0 }]} data-i={i}>
+        <img src={base + p.src} srcset={`${base}${p.small} 900w, ${base}${p.src} 2400w`} sizes="100vw"
+             alt={p.title} width={p.w} height={p.h}
+             loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+      </figure>
+    ))}
+    <div class="hero-shade"></div>
+    <div class="hero-inner wrap">
+      <div class="hero-txt">
+        <p class="eyebrow light">Travel stories &amp; photographs</p>
+        <h1>Karthik <em>Raja</em></h1>
+        <p class="hero-dek">Long journeys, told slowly, in the order they happened.</p>
+        <div class="hero-cta">
+          <a class="btn" href={`${base}/stories/${lead.slug}/`}>Read the latest story</a>
+          <a class="btn ghost" href={`${base}/photos/`}>See the photographs</a>
+        </div>
+      </div>
+      <div class="hero-meta">
+        {hero.map((p, i) => (
+          <p class:list={['cap', { on: i === 0 }]} data-i={i}>
+            <span class="cap-t">{p.title}</span>
+            <span class="cap-p">{place(p)} · {p.camera.split(' · ').slice(0, 3).join(' · ')}</span>
+          </p>
+        ))}
+        <div class="dots" role="tablist" aria-label="Choose photograph">
+          {hero.map((p, i) => <button class:list={{ on: i === 0 }} data-i={i} aria-label={`Show ${p.title}`}></button>)}
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <div class="intro">
-      <p class="eyebrow">Travel stories and photographs</p>
-      <p class="lede">Places told slowly, in the order they happened, with the photographs doing most of the talking.</p>
+  <!-- 2. Latest story, editorial feature -->
+  <section class="feature wrap" aria-labelledby="ftTitle">
+    <a class="ft-img" href={`${base}/stories/${lead.slug}/`}>
+      <img src={base + byN[14].src} srcset={`${base}${byN[14].small} 900w, ${base}${byN[14].src} 2400w`}
+           sizes="(max-width: 900px) 100vw, 60vw" alt={byN[14].title} width={byN[14].w} height={byN[14].h} loading="lazy" />
+    </a>
+    <div class="ft-txt">
+      <p class="eyebrow">The latest story · {lead.place}</p>
+      <h2 id="ftTitle"><a href={`${base}/stories/${lead.slug}/`}>{lead.title}</a></h2>
+      <p class="ft-dek">{lead.dek}</p>
+      <ul class="ft-facts">
+        <li><b>{lead.days}</b> days</li>
+        <li><b>{lead.chapters.length}</b> chapters</li>
+        <li><b>{lead.photos}</b> photographs</li>
+      </ul>
+      <a class="link" href={`${base}/stories/${lead.slug}/`}>Read the story →</a>
     </div>
+  </section>
 
-    <div class="section-head"><h2>Stories</h2><a href={`${base}/stories/`}>All stories →</a></div>
+  <section class="chapters wrap" aria-label="Inside the story">
+    {featuredChapters.map((c) => (
+      <a class="chap" href={`${base}/stories/${lead.slug}/#${c.id}`}>
+        <img src={base + c.img} alt="" loading="lazy" width="600" height="400" />
+        <span class="chap-l">{c.label}</span>
+        <span class="chap-t">{c.title}</span>
+      </a>
+    ))}
+  </section>
+
+  <!-- 3. Selected photographs, dark, photos are the star -->
+  <section class="selected" aria-labelledby="selTitle">
+    <div class="wrap">
+      <div class="sel-head">
+        <div>
+          <p class="eyebrow light">From the field</p>
+          <h2 id="selTitle">Selected photographs</h2>
+        </div>
+        <button class="btn ghost" data-lb-play="#selGrid">▶ Play as slideshow</button>
+      </div>
+      <div class="sel-grid" id="selGrid" data-lb-group>
+        {selected.map((p) => (
+          <a class="ph" href={base + p.src} style={`--r:${(p.w / p.h).toFixed(3)}`}
+             data-lb data-full={base + p.src} data-title={p.title} data-place={place(p)}
+             data-caption={p.caption} data-camera={p.camera} data-time={p.time}>
+            <img src={base + p.small} alt={p.title} width={p.w} height={p.h} loading="lazy" decoding="async" />
+            <span class="ph-cap"><span>{p.title}</span><small>{p.camera}</small></span>
+          </a>
+        ))}
+      </div>
+      <p class="sel-foot"><a class="link light" href={`${base}/photos/`}>All galleries →</a></p>
+    </div>
+  </section>
+
+  <!-- 4. Stories index -->
+  <section class="wrap stories-sec" aria-labelledby="stTitle">
+    <div class="section-head"><h2 id="stTitle">Stories</h2><a href={`${base}/stories/`}>All stories →</a></div>
     <div class="cards">
       {sorted.map((s) => <StoryCard story={s} />)}
     </div>
+  </section>
 
-    <a class="photos-band" href={`${base}/photos/`}>
-      <span class="eyebrow">Photos</span>
-      <span class="pb-title">The galleries</span>
-      <span class="pb-sub">Full galleries from every trip, with captions and camera settings, and a slideshow.</span>
-    </a>
-  </div>
+  <!-- 5. About -->
+  <section class="about wrap" aria-labelledby="abTitle">
+    <h2 id="abTitle">About</h2>
+    <div class="ab-body">
+      <p>Karthik Raja photographs and writes about places, one trip at a time. Every story here is told in the order it happened, with the photographs doing most of the talking and the captions written in the field.</p>
+      <p class="ab-kit">Usually carrying a Leica Q3, with a Nikon Z50 II for wildlife and a GoPro for the water.</p>
+    </div>
+  </section>
+
+  <Lightbox />
 </Site>
 
+<script is:inline>
+(function(){
+  var slides=document.querySelectorAll('.hero .slide'), caps=document.querySelectorAll('.hero .cap'), dots=document.querySelectorAll('.hero .dots button');
+  if(slides.length<2) return;
+  var i=0, t=null, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(n){i=(n+slides.length)%slides.length;
+    [slides,caps,dots].forEach(function(list){list.forEach(function(el,k){el.classList.toggle('on',k===i)})});
+    var im=slides[i].querySelector('img'); if(im.loading==='lazy') im.loading='eager';
+    var nx=slides[(i+1)%slides.length].querySelector('img'); if(nx.loading==='lazy') nx.loading='eager';
+    sched();}
+  function sched(){clearTimeout(t); if(!reduce) t=setTimeout(function(){go(i+1)},7000)}
+  dots.forEach(function(d,k){d.addEventListener('click',function(){go(k)})});
+  document.addEventListener('visibilitychange',function(){document.hidden?clearTimeout(t):sched()});
+  sched();
+})();
+</script>
+
 <style>
-  .home-hero{position:relative;height:calc(100svh - 60px);min-height:520px;max-height:960px;overflow:hidden;background:#0b1a22;color:#fff}
-  .home-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .home-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.6))}
-  .home-hero-txt{position:absolute;left:0;right:0;bottom:56px;z-index:2}
-  .home-hero h1{font-size:clamp(48px,9vw,120px);line-height:.95;margin:0 0 18px}
-  .home-hero h1 a{text-decoration:none}
-  .home-hero .dek{font-size:clamp(17px,2vw,21px);max-width:620px;margin:0 0 26px;color:rgba(255,255,255,.92)}
+  /* hero */
+  .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b1a22;color:#fff}
+  .slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s ease}
+  .slide.on{opacity:1}
+  .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s ease-out}
+  .slide.on img{transform:scale(1)}
+  .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.65) 100%)}
+  .hero-inner{position:absolute;left:0;right:0;bottom:48px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;z-index:2}
+  .hero h1{font:300 clamp(56px,10vw,148px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 18px}
+  .hero h1 em{font-style:italic}
+  .hero-dek{font:400 clamp(18px,1.8vw,22px)/1.45 var(--serif);margin:0 0 28px;color:rgba(255,255,255,.92);max-width:520px}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
   .eyebrow.light{color:rgba(255,255,255,.85)}
-  .btn{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:1px solid rgba(255,255,255,.8);color:#fff}
-  .btn:hover{background:#fff;color:#111}
-  .intro{padding:72px 0 8px}
-  .section-head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);padding:24px 0 32px}
-  .section-head h2{font-size:40px}
+  .hero-meta{width:300px;flex:none;text-align:right}
+  .cap{display:none;margin:0 0 14px;font:400 13px/1.45 var(--sans)}
+  .cap.on{display:block}
+  .cap-t{display:block;font:italic 400 17px/1.3 var(--display);margin-bottom:3px}
+  .cap-p{color:rgba(255,255,255,.75)}
+  .dots{display:flex;gap:8px;justify-content:flex-end}
+  .dots button{width:26px;height:2px;padding:0;border:0;background:rgba(255,255,255,.4);cursor:pointer}
+  .dots button.on{background:#fff}
+  @media (max-width:760px){.hero-inner{flex-direction:column;align-items:flex-start;gap:24px;bottom:28px}.hero-meta{width:auto;text-align:left}.dots{justify-content:flex-start}}
+
+  .btn{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:15px 20px;background:#fff;color:#111;border:1px solid #fff;cursor:pointer}
+  .btn:hover{background:transparent;color:#fff}
+  .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+  .btn.ghost:hover{background:#fff;color:#111}
+  .link{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--accent);border-bottom:1px solid currentColor;padding-bottom:4px}
+  .link.light{color:#fff}
+
+  /* feature */
+  .feature{display:grid;grid-template-columns:1.55fr 1fr;gap:56px;align-items:center;padding-top:120px;padding-bottom:48px}
+  .ft-img{display:block;overflow:hidden;aspect-ratio:4/3;background:var(--paper-2)}
+  .ft-img img{width:100%;height:100%;object-fit:cover;transition:transform 1s ease}
+  .ft-img:hover img{transform:scale(1.03)}
+  .feature h2{font:400 clamp(44px,5.5vw,76px)/1 var(--display);margin:0 0 20px}
+  .feature h2 a{text-decoration:none}
+  .ft-dek{font-size:19px;color:var(--ink-2);margin:0 0 28px}
+  .ft-facts{list-style:none;padding:20px 0;margin:0 0 30px;display:flex;gap:32px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:400 12px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .ft-facts b{display:block;font:400 34px/1 var(--display);letter-spacing:0;color:var(--ink);margin-bottom:6px}
+  @media (max-width:900px){.feature{grid-template-columns:1fr;gap:32px;padding-top:72px}}
+
+  .chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-bottom:120px}
+  .chap{text-decoration:none;display:block}
+  .chap img{aspect-ratio:3/2;object-fit:cover;width:100%;margin-bottom:12px;transition:opacity .3s}
+  .chap:hover img{opacity:.85}
+  .chap-l{display:block;font:600 10px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--coral);margin-bottom:4px}
+  .chap-t{font:400 19px/1.25 var(--display)}
+  @media (max-width:900px){.chapters{grid-template-columns:repeat(2,1fr);padding-bottom:72px}}
+
+  /* selected photographs */
+  .selected{background:#0f0f0e;color:#ece7de;padding:96px 0 80px}
+  .sel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+  .sel-head h2{font:400 clamp(40px,5vw,64px)/1 var(--display);color:#fff}
+  .sel-grid{display:flex;flex-wrap:wrap;gap:10px}
+  .sel-grid::after{content:"";flex-grow:999}
+  .ph{position:relative;display:block;flex-grow:calc(var(--r) * 100);flex-basis:calc(var(--r) * 260px);aspect-ratio:var(--r);overflow:hidden;cursor:zoom-in;background:#1c1b19}
+  .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease,opacity .3s}
+  .ph:hover img{transform:scale(1.03)}
+  .ph-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));font:italic 400 16px/1.3 var(--display);color:#fff;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+  .ph-cap small{display:block;font:400 11px/1.4 var(--sans);font-style:normal;color:rgba(255,255,255,.75);margin-top:3px}
+  .ph:hover .ph-cap,.ph:focus-visible .ph-cap{opacity:1;transform:none}
+  @media (hover:none){.ph-cap{display:none}}
+  @media (max-width:600px){.ph{flex-basis:calc(var(--r) * 105px)}.sel-grid{gap:6px}.selected{padding:64px 0 56px}}
+  .sel-foot{margin:40px 0 0}
+
+  .stories-sec{padding-top:96px}
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 0 32px}
+  .section-head h2{font-size:clamp(36px,4vw,52px)}
   .section-head a{font:500 13px/1 var(--sans);text-decoration:none;color:var(--accent)}
-  .photos-band{display:grid;gap:10px;text-decoration:none;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:48px 0;margin:0 0 96px}
-  .pb-title{font:400 clamp(36px,5vw,56px)/1 var(--display)}
-  .pb-sub{color:var(--ink-2);max-width:560px}
-  .photos-band:hover .pb-title{color:var(--accent)}
+
+  .about{display:grid;grid-template-columns:1fr 2fr;gap:48px;border-top:1px solid var(--rule);padding-top:56px;padding-bottom:104px}
+  .about h2{font-size:clamp(32px,3.5vw,44px)}
+  .ab-body p{margin:0 0 16px;font-size:20px;max-width:640px}
+  .ab-kit{color:var(--muted);font:400 14px/1.6 var(--sans)!important}
+  @media (max-width:760px){.about{grid-template-columns:1fr;gap:16px}}
 </style>
