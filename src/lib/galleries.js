@@ -53,11 +53,18 @@ const slugOf = (urlName, prefix) => urlName.replace(new RegExp(`^${prefix}-`, 'i
 // A collection lists either a SmugMug folder or its albums ({ path, slug }) in order.
 const slugFor = (c, a) => c.albums?.find((x) => x.path.split('/').pop() === a.urlName)?.slug ?? slugOf(a.urlName, c.title);
 
+// Photo numbers come from file names. Where a trip has several file series that each
+// start at 1, `numberOffsets` ({ "file name prefix": offset }) keeps them unique.
+const renumber = (c, img) => {
+  const hit = Object.entries(c.numberOffsets || {}).find(([prefix]) => img.file.startsWith(prefix));
+  return hit && img.n != null ? { ...img, n: img.n + hit[1] } : img;
+};
+
 export const collections = config.filter((c) => snapshots[c.slug]).map((c) => {
   const snap = snapshots[c.slug];
   const galleries = snap.albums.filter((a) => a.images.length).map((a) => {
     const slug = slugFor(c, a);
-    const photos = a.images.map((img) => toPhoto(img, a, c, slug));
+    const photos = a.images.map((img) => toPhoto(renumber(c, img), a, c, slug));
     return { slug, title: a.title, description: a.description, smugmugUrl: a.webUri, photos, cover: photos[0] };
   });
   const all = galleries.flatMap((g) => g.photos);

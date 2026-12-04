@@ -3,9 +3,31 @@
     "slug": "ireland",
     "title": "Ireland",
     "year": "2026",
-    "folder": "/Explore/Worldgalleries/Ireland",
     "story": "ireland-dublin-and-beyond",
-    "cover": 1
+    "cover": 1,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Dublin",
+        "slug": "dublin"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Castles",
+        "slug": "southern-ireland"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Cliffs-of-Moher",
+        "slug": "cliffs-of-moher"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Galway",
+        "slug": "galway"
+      }
+    ],
+    "_numbers": "Photo numbers restart in each SmugMug file series, so these offsets keep them unique: Dublin 1001-1162, Galway 2001-2047, Castles/Cliffs 1-126.",
+    "numberOffsets": {
+      "Dublin Ireland 2026-": 1000,
+      "Ireland - Galway-": 2000
+    }
   },
   {
     "slug": "new-mexico",
