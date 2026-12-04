@@ -73,9 +73,14 @@
     "slug": "bahamas",
     "title": "Bahamas",
     "year": "2026",
-    "folder": "/Explore/Worldgalleries/Bahamas",
     "story": "bahamas-spring-break",
     "cover": 1,
-    "cleanCaptions": true
+    "cleanCaptions": true,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Bahamas",
+        "slug": "nassau-and-baha-mar"
+      }
+    ]
   }
 ]
