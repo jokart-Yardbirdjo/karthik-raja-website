@@ -2,7 +2,8 @@
 import Site from '../../layouts/Site.astro';
 import StoryCard from '../../components/StoryCard.astro';
 import stories from '../../data/stories.json';
-const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
+// Newest trip first.
+const sorted = [...stories].sort((a, b) => b.trip.localeCompare(a.trip));
 ---
 <Site title="Stories" current="stories">
   <div class="wrap">

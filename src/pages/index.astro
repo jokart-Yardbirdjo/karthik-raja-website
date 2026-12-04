@@ -6,7 +6,8 @@ import { storyPhoto } from '../lib/galleries.js';
 import Instagram from '../components/Instagram.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const recent = [...stories].sort((a, b) => b.published.localeCompare(a.published));
+// Newest trip first.
+const recent = [...stories].sort((a, b) => b.trip.localeCompare(a.trip));
 const lead = recent[0];
 // Featured photographs come from SmugMug, chosen by their number in the Mauritius story.
 const pick = (n) => storyPhoto('mauritius-inside-the-reef', n);

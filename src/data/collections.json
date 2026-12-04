@@ -1,38 +1,5 @@
 [
   {
-    "slug": "ireland",
-    "title": "Ireland",
-    "year": "2026",
-    "story": "ireland-dublin-and-beyond",
-    "cover": 101,
-    "albums": [
-      {
-        "path": "/Explore/Worldgalleries/Ireland/Ireland-Dublin",
-        "slug": "dublin"
-      },
-      {
-        "path": "/Explore/Worldgalleries/Ireland/Ireland-Castles",
-        "slug": "southern-ireland"
-      },
-      {
-        "path": "/Explore/Worldgalleries/Ireland/Ireland-Cliffs-of-Moher",
-        "slug": "cliffs-of-moher"
-      },
-      {
-        "path": "/Explore/Worldgalleries/Ireland/Ireland-Galway",
-        "slug": "galway"
-      }
-    ],
-    "cleanCaptions": true,
-    "_captions": "The Ireland captions on SmugMug include photo-review notes; cleanCaptions keeps only the descriptions (see src/data/caption-filter.json).",
-    "_numbers": "Photo numbers restart in each SmugMug file series, so these offsets keep them unique: Dublin 1001-1162, Galway 2001-2047, Dublin extras 3012-3044, Castles/Cliffs 1-126.",
-    "numberOffsets": {
-      "Dublin Ireland 2026-": 1000,
-      "Ireland - Galway-": 2000,
-      "Dublin Ireland 2026 extras-": 3000
-    }
-  },
-  {
     "slug": "new-mexico",
     "title": "New Mexico",
     "year": "2026",
@@ -68,5 +35,57 @@
     "folder": "/Explore/Worldgalleries/Mauritius",
     "story": "mauritius-inside-the-reef",
     "cover": 8
+  },
+  {
+    "slug": "ireland",
+    "title": "Ireland",
+    "year": "2026",
+    "story": "ireland-dublin-and-beyond",
+    "cover": 101,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Dublin",
+        "slug": "dublin"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Castles",
+        "slug": "southern-ireland"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Cliffs-of-Moher",
+        "slug": "cliffs-of-moher"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Ireland/Ireland-Galway",
+        "slug": "galway"
+      }
+    ],
+    "cleanCaptions": true,
+    "_captions": "The Ireland captions on SmugMug include photo-review notes; cleanCaptions keeps only the descriptions (see src/data/caption-filter.json).",
+    "_numbers": "Photo numbers restart in each SmugMug file series, so these offsets keep them unique: Dublin 1001-1162, Galway 2001-2047, Dublin extras 3012-3044, Castles/Cliffs 1-126.",
+    "numberOffsets": {
+      "Dublin Ireland 2026-": 1000,
+      "Ireland - Galway-": 2000,
+      "Dublin Ireland 2026 extras-": 3000
+    }
+  },
+  {
+    "slug": "bahamas",
+    "title": "Bahamas",
+    "year": "2026",
+    "story": "bahamas-spring-break",
+    "cover": 192,
+    "cleanCaptions": true,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Bahamas",
+        "slug": "nassau-and-baha-mar"
+      }
+    ],
+    "_numbers": "Two SmugMug files are named Bahamas 2026-118-2 and -119-2; these offsets number them 1182 and 1192 so they don't clash with photo 2.",
+    "numberOffsets": {
+      "Bahamas 2026-118-": 1180,
+      "Bahamas 2026-119-": 1190
+    }
   }
 ]

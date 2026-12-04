@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bahamas · Bahamas</title>
+<meta name="description" content="Spring break 2026 in the Bahamas: Baha Mar, Rose Island and Nassau. Words and photographs by Karthik Raja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --paper:#f5f1ea; --paper-2:#ebe5da; --ink:#171614; --ink-2:#4a463f; --muted:#7b746a;
+  --rule:#d9d1c3; --accent:#0e5f66; --coral:#c2522d; --guess:#c2522d;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --serif:"Source Serif 4", Georgia, serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --col:1100px; --text:680px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121211; --paper-2:#1c1b19; --ink:#ece7de; --ink-2:#c3bcb0; --muted:#8f887d; --rule:#2e2c28; --accent:#6fc3c4; --coral:#e48a64; --guess:#e48a64;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121211; --paper-2:#1c1b19; --ink:#ece7de; --ink-2:#c3bcb0; --muted:#8f887d; --rule:#2e2c28; --accent:#6fc3c4; --coral:#e48a64; --guess:#e48a64;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.65 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto;cursor:zoom-in;background:var(--paper-2)}
+a{color:inherit}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--coral);z-index:60}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 24px;font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);transform:translateY(-100%);transition:transform .35s ease}
+.topbar.show{transform:none}
+.topbar .brand{font-family:var(--display);font-style:italic;text-transform:none;letter-spacing:0;font-size:17px;font-weight:400;text-decoration:none}
+.topbar .now{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;color:#fff;overflow:hidden;background:#0b1a22}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:default;animation:slowzoom 22s ease-out both}
+@keyframes slowzoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.hero img{animation:none}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.7) 100%)}
+.hero-top{position:absolute;top:24px;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;font:500 11px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+.hero-txt{position:absolute;z-index:2;left:clamp(16px,6vw,96px);right:clamp(16px,6vw,96px);bottom:clamp(40px,9vh,110px);max-width:1000px}
+.kicker{font:600 12px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;margin:0 0 22px}
+.hero h1{font:300 clamp(56px,11vw,168px)/.88 var(--display);letter-spacing:-.02em;margin:0 0 26px;font-variation-settings:"opsz" 144}
+.hero h1 em{font-style:italic;font-weight:300}
+.hero .dek{font:400 clamp(18px,2vw,23px)/1.45 var(--serif);max-width:640px;margin:0 0 22px;color:rgba(255,255,255,.92)}
+.byline{font:500 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin:0}
+.scrollcue{position:absolute;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);width:1px;height:46px;background:linear-gradient(rgba(255,255,255,0),#fff);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* standfirst + itinerary */
+.standfirst{max-width:var(--col);margin:0 auto;padding:clamp(64px,10vw,140px) 24px clamp(40px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+.standfirst .intro p{margin:0 0 1.1em}
+.standfirst .intro p:first-child{font:400 clamp(22px,2.3vw,28px)/1.45 var(--display)}
+.standfirst .intro p:first-child::first-letter{float:left;font:400 5.2em/.82 var(--display);margin:.06em .1em 0 0;color:var(--accent)}
+.itin{border-top:2px solid var(--ink);padding-top:14px;align-self:start;position:sticky;top:80px}
+.itin h3{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;margin:0 0 14px}
+.itin ol{list-style:none;margin:0;padding:0}
+.itin li{border-bottom:1px solid var(--rule)}
+.itin a{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px 0;text-decoration:none;transition:color .2s}
+.itin a:hover{color:var(--accent)}
+.it-day{font:500 11px/1.9 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.it-t{font:400 17px/1.35 var(--display)}
+.facts{margin-top:22px;font:400 13px/1.6 var(--sans);color:var(--ink-2)}
+.facts b{font-weight:600;color:var(--ink)}
+
+/* chapters */
+.chapter{padding-bottom:clamp(40px,6vw,90px)}
+.ch-open{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;color:#fff;background:#111}
+.ch-open-img,.ch-open-img img{position:absolute;inset:0;width:100%;height:100%}
+.ch-open-img img{object-fit:cover}
+.ch-open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.66) 100%);pointer-events:none}
+.ch-open-txt{position:absolute;z-index:2;left:clamp(16px,6vw,96px);right:16px;bottom:clamp(36px,8vh,96px);pointer-events:none}
+.ch-num{font:300 italic 22px/1 var(--display);margin:0 0 14px;opacity:.9}
+.ch-day{font:600 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;margin:0 0 14px}
+.chapter h2{font:300 clamp(40px,7vw,104px)/.95 var(--display);letter-spacing:-.015em;margin:0 0 12px;max-width:14ch}
+.ch-date{font:400 italic 17px/1.3 var(--serif);margin:0;opacity:.85}
+.ch-plain{max-width:var(--text);margin:0 auto;padding:clamp(80px,12vw,160px) 24px clamp(24px,4vw,48px);text-align:center}
+.ch-plain::before{content:"";display:block;width:48px;height:1px;background:var(--ink);margin:0 auto 40px}
+.ch-plain .ch-num,.ch-plain .ch-day{color:var(--accent)}
+.ch-plain h2{max-width:none;font-size:clamp(38px,5.6vw,76px)}
+.ch-plain .ch-date{color:var(--muted)}
+.ch-plain .lede{text-align:left;margin-top:40px}
+.ch-intro{max-width:var(--text);margin:0 auto;padding:clamp(48px,7vw,96px) 24px 8px}
+.lede{font:400 clamp(20px,2vw,24px)/1.55 var(--serif);color:var(--ink)}
+.lede::first-line{font-variant:small-caps;letter-spacing:.04em}
+
+/* figures */
+figure{margin:0}
+.cap{font:400 15px/1.6 var(--serif);color:var(--ink-2);margin-top:14px}
+.cap-h{display:block;font:600 11px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.cap-p{display:block;font:400 italic 14px/1.5 var(--serif);color:var(--muted);margin-bottom:6px}
+.f-full{margin:clamp(56px,8vw,120px) 0}
+.f-full img{width:100%}
+.f-pano img{max-height:none}
+.cap-col{max-width:var(--text);margin:16px auto 0;padding:0 24px}
+.f-col{max-width:var(--col);margin:clamp(48px,7vw,100px) auto;padding:0 24px}
+.f-col img{width:100%}
+.f-col .cap{max-width:var(--text)}
+.opener-cap{margin-top:24px}
+.opener-cap .cap{border-left:2px solid var(--accent);padding-left:16px;margin:0}
+.cover-cap .cap{border-left:2px solid var(--rule);padding-left:16px;margin:0}
+.cover-label{font:600 10px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.f-side{max-width:1280px;margin:clamp(56px,8vw,120px) auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.f-side.f-p .f-side-img img{max-height:92vh;width:auto;margin-left:auto}
+.f-side:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.f-side:nth-of-type(even) .f-side-img{order:2}
+.f-side:nth-of-type(even) .f-side-img img{margin-left:0;margin-right:auto}
+.f-side .cap{margin:0;max-width:420px;padding-bottom:8px}
+.f-grid{max-width:1400px;margin:clamp(48px,7vw,100px) auto;padding:0 24px;display:grid;gap:clamp(16px,2.4vw,32px);align-items:start}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.cell img{width:100%}
+
+/* reveal */
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+
+/* closing */
+.closing{background:var(--paper-2);padding:clamp(64px,9vw,120px) 24px;margin-top:40px}
+.closing-in{max-width:var(--text);margin:0 auto}
+.closing h3{font:300 clamp(30px,4vw,48px)/1.05 var(--display);margin:0 0 20px}
+.closing p{margin:0 0 1em;color:var(--ink-2)}
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:28px 0;padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:400 13px/1.5 var(--sans);color:var(--ink-2)}
+.kit b{display:block;font:300 30px/1.1 var(--display);color:var(--ink)}
+.colophon{font:400 12px/1.6 var(--sans);color:var(--muted);letter-spacing:.04em}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:#0b0b0b;color:#eee;display:none;grid-template-columns:minmax(0,1fr) 360px}
+.lb.open{display:grid}
+.lb-stage{position:relative;display:flex;align-items:center;justify-content:center;padding:32px;min-height:0}
+.lb-stage img{max-width:100%;max-height:calc(100vh - 64px);width:auto;height:auto;object-fit:contain;cursor:default;background:transparent}
+.lb-side{overflow:auto;padding:56px 28px 28px;border-left:1px solid #2a2a2a;font:400 15px/1.65 var(--serif);color:#cfcac2}
+.lb-side h4{font:400 26px/1.15 var(--display);color:#fff;margin:0 0 6px}
+.lb-side .p{font:italic 14px/1.4 var(--serif);color:#999;margin:0 0 16px}
+.lb-side .x{font:500 11px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;border-top:1px solid #2a2a2a;border-bottom:1px solid #2a2a2a;padding:10px 0;margin:0 0 16px}
+.lb button{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#ddd;background:none;border:0;cursor:pointer;padding:12px}
+.lb button:hover{color:#fff}
+.lb-close{position:absolute;top:10px;right:10px;z-index:2}
+.lb-prev,.lb-next{position:absolute;top:50%;transform:translateY(-50%);font-size:28px!important;letter-spacing:0!important}
+.lb-prev{left:4px}.lb-next{right:4px}
+.lb-count{position:absolute;left:20px;top:18px;font:500 11px/1 var(--sans);letter-spacing:.18em;color:#888}
+
+/* draft notes */
+.drafttoggle{position:fixed;right:16px;bottom:16px;z-index:70;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:11px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.drafttoggle i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--guess);margin-right:8px;vertical-align:0}
+.show-guesses .guess{outline:1.5px dashed var(--guess);outline-offset:6px;border-radius:2px;position:relative}
+.show-guesses .guess::after{content:"Draft · check";position:absolute;top:-10px;right:-6px;transform:translateY(-100%);font:600 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;background:var(--guess);color:#fff;padding:4px 6px;border-radius:2px;font-variant:normal}
+.hero .guess::after{top:-6px;bottom:auto;transform:translateY(-100%);left:auto;right:0}
+
+
+/* --- navigation: topbar controls, contents drawer, chapter rail, chapter footers --- */
+.tb-mid{display:flex;align-items:center;gap:4px;min-width:0;flex:1;justify-content:center}
+.topbar .now{background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--muted);cursor:pointer;padding:6px 10px;border-radius:999px;max-width:46vw}
+.topbar .now:hover{color:var(--ink);background:var(--paper-2)}
+.topbar .now::after{content:" ▾";font-size:10px}
+.tb-arrow{text-decoration:none;font:400 20px/1 var(--display);color:var(--muted);padding:2px 8px;border-radius:999px}
+.tb-arrow:hover{color:var(--ink);background:var(--paper-2)}
+.tb-arrow[aria-disabled="true"]{opacity:.25;pointer-events:none}
+.tb-toc{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:8px 14px;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.tb-toc i{width:14px;height:10px;background:linear-gradient(currentColor,currentColor) 0 0/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat}
+.toc-back{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.toc-back.open{opacity:1;pointer-events:auto}
+.toc{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(440px,100vw);background:var(--paper);border-left:1px solid var(--rule);overflow:auto;padding:20px 24px 32px;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.toc.open{transform:none;visibility:visible}
+.toc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.toc-head p{margin:0;font:italic 400 20px/1 var(--display)}
+.toc-head button{background:none;border:0;color:var(--ink);font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:10px}
+.toc-itin{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);text-decoration:none;padding:14px 0;border-top:2px solid var(--ink)}
+.toc-list{list-style:none;margin:0 0 8px;padding:0}
+.toc-list li{border-top:1px solid var(--rule)}
+.toc-list a{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:10px 0;text-decoration:none;border-radius:4px;transition:background .2s}
+.toc-list a:hover{background:var(--paper-2)}
+.toc-list img{width:76px;height:52px;object-fit:cover;cursor:pointer;border-radius:2px}
+.nv-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nv-day{font:500 10px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nv-t{font:400 18px/1.2 var(--display)}
+.nv-d{font:italic 13px/1.3 var(--serif);color:var(--muted)}
+.toc-list a.current{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--coral);padding-left:10px;grid-template-columns:76px 1fr}
+.toc-list a.current .nv-day{color:var(--coral)}
+.toc-list a.current .nv-day::after{content:" · You are here"}
+.rail{position:fixed;right:18px;top:50%;transform:translate(16px,-50%);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.rail.show{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+.rail ol{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:22px;text-decoration:none}
+.rail i{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);opacity:.55;transition:all .25s;box-shadow:0 0 0 2px color-mix(in srgb,var(--paper) 70%,transparent)}
+.rail a:hover i{opacity:1}
+.rail a.done i{background:var(--ink)}
+.rail a.current i{height:22px;border-radius:5px;background:var(--coral);border-color:var(--coral);opacity:1}
+.rl-lab{font:500 11px/1 var(--sans);letter-spacing:.06em;white-space:nowrap;background:var(--ink);color:var(--paper);padding:6px 9px;border-radius:3px;opacity:0;transform:translateX(6px);transition:all .2s;pointer-events:none}
+.rail a:hover .rl-lab,.rail a:focus-visible .rl-lab{opacity:1;transform:none}
+.ch-foot{max-width:var(--col);margin:clamp(48px,6vw,80px) auto 0;padding:24px 24px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-top:1px solid var(--rule)}
+.ch-foot a{text-decoration:none}
+.cf-back{font:600 11px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cf-back:hover{color:var(--accent)}
+.cf-next{text-align:right;font:400 clamp(20px,2.4vw,28px)/1.2 var(--display)}
+.cf-next span{display:block;font:600 11px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cf-next:hover{color:var(--accent)}
+:target{scroll-margin-top:56px}
+.itin{scroll-margin-top:72px}
+@media (max-width:1100px){.rail{display:none}}
+@media (max-width:600px){
+  .tb-arrow{display:none}
+  .topbar .now{display:inline-block;max-width:42vw;overflow:hidden;text-overflow:ellipsis;padding:6px 4px}
+  .tb-toc span{display:none}
+  .tb-toc{padding:9px 11px}
+  .ch-foot{flex-direction:column-reverse;align-items:flex-start;padding:24px 16px 0}
+  .cf-next{text-align:left}
+}
+
+/* responsive */
+@media (max-width:900px){
+  .standfirst{grid-template-columns:1fr}
+  .itin{position:static}
+  .f-side,.f-side:nth-of-type(even){grid-template-columns:1fr}
+  .f-side:nth-of-type(even) .f-side-img{order:0}
+  .f-side.f-p .f-side-img img{max-height:none;width:100%;margin:0}
+  .f-side .cap{max-width:none}
+  .g3{grid-template-columns:1fr 1fr}
+  .lb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .lb-side{max-height:38vh;border-left:0;border-top:1px solid #2a2a2a;padding:20px}
+  .lb-stage img{max-height:calc(62vh - 40px)}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .g2,.g3{grid-template-columns:1fr}
+  .f-col,.f-side,.f-grid{padding:0 16px}
+  .cap-col{padding:0 16px}
+  .topbar{padding:12px 16px}
+  .drafttoggle{padding:8px 10px;font-size:10px;right:10px;bottom:10px}
+  .hero-top span:last-child{display:none}
+}
+/* --- New Mexico additions: palette, parts, essay text --- */
+:root{--accent:#1f6f6b;--coral:#b5452a;--guess:#b5452a;--paper:#f6f1e8;--paper-2:#ece4d6;--rule:#dcd1bf}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#74c6bd;--coral:#e58a66;--guess:#e58a66}}
+.part{max-width:var(--col);margin:0 auto;padding:clamp(90px,13vw,180px) 24px clamp(10px,2vw,24px);text-align:center}
+.part-num{font:600 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--coral);margin:0 0 18px}
+.part-t{font:300 clamp(46px,8vw,120px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 14px;max-width:none!important}
+.part-sub{font:400 italic clamp(19px,2vw,24px)/1.35 var(--serif);color:var(--ink-2);margin:0 auto;max-width:34ch}
+.part::after{content:"";display:block;width:1px;height:56px;background:var(--rule);margin:36px auto 0}
+.ch-text{max-width:var(--text);margin:clamp(48px,7vw,96px) auto;padding:0 24px}
+.ch-text p,.ch-intro p.body,.ch-plain p.body{font:400 19px/1.72 var(--serif);color:var(--ink);margin:0 0 1.1em;text-align:left}
+.ch-intro p.lede,.ch-plain p.lede{margin-bottom:1.1em}
+.itin li.it-part{border-bottom:0;font:600 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--coral);padding:18px 0 6px}
+.itin li.it-part:first-child{padding-top:4px}
+.toc-part{font:600 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--coral);padding:16px 0 8px}
+@media (max-width:600px){.ch-text{padding:0 16px}}
+
+/* Story additions: a timeline list and a tip box inside the text */
+.ch-text ul.timeline{list-style:none;margin:0 0 1.3em;padding:0 0 0 18px;border-left:2px solid var(--rule)}
+.ch-text ul.timeline li{font:400 18px/1.6 var(--serif);margin:0 0 .5em}
+.ch-text ul.timeline strong{font:600 12px/1 var(--sans);letter-spacing:.14em;color:var(--coral);margin-right:10px}
+.ch-text p.tip{background:var(--paper-2);border-left:3px solid var(--accent);padding:18px 20px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="topbar" aria-label="Story">
+  <a class="brand" href="#top">The Bahamas</a>
+  <div class="tb-mid">
+    <a class="tb-arrow" id="tbPrev" href="#itinerary" aria-label="Previous chapter">‹</a>
+    <button class="now" id="now" aria-haspopup="dialog" aria-controls="toc">Bahamas</button>
+    <a class="tb-arrow" id="tbNext" href="#canvas" aria-label="Next chapter">›</a>
+  </div>
+  <button class="tb-toc" id="tocBtn" aria-haspopup="dialog" aria-controls="toc"><span>Contents</span><i aria-hidden="true"></i></button>
+</nav>
+<nav class="rail" id="rail" aria-label="Chapters"><ol><li><a href="#canvas" data-id="canvas" aria-label="The visual narrative: a photographer’s canvas"><span class="rl-lab">Fri–Wed · The visual narrative: a photographer’s canvas</span><i></i></a></li><li><a href="#resort" data-id="resort" aria-label="The resort life: between grottoes and events"><span class="rl-lab">All week · The resort life: between grottoes and events</span><i></i></a></li><li><a href="#baha-bay" data-id="baha-bay" aria-label="The Baha Bay adrenaline"><span class="rl-lab">Sat & Mon · The Baha Bay adrenaline</span><i></i></a></li><li><a href="#rose-island" data-id="rose-island" aria-label="Born Free: the Rose Island odyssey"><span class="rl-lab">Mon 23 · Born Free: the Rose Island odyssey</span><i></i></a></li><li><a href="#nassau" data-id="nassau" aria-label="The cultural heart: echoes of a shared shore"><span class="rl-lab">Mon 23 · The cultural heart: echoes of a shared shore</span><i></i></a></li><li><a href="#plate" data-id="plate" aria-label="The plate and the plan"><span class="rl-lab">Tue 24 · The plate and the plan</span><i></i></a></li><li><a href="#closing" data-id="closing" aria-label="The pro tip and closing"><span class="rl-lab">Wed 25 · The pro tip and closing</span><i></i></a></li></ol></nav>
+<div class="toc-back" id="tocBack"></div>
+<aside class="toc" id="toc" role="dialog" aria-modal="true" aria-label="Contents" aria-hidden="true">
+  <div class="toc-head"><p>The Bahamas</p><button id="tocClose" aria-label="Close contents">Close ✕</button></div>
+  <a class="toc-itin" href="#itinerary">↑ The itinerary &amp; introduction</a>
+  <ol class="toc-list"><li><a href="#canvas" data-id="canvas"><img src="story-images/bahamas-188-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">I · Arrival · Baha Mar</span><span class="nv-t">The visual narrative: a photographer’s canvas</span><span class="nv-d">Friday 20 to Wednesday 25 March</span></span></a></li><li><a href="#resort" data-id="resort"><img src="story-images/bahamas-036-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">II · At the resort · All week</span><span class="nv-t">The resort life: between grottoes and events</span><span class="nv-d">Saturday 21 to Tuesday 24 March</span></span></a></li><li><a href="#baha-bay" data-id="baha-bay"><img src="story-images/bahamas-144-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">III · At the resort · Water park days</span><span class="nv-t">The Baha Bay adrenaline</span><span class="nv-d">Saturday 21 and Monday 23 March</span></span></a></li><li><a href="#rose-island" data-id="rose-island"><img src="story-images/bahamas-092-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">IV · Day trip · Half day</span><span class="nv-t">Born Free: the Rose Island odyssey</span><span class="nv-d">Monday 23 March</span></span></a></li><li><a href="#nassau" data-id="nassau"><img src="story-images/bahamas-081-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">V · Nassau · On the road</span><span class="nv-t">The cultural heart: echoes of a shared shore</span><span class="nv-d">Monday 23 March</span></span></a></li><li><a href="#plate" data-id="plate"><img src="story-images/bahamas-179-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">VI · At the resort · Evenings</span><span class="nv-t">The plate and the plan</span><span class="nv-d">Tuesday 24 March</span></span></a></li><li><a href="#closing" data-id="closing"><img src="story-images/bahamas-079-sm.jpg" alt="" loading="lazy"><span class="nv-txt"><span class="nv-day">VII · Going home · Last day</span><span class="nv-t">The pro tip and closing</span><span class="nv-d">Wednesday 25 March</span></span></a></li></ol>
+</aside>
+
+<header class="hero" id="top">
+  <img class="hero-img" src="story-images/bahamas-192.jpg" srcset="story-images/bahamas-192-sm.jpg 900w, story-images/bahamas-192.jpg 2400w" sizes="100vw" width="2400" height="1597" fetchpriority="high" decoding="async" alt="Nassau from the sky" data-n="192">
+  <div class="hero-top"><span>A photographic journey</span><span>Bahamas · Spring break 2026</span></div>
+  <div class="hero-txt">
+    <p class="kicker">Nassau · Baha Mar · Rose Island</p>
+    <h1 >The Bahamas</h1>
+    <p class="dek">A symphony of turquoise, family, and island soul.</p>
+    <p class="byline">Words &amp; photographs by Karthik Raja</p>
+  </div>
+  <div class="scrollcue" aria-hidden="true"></div>
+</header>
+
+<section class="standfirst">
+  <div class="intro">
+    <p >There is a specific frequency to the Caribbean—a rhythmic pulse that feels less like a destination and more like a homecoming. For our spring break, we swapped the gray, wintery palette of Chicago for the neon blues of the Lucayan Archipelago. Getting there is a rite of passage for any Midwesterner; we started with an early morning American Airlines hop to Charlotte, the cabin buzzing with the collective anticipation of sun-starved travelers, before the final descent into Nassau. But the return? A glorious, uninterrupted non-stop flight that let us cling to the island warmth just an hour longer. Checking into the Grand Hyatt Baha Mar, you’re immediately struck by the sheer scale of the geography. It’s not just a hotel; it’s a coastal ecosystem perched on the edge of the Tongue of the Ocean, where the shallow turquoise banks suddenly drop into the ink-black depths of the Atlantic.</p>
+    <p >Spring break, 29 photographs, and a lot of turquoise.</p>
+  </div>
+  <aside class="itin" id="itinerary">
+    <h3>The itinerary</h3>
+    <ol><li><a href="#canvas"><span class="it-day">Fri–Wed</span><span class="it-t">The visual narrative: a photographer’s canvas</span></a></li><li><a href="#resort"><span class="it-day">All week</span><span class="it-t">The resort life: between grottoes and events</span></a></li><li><a href="#baha-bay"><span class="it-day">Sat & Mon</span><span class="it-t">The Baha Bay adrenaline</span></a></li><li><a href="#rose-island"><span class="it-day">Mon 23</span><span class="it-t">Born Free: the Rose Island odyssey</span></a></li><li><a href="#nassau"><span class="it-day">Mon 23</span><span class="it-t">The cultural heart: echoes of a shared shore</span></a></li><li><a href="#plate"><span class="it-day">Tue 24</span><span class="it-t">The plate and the plan</span></a></li><li><a href="#closing"><span class="it-day">Wed 25</span><span class="it-t">The pro tip and closing</span></a></li></ol>
+    <div class="facts"><b>When</b> 20 to 25 March 2026, spring break<br><b>Getting there</b> American Airlines from Chicago via Charlotte; a non-stop home<br><b>Stay</b> Grand Hyatt Baha Mar, Nassau, booked through Andiamo Travel<br><b>Day trip</b> Rose Island with Discover Bahamas, on the boat <i>Born Free</i></div>
+  </aside>
+</section>
+
+<main>
+<section class="chapter" id="canvas" data-title="The visual narrative: a photographer’s canvas">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-188.jpg" srcset="story-images/bahamas-188-sm.jpg 900w, story-images/bahamas-188.jpg 2400w" sizes="100vw" width="2400" height="880" loading="lazy" decoding="async" alt="Nassau from the sky" data-n="188"></div>
+  <div class="ch-open-txt"><p class="ch-num">I</p><p class="ch-day">Arrival · Baha Mar</p>
+  <h2 >The visual narrative: a photographer’s canvas</h2><p class="ch-date">Friday 20 to Wednesday 25 March</p></div>
+</header>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Nassau from the sky</span><span class="cap-p">New Providence Island</span>Aerial view of turquoise waters, barrier islands and coastal development converging under clear skies. The layered lagoons and ocean create a striking contrast of blues and greens.</figcaption></figure>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-006.jpg" srcset="story-images/bahamas-006-sm.jpg 900w, story-images/bahamas-006.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="View from the room" data-n="6"><figcaption class="cap"><span class="cap-h">View from the room</span><span class="cap-p">Grand Hyatt Baha Mar, New Providence Island</span>Sunlit resort terraces lead the eye to turquoise Caribbean waters under a vibrant blue sky.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-157.jpg" srcset="story-images/bahamas-157-sm.jpg 900w, story-images/bahamas-157.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Grand Hyatt Baha Mar" data-n="157"><figcaption class="cap"><span class="cap-h">Grand Hyatt Baha Mar</span><span class="cap-p">Resort, New Providence Island</span>A pastel-hued colonial facade basks in sunlight, framed by leafy greenery and a vivid blue sky. The ornate balconies and large windows give the building an elegant, timeless presence.</figcaption></figure></div>
+<div class="ch-text reveal"><p>From a compositional perspective, the Bahamas is a masterclass in high-key photography. The light here doesn’t just illuminate; it saturates. As a photographer, I found myself obsessed with the specific “Bahamian Blue” that exists nowhere else. It’s a translucent cyan that feels almost digital in its intensity. This unique hue is a result of the Great Bahama Bank—the shallow, calcium-carbonate-rich waters allow sunlight to reflect off the white aragonite sand, filtering out the red end of the spectrum and leaving only that brilliant, icy turquoise. I spent mornings capturing the geometric symmetry of the resort’s tiered pools against the organic, chaotic beauty of the ocean’s crests.</p></div>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-068.jpg" srcset="story-images/bahamas-068-sm.jpg 900w, story-images/bahamas-068.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1800" loading="lazy" decoding="async" alt="Beach and Pier" data-n="68"><figcaption class="cap"><span class="cap-h">Beach and Pier</span><span class="cap-p">New Providence Island</span>A sunlit wooden pier overlooks crystal turquoise water and a bustling sandy beach, while a lone seagull glides overhead.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-185.jpg" srcset="story-images/bahamas-185-sm.jpg 900w, story-images/bahamas-185.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1800" loading="lazy" decoding="async" alt="Grand Hyatt Baha Mar" data-n="185"><figcaption class="cap"><span class="cap-h">Grand Hyatt Baha Mar</span><span class="cap-p">New Providence Island</span>A sunlit resort pool framed by towering palm trees and elegant hotel buildings, inviting relaxation and leisurely afternoons.</figcaption></figure></div>
+<div class="f-grid g3"><figure class="cell reveal"><img class="" src="story-images/bahamas-038.jpg" srcset="story-images/bahamas-038-sm.jpg 900w, story-images/bahamas-038.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Swimming Pool" data-n="38"><figcaption class="cap"><span class="cap-h">Swimming Pool</span><span class="cap-p">Grand Hyatt Baha Mar, New Providence Island</span>A tranquil, palm-fringed resort pool with empty loungers and cabanas, waiting for guests as soft light fills the sky.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-167.jpg" srcset="story-images/bahamas-167-sm.jpg 900w, story-images/bahamas-167.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Beach" data-n="167"><figcaption class="cap"><span class="cap-h">Beach</span><span class="cap-p">New Providence Island</span>A bright, sunlit day on a white-sand Caribbean beach with clear turquoise water and people enjoying the shore and pier. Perfect for swimming, lounging, and seaside strolls.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-166.jpg" srcset="story-images/bahamas-166-sm.jpg 900w, story-images/bahamas-166.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Beach" data-n="166"><figcaption class="cap"><span class="cap-h">Beach</span><span class="cap-p">New Providence Island</span>Several people play beach volleyball on a sunny white-sand shore while others relax under umbrellas and enjoy the ocean view.</figcaption></figure></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#resort"><span>Up next · At the resort</span>The resort life: between grottoes and events →</a></nav>
+</section>
+<section class="chapter" id="resort" data-title="The resort life: between grottoes and events">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-036.jpg" srcset="story-images/bahamas-036-sm.jpg 900w, story-images/bahamas-036.jpg 2400w" sizes="100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Blue Holes Cliff Diving" data-n="36"></div>
+  <div class="ch-open-txt"><p class="ch-num">II</p><p class="ch-day">At the resort · All week</p>
+  <h2 >The resort life: between grottoes and events</h2><p class="ch-date">Saturday 21 to Tuesday 24 March</p></div>
+</header>
+<div class="ch-intro"><p class="lede">The Grand Hyatt Baha Mar is a sprawling labyrinth of aquatic wonder. We spent our days drifting between a dozen different pools, each with its own personality. My personal favorite was Dean’s Blue Hole, where the girls worked up the courage to jump from the 8-foot and 15-foot rock walls into the deep turquoise below. The waterfalls here aren’t just for show; they hide a secluded grotto with a massive underwater window looking directly into the Sanctuary. It’s a surreal experience to swim up to the glass and find yourself eye-to-eye with nurse sharks, graceful stingrays, and green sea turtles.</p></div>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Blue Holes Cliff Diving</span><span class="cap-p">Grand Hyatt Baha Mar, New Providence Island</span>A tranquil tropical grotto pool at dusk, with cascading waterfalls and swaying palms. Swimmers relax in turquoise water beneath rocky caverns.</figcaption></figure>
+<figure class="f-col reveal"><img class="" src="story-images/bahamas-077.jpg" srcset="story-images/bahamas-077-sm.jpg 900w, story-images/bahamas-077.jpg 2400w" sizes="(min-width:1200px) 1100px, 100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Blue Hole waterfall in the pool" data-n="77"><figcaption class="cap"><span class="cap-h">Blue Hole waterfall in the pool</span><span class="cap-p">Grand Hyatt Baha Mar, New Providence Island</span>Sunlit turquoise water ripples over a shallow reef, casting shimmering reflections and revealing gliding marine life below.</figcaption></figure>
+<div class="ch-text reveal"><p>Beyond the water, the resort feels like a living aviary. We made it a point to catch the daily flamingo parade at 9:30 AM, watching the national birds of the Bahamas march with a surprising amount of discipline. We spent time at Flamingo Cay and met the gentle Aldabra tortoises, which are fascinatingly prehistoric in person. When we weren’t exploring the wildlife, we were on the beach. The staff here is exceptional—proactive and genuinely friendly, they’d have our chairs and umbrellas set up before we even stepped onto the sand. For those who enjoy people-watching, the pier is the place to be, offering a vantage point of the entire resort’s energy. And while we didn’t spend time at the casino this trip, its presence adds a sophisticated, high-energy hum to the evenings for the adults.</p></div>
+<div class="f-grid g3"><figure class="cell reveal"><img class="" src="story-images/bahamas-152.jpg" srcset="story-images/bahamas-152-sm.jpg 900w, story-images/bahamas-152.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="New Providence Island" data-n="152"><figcaption class="cap"><span class="cap-h">New Providence Island</span><span class="cap-p">Bahamas</span>A lively street performance featuring flamingo puppets draws a crowd of families and children on a sunny day.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-145.jpg" srcset="story-images/bahamas-145-sm.jpg 900w, story-images/bahamas-145.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Flamingos" data-n="145"><figcaption class="cap"><span class="cap-h">Flamingos</span><span class="cap-p">Baha Bay, New Providence Island</span>Perfect for lazy afternoons and bright memories.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-160.jpg" srcset="story-images/bahamas-160-sm.jpg 900w, story-images/bahamas-160.jpg 2400w" sizes="(min-width:900px) 33vw, 100vw" width="2400" height="1600" loading="lazy" decoding="async" alt="Tortoise Sanctuary" data-n="160"><figcaption class="cap"><span class="cap-h">Tortoise Sanctuary</span><span class="cap-p">New Providence Island</span></figcaption></figure></div>
+<div class="ch-text reveal"><p>The resort is also a magnet for grand celebrations. During our stay, the sheer versatility of the space was on display; we saw everything from a high school senior trip all-night party to an elegant Jewish wedding and a massive corporate conference reception. Yet, despite the scale, the personal touch remains. We spent a lot of time on the beach, where the friendly staff seemed to have a sixth sense for when we needed a chair or an umbrella.</p></div>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-071.jpg" srcset="story-images/bahamas-071-sm.jpg 900w, story-images/bahamas-071.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="731" loading="lazy" decoding="async" alt="Beach and Pier" data-n="71"><figcaption class="cap"><span class="cap-h">Beach and Pier</span><span class="cap-p">New Providence Island</span>A lively tropical resort beach with turquoise water and a palm-lined shore; visitors swim, sunbathe, and relax under umbrellas.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-175.jpg" srcset="story-images/bahamas-175-sm.jpg 900w, story-images/bahamas-175.jpg 1600w" sizes="(min-width:900px) 50vw, 100vw" width="1600" height="2400" loading="lazy" decoding="async" alt="Carnival Culture" data-n="175"><figcaption class="cap"><span class="cap-h">Carnival Culture</span><span class="cap-p">New Providence Island</span>A joyful performer in a vibrant, feathered Junkanoo costume poses by the beach, celebrating Bahamian carnival culture. Bright greens, pinks, and yellows pop against a sunny Caribbean backdrop.</figcaption></figure></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#baha-bay"><span>Up next · At the resort</span>The Baha Bay adrenaline →</a></nav>
+</section>
+<section class="chapter" id="baha-bay" data-title="The Baha Bay adrenaline">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-144.jpg" srcset="story-images/bahamas-144-sm.jpg 900w, story-images/bahamas-144.jpg 2400w" sizes="100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Baha Bay Water Park" data-n="144"></div>
+  <div class="ch-open-txt"><p class="ch-num">III</p><p class="ch-day">At the resort · Water park days</p>
+  <h2 >The Baha Bay adrenaline</h2><p class="ch-date">Saturday 21 and Monday 23 March</p></div>
+</header>
+<div class="ch-intro"><p class="lede">Our days were anchored by the energy of Baha Bay, the resort’s massive luxury water park. The girls practically lived on the slides. As a family, we conquered the raft rides first, specifically the Cyclone Rush, Hammerhead, and the Dueling Riptide Coaster—the latter being a true “water coaster” that propels you uphill with terrifyingly fun water jets. Once we finished the float-based rides, the girls braved the more intense body slides like the six-story Thunderball. When we needed a break from the vertical drops, we retreated to The River. Calling it a “lazy river” is a bit of a misnomer; it’s an “action river” that whisks you through lush tropical landscaping with surprising rapids and wave surges. For those looking to hang ten, The Surf simulator was a highlight. Using the FlowCurl™ technology, it creates an endless wave that lets you test your balance without needing a single lesson.</p></div>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Baha Bay Water Park</span><span class="cap-p">New Providence Island</span>Aerial view of twisting water slides winding through tropical palms toward a bright blue sea. A sunny, seaside waterpark scene full of thrill and color.</figcaption></figure>
+<figure class="f-side f-p reveal"><div class="f-side-img"><img class="" src="story-images/bahamas-029.jpg" srcset="story-images/bahamas-029-sm.jpg 900w, story-images/bahamas-029.jpg 1800w" sizes="(min-width:900px) 55vw, 100vw" width="1800" height="2400" loading="lazy" decoding="async" alt="Baha Bay Water Park" data-n="29"></div><figcaption class="cap"><span class="cap-h">Baha Bay Water Park</span><span class="cap-p">New Providence Island</span>Families and friends drift along a shaded tropical lazy river, framed by lush palms and rocky grottoes. Bright blue skies and clear water make it feel like a perfect summer escape.</figcaption></figure>
+<div class="ch-text reveal"><p>For our youngest one, the trip took on a local flair when she sat down to get her hair braided—a Caribbean vacation tradition that felt like a bridge to the island’s vibrant aesthetic. We balanced the high-octane slides with quiet moments on the water, kayaking and paddleboarding along the shoreline.</p></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#rose-island"><span>Up next · Day trip</span>Born Free: the Rose Island odyssey →</a></nav>
+</section>
+<section class="chapter" id="rose-island" data-title="Born Free: the Rose Island odyssey">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-092.jpg" srcset="story-images/bahamas-092-sm.jpg 900w, story-images/bahamas-092.jpg 2400w" sizes="100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Snorkeling off Rose Island" data-n="92"></div>
+  <div class="ch-open-txt"><p class="ch-num">IV</p><p class="ch-day">Day trip · Half day</p>
+  <h2 >Born Free: the Rose Island odyssey</h2><p class="ch-date">Monday 23 March</p></div>
+</header>
+<div class="ch-intro"><p class="lede">The centerpiece of our trip was a half-day excursion to Rose Island organized by Discover Bahamas. We boarded a boat aptly named <em>Born Free</em>, captained by a man whose effortlessly cool demeanor had Shwetha convinced we were being piloted by Snoop Dogg himself. The ride out was a photographer’s dream—miles of unbroken sapphire water. Upon arrival, we were greeted by the famous swimming pigs. These animals are surprisingly graceful in the water, a unique Bahamian phenomenon that likely began years ago when pigs were left on islands as a future food source for sailors. The highlight was the quietest moment: holding a tiny, two-week-old baby pig, its heart beating fast against the backdrop of the crashing waves. After snorkeling through reefs that felt like living neon cities, we retreated to the shore for a locally prepared lunch, the salt still on our skin.</p></div>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Snorkeling off Rose Island</span><span class="cap-p">New Providence Island</span>A lone yacht drifts above a vivid coral reef in crystalline turquoise waters, sunlight scattering across the surface.</figcaption></figure>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-110.jpg" srcset="story-images/bahamas-110-sm.jpg 900w, story-images/bahamas-110.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1600" loading="lazy" decoding="async" alt="Turtles in the Bahamas" data-n="110"><figcaption class="cap"><span class="cap-h">Turtles in the Bahamas</span><span class="cap-p">New Providence Island</span>A tranquil turquoise cove with a lone boat near a sandy shoreline under a bright blue sky.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-100.jpg" srcset="story-images/bahamas-100-sm.jpg 900w, story-images/bahamas-100.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Snorkeling off Rose Island" data-n="100"><figcaption class="cap"><span class="cap-h">Snorkeling off Rose Island</span><span class="cap-p">New Providence Island</span>A tranquil school of fish drifts over a sandy reef, bathed in turquoise light. Coral outcrops and scattered shadows create a sense of depth and motion.</figcaption></figure></div>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-116.jpg" srcset="story-images/bahamas-116-sm.jpg 900w, story-images/bahamas-116.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1600" loading="lazy" decoding="async" alt="Da Pig Beach" data-n="116"><figcaption class="cap"><span class="cap-h">Da Pig Beach</span><span class="cap-p">Rose Island, New Providence Island</span>Beachgoers wade in clear turquoise water beside a sandy shore while dogs paddle nearby and trees frame the sunny scene. A low beachfront building and umbrellas sit in the background, suggesting a relaxed seaside hangout.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-128.jpg" srcset="story-images/bahamas-128-sm.jpg 900w, story-images/bahamas-128.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="2100" loading="lazy" decoding="async" alt="Rose Island" data-n="128"><figcaption class="cap"><span class="cap-h">Rose Island</span><span class="cap-p">New Providence Island</span>A colorful beachfront bar basks under a bright sun, with palm trees and umbrellas framing the sandy shore.</figcaption></figure></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#nassau"><span>Up next · Nassau</span>The cultural heart: echoes of a shared shore →</a></nav>
+</section>
+<section class="chapter" id="nassau" data-title="The cultural heart: echoes of a shared shore">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-081.jpg" srcset="story-images/bahamas-081-sm.jpg 900w, story-images/bahamas-081.jpg 1800w" sizes="100vw" width="1800" height="2400" loading="lazy" decoding="async" alt="Nassau" data-n="81"></div>
+  <div class="ch-open-txt"><p class="ch-num">V</p><p class="ch-day">Nassau · On the road</p>
+  <h2 >The cultural heart: echoes of a shared shore</h2><p class="ch-date">Monday 23 March</p></div>
+</header>
+<div class="ch-intro"><p class="lede">Driving through the streets of Nassau, I couldn’t help but feel a profound sense of “déjà vu.” Having spent my formative years in Jamaica, the DNA of the Bahamas felt intimately familiar. There is a shared British colonial architecture—the pastel-washed government buildings and the formal, rhythmic cadence of the local English—that bridges the two nations. Both islands carry the weight of a history rooted in the struggle for identity after emancipation. Watching the local artisans, I saw the same resilience and “soul” I remember from my childhood in the West Indies.</p></div>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Nassau</span><span class="cap-p">New Providence Island</span>A lone pedestrian walks through a sunlit tropical street lined with pastel buildings and swaying palms. The warm golden light highlights everyday urban life and travel-worn textures.</figcaption></figure>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-140.jpg" srcset="story-images/bahamas-140-sm.jpg 900w, story-images/bahamas-140.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1800" loading="lazy" decoding="async" alt="British Colonial Hotel" data-n="140"><figcaption class="cap"><span class="cap-h">British Colonial Hotel</span><span class="cap-p">Nassau, New Providence Island</span>Sunlit facade of the historic British Colonial hotel, framed by palm trees and a bright blue sky. The elegant colonial frontage and statue evoke classic tropical charm.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-137.jpg" srcset="story-images/bahamas-137-sm.jpg 900w, story-images/bahamas-137.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1286" loading="lazy" decoding="async" alt="Nassau" data-n="137"><figcaption class="cap"><span class="cap-h">Nassau</span><span class="cap-p">New Providence Island</span>A bright yellow wooden house with orange shutters and a small porch basks under a clear blue sky. The concrete yard and neighboring buildings complete a sunlit, cheerful streetscape.</figcaption></figure></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#plate"><span>Up next · At the resort</span>The plate and the plan →</a></nav>
+</section>
+<section class="chapter" id="plate" data-title="The plate and the plan">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-179.jpg" srcset="story-images/bahamas-179-sm.jpg 900w, story-images/bahamas-179.jpg 2400w" sizes="100vw" width="2400" height="1800" loading="lazy" decoding="async" alt="Pizza Lab" data-n="179"></div>
+  <div class="ch-open-txt"><p class="ch-num">VI</p><p class="ch-day">At the resort · Evenings</p>
+  <h2 >The plate and the plan</h2><p class="ch-date">Tuesday 24 March</p></div>
+</header>
+<div class="ch-intro"><p class="lede">Navigating a resort with 40+ restaurants as a vegetarian family with allergy concerns can often feel like a logistical puzzle, but Baha Mar was an oasis of inclusivity. Thanks to our travel planners at Andiamo Travel, who secured us incredible connecting rooms (a King and two Queens with stunning ocean views) and daily breakfast, we had the “home base” we needed. Dinner was a global tour: the Mediterranean brightness of Cleo, the refined Italian at Leola, and the casual comfort of the Swimming Pig. We even braved the whimsical sugar-overload of the Sugar Factory and grabbed quick, delicious slices at Pizza Lab. For lunch, we kept it “island-casual,” frequenting the El Jefe food truck for vegetarian tacos and Pizzeria Mercadito. Every chef we encountered was meticulous about safety, turning the “hunt” for vegetarian food into a series of celebrated discoveries.</p></div>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Pizza Lab</span><span class="cap-p">Grand Hyatt Baha Mar, New Providence Island</span>A cozy open-kitchen pizzeria with stacks of &quot;PIZZA LAB&quot; boxes and a cook working by the ovens. The warm glow from the oven highlights the busy counter scene.</figcaption></figure>
+<div class="ch-text reveal"><p><a href="https://bahamar.com/culinary/#culinaryrestaurants">Baha Mar’s restaurants</a></p></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#closing"><span>Up next · Going home</span>The pro tip and closing →</a></nav>
+</section>
+<section class="chapter" id="closing" data-title="The pro tip and closing">
+<header class="ch-open">
+  <div class="ch-open-img"><img class="" src="story-images/bahamas-079.jpg" srcset="story-images/bahamas-079-sm.jpg 900w, story-images/bahamas-079.jpg 2400w" sizes="100vw" width="2400" height="1600" loading="lazy" decoding="async" alt="Sunrise" data-n="79"></div>
+  <div class="ch-open-txt"><p class="ch-num">VII</p><p class="ch-day">Going home · Last day</p>
+  <h2 >The pro tip and closing</h2><p class="ch-date">Wednesday 25 March</p></div>
+</header>
+<figure class="f-col reveal opener-cap"><figcaption class="cap"><span class="cap-h">Sunrise</span><span class="cap-p">New Providence Island</span>Golden light spills over the waterfront as the sun dips below the horizon, bathing rooftops and palm trees in warm hues. A tranquil aerial view of a coastal city at dusk.</figcaption></figure>
+<div class="ch-text reveal"><p class="tip">If you’re planning a trip to Baha Mar, my “pro-tip” is this: <strong>Utilize a dedicated travel planner.</strong> The perks we received via Andiamo Travel—specifically the breakfast credits and the guaranteed connecting rooms—transformed the trip into a seamless experience.</p><p>What struck me most about the Bahamas was the effortless family-friendly vibe. Whether you fly direct from Chicago or arrive via one of the two or three massive cruise ships we saw docking daily, the island is built for connection. Our resort was easily 70% families with kids under 10, making it a place where “fun” isn’t an activity—it’s the atmosphere. The Bahamas isn’t just a collection of islands; it’s a vibrant, living proof that the best family memories are painted in shades of azure and gold.</p></div>
+<div class="f-grid g2"><figure class="cell reveal"><img class="" src="story-images/bahamas-042.jpg" srcset="story-images/bahamas-042-sm.jpg 900w, story-images/bahamas-042.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1600" loading="lazy" decoding="async" alt="Beach" data-n="42"><figcaption class="cap"><span class="cap-h">Beach</span><span class="cap-p">New Providence Island</span>Soft waves lap the shore as a pier glows with blue lights beneath a golden sunset, silhouettes of people adding quiet human presence.</figcaption></figure><figure class="cell reveal"><img class="" src="story-images/bahamas-191.jpg" srcset="story-images/bahamas-191-sm.jpg 900w, story-images/bahamas-191.jpg 2400w" sizes="(min-width:900px) 50vw, 100vw" width="2400" height="1597" loading="lazy" decoding="async" alt="Grand Hyatt Baha Mar" data-n="191"><figcaption class="cap"><span class="cap-h">Grand Hyatt Baha Mar</span><span class="cap-p">Nassau from the sky, New Providence Island</span>Aerial view of a turquoise Caribbean coastline lined with beachfront hotels and white-sand beaches.</figcaption></figure></div>
+<nav class="ch-foot" aria-label="Chapter navigation"><a class="cf-back" href="#itinerary">↑ Back to the itinerary</a><a class="cf-next" href="#galleries"><span>Up next</span>The galleries →</a></nav>
+</section>
+</main>
+
+<section class="closing">
+  <div class="closing-in">
+    <h3>About these photographs</h3>
+    <p>The captions are the photographer's own notes from his SmugMug gallery, and the story is his post from karthikraja.blog, kept as he wrote it with only light copy edits.</p>
+    <div class="kit">
+      <div><b>29</b>photographs</div>
+      <div><b>6</b>days</div>
+      <div><b>Leica Q3</b>main camera, 28mm · 11 frames</div>
+      <div><b>Phone</b>10 frames</div>
+      <div><b>GoPro HERO12</b>in the water · 8 frames</div>
+    </div>
+    <p class="colophon">Words and photographs © 2026 Karthik Raja. All rights reserved. First published on <a href="https://karthikraja.blog/2026/03/28/the-bahamas-a-symphony-of-turquoise-family-and-island-soul/">karthikraja.blog</a> on 28 March 2026. Tap any photograph to see it larger with its full caption and camera settings; use the arrow keys to move through the story.</p>
+  </div>
+</section>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photograph viewer">
+  <div class="lb-stage">
+    <span class="lb-count" id="lbCount"></span>
+    <button class="lb-prev" id="lbPrev" aria-label="Previous photograph">‹</button>
+    <img id="lbImg" alt="">
+    <button class="lb-next" id="lbNext" aria-label="Next photograph">›</button>
+  </div>
+  <div class="lb-side" id="lbSide"></div>
+  <button class="lb-close" id="lbClose">Close ✕</button>
+</div>
+
+<script>
+const META = {"188": {"h": "Nassau from the sky", "p": "New Providence Island", "d": "Aerial view of turquoise waters, barrier islands and coastal development converging under clear skies. The layered lagoons and ocean create a striking contrast of blues and greens.", "x": "Leica Q3 · 28mm · f/4 · 1/500s · ISO 50", "t": "25 March, 6:29 pm"}, "6": {"h": "View from the room", "p": "Grand Hyatt Baha Mar, New Providence Island", "d": "Sunlit resort terraces lead the eye to turquoise Caribbean waters under a vibrant blue sky.", "x": "Leica Q3 · 28mm · f/5.6 · 1/400s · ISO 100", "t": "20 March, 7:53 pm"}, "157": {"h": "Grand Hyatt Baha Mar", "p": "Resort, New Providence Island", "d": "A pastel-hued colonial facade basks in sunlight, framed by leafy greenery and a vivid blue sky. The ornate balconies and large windows give the building an elegant, timeless presence.", "x": "Leica Q3 · 28mm · f/4 · 1/320s · ISO 50", "t": "24 March, 1:45 pm"}, "68": {"h": "Beach and Pier", "p": "New Providence Island", "d": "A sunlit wooden pier overlooks crystal turquoise water and a bustling sandy beach, while a lone seagull glides overhead.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/6000s · ISO 80", "t": "22 March, 1:04 pm"}, "185": {"h": "Grand Hyatt Baha Mar", "p": "New Providence Island", "d": "A sunlit resort pool framed by towering palm trees and elegant hotel buildings, inviting relaxation and leisurely afternoons.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/2800s · ISO 80", "t": "25 March, 8:28 am"}, "38": {"h": "Swimming Pool", "p": "Grand Hyatt Baha Mar, New Providence Island", "d": "A tranquil, palm-fringed resort pool with empty loungers and cabanas, waiting for guests as soft light fills the sky.", "x": "Leica Q3 · 28mm · f/4 · 1/50s · ISO 2500", "t": "21 March, 9:32 pm"}, "167": {"h": "Beach", "p": "New Providence Island", "d": "A bright, sunlit day on a white-sand Caribbean beach with clear turquoise water and people enjoying the shore and pier. Perfect for swimming, lounging, and seaside strolls.", "x": "Leica Q3 · 28mm · f/4 · 1/1250s · ISO 50", "t": "24 March, 4:15 pm"}, "166": {"h": "Beach", "p": "New Providence Island", "d": "Several people play beach volleyball on a sunny white-sand shore while others relax under umbrellas and enjoy the ocean view.", "x": "Leica Q3 · 28mm · f/3.5 · 1/3200s · ISO 50", "t": "24 March, 4:14 pm"}, "36": {"h": "Blue Holes Cliff Diving", "p": "Grand Hyatt Baha Mar, New Providence Island", "d": "A tranquil tropical grotto pool at dusk, with cascading waterfalls and swaying palms. Swimmers relax in turquoise water beneath rocky caverns.", "x": "Leica Q3 · 28mm · f/2.5 · 1/50s · ISO 160", "t": "21 March, 9:29 pm"}, "77": {"h": "Blue Hole waterfall in the pool", "p": "Grand Hyatt Baha Mar, New Providence Island", "d": "Sunlit turquoise water ripples over a shallow reef, casting shimmering reflections and revealing gliding marine life below.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/950s · ISO 175", "t": "22 March, 5:19 pm"}, "152": {"h": "New Providence Island", "p": "Bahamas", "d": "A lively street performance featuring flamingo puppets draws a crowd of families and children on a sunny day.", "x": "Leica Q3 · 28mm · f/4 · 1/640s · ISO 50", "t": "24 March, 9:32 am"}, "145": {"h": "Flamingos", "p": "Baha Bay, New Providence Island", "d": "Perfect for lazy afternoons and bright memories.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/2500s · ISO 100", "t": "23 March, 3:24 pm"}, "160": {"h": "Tortoise Sanctuary", "p": "New Providence Island", "d": "", "x": "Leica Q3 · 28mm · f/4 · 1/320s · ISO 50", "t": "24 March, 11:59 am"}, "71": {"h": "Beach and Pier", "p": "New Providence Island", "d": "A lively tropical resort beach with turquoise water and a palm-lined shore; visitors swim, sunbathe, and relax under umbrellas.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/5000s · ISO 40", "t": "22 March, 1:09 pm"}, "175": {"h": "Carnival Culture", "p": "New Providence Island", "d": "A joyful performer in a vibrant, feathered Junkanoo costume poses by the beach, celebrating Bahamian carnival culture. Bright greens, pinks, and yellows pop against a sunny Caribbean backdrop.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/1250s · ISO 12", "t": "24 March, 4:04 pm"}, "144": {"h": "Baha Bay Water Park", "p": "New Providence Island", "d": "Aerial view of twisting water slides winding through tropical palms toward a bright blue sea. A sunny, seaside waterpark scene full of thrill and color.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/2500s · ISO 100", "t": "23 March, 3:02 pm"}, "29": {"h": "Baha Bay Water Park", "p": "New Providence Island", "d": "Families and friends drift along a shaded tropical lazy river, framed by lush palms and rocky grottoes. Bright blue skies and clear water make it feel like a perfect summer escape.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/4400s · ISO 40", "t": "21 March, 12:55 pm"}, "92": {"h": "Snorkeling off Rose Island", "p": "New Providence Island", "d": "A lone yacht drifts above a vivid coral reef in crystalline turquoise waters, sunlight scattering across the surface.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/1250s · ISO 100", "t": "23 March, 9:06 am"}, "110": {"h": "Turtles in the Bahamas", "p": "New Providence Island", "d": "A tranquil turquoise cove with a lone boat near a sandy shoreline under a bright blue sky.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/1800s · ISO 100", "t": "23 March, 9:50 am"}, "100": {"h": "Snorkeling off Rose Island", "p": "New Providence Island", "d": "A tranquil school of fish drifts over a sandy reef, bathed in turquoise light. Coral outcrops and scattered shadows create a sense of depth and motion.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/950s · ISO 430", "t": "23 March, 9:22 am"}, "116": {"h": "Da Pig Beach", "p": "Rose Island, New Providence Island", "d": "Beachgoers wade in clear turquoise water beside a sandy shore while dogs paddle nearby and trees frame the sunny scene. A low beachfront building and umbrellas sit in the background, suggesting a relaxed seaside hangout.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/2800s · ISO 101", "t": "23 March, 10:24 am"}, "128": {"h": "Rose Island", "p": "New Providence Island", "d": "A colorful beachfront bar basks under a bright sun, with palm trees and umbrellas framing the sandy shore.", "x": "HERO12 Black · 2.7mm · f/2.5 · 1/2800s · ISO 100", "t": "23 March, 11:25 am"}, "81": {"h": "Nassau", "p": "New Providence Island", "d": "A lone pedestrian walks through a sunlit tropical street lined with pastel buildings and swaying palms. The warm golden light highlights everyday urban life and travel-worn textures.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/350s · ISO 32", "t": "23 March, 7:52 am"}, "140": {"h": "British Colonial Hotel", "p": "Nassau, New Providence Island", "d": "Sunlit facade of the historic British Colonial hotel, framed by palm trees and a bright blue sky. The elegant colonial frontage and statue evoke classic tropical charm.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/8000s · ISO 64", "t": "23 March, 12:49 pm"}, "137": {"h": "Nassau", "p": "New Providence Island", "d": "A bright yellow wooden house with orange shutters and a small porch basks under a clear blue sky. The concrete yard and neighboring buildings complete a sunlit, cheerful streetscape.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/8000s · ISO 80", "t": "23 March, 12:42 pm"}, "179": {"h": "Pizza Lab", "p": "Grand Hyatt Baha Mar, New Providence Island", "d": "A cozy open-kitchen pizzeria with stacks of \"PIZZA LAB\" boxes and a cook working by the ovens. The warm glow from the oven highlights the busy counter scene.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/120s · ISO 1600", "t": "24 March, 8:41 pm"}, "79": {"h": "Sunrise", "p": "New Providence Island", "d": "Golden light spills over the waterfront as the sun dips below the horizon, bathing rooftops and palm trees in warm hues. A tranquil aerial view of a coastal city at dusk.", "x": "Galaxy S25 Edge · 6.3mm · f/1.7 · 1/2300s · ISO 80", "t": "23 March, 7:14 am"}, "42": {"h": "Beach", "p": "New Providence Island", "d": "Soft waves lap the shore as a pier glows with blue lights beneath a golden sunset, silhouettes of people adding quiet human presence.", "x": "Leica Q3 · 28mm · f/1.7 · 1/160s · ISO 2000", "t": "21 March, 9:43 pm"}, "191": {"h": "Grand Hyatt Baha Mar", "p": "Nassau from the sky, New Providence Island", "d": "Aerial view of a turquoise Caribbean coastline lined with beachfront hotels and white-sand beaches.", "x": "Leica Q3 · 28mm · f/4 · 1/800s · ISO 50", "t": "25 March, 6:30 pm"}};
+(function(){
+  // reveal on scroll
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.05}) : null;
+  document.querySelectorAll('.reveal').forEach(el=> io ? io.observe(el) : el.classList.add('in'));
+
+  // progress + topbar + current chapter
+  const bar=document.getElementById('progress'), top=document.querySelector('.topbar'), now=document.getElementById('now');
+  const hero=document.querySelector('.hero'), chs=[...document.querySelectorAll('.chapter')];
+  function onScroll(){
+    const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0? (h.scrollTop/max*100):0)+'%';
+    top.classList.toggle('show', h.scrollTop > hero.offsetHeight*0.85);
+    let cur='Bahamas';
+    for(const c of chs){ if(c.getBoundingClientRect().top < innerHeight*0.4) cur=c.dataset.title; }
+    now.textContent=cur;
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // lightbox
+  const imgs=[...document.querySelectorAll('main img[data-n]')];
+  const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), side=document.getElementById('lbSide'), cnt=document.getElementById('lbCount');
+  let i=0;
+  const escH=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function show(k){
+    i=(k+imgs.length)%imgs.length; const el=imgs[i], m=META[el.dataset.n];
+    lbImg.src=el.getAttribute('src'); lbImg.alt=m.h;
+    cnt.textContent=(i+1)+' / '+imgs.length;
+    side.innerHTML='<h4>'+escH(m.h)+'</h4><p class="p">'+escH(m.p)+' · '+escH(m.t)+'</p><p class="x">'+escH(m.x)+'</p><p>'+escH(m.d)+'</p>';
+    side.scrollTop=0;
+  }
+  function open(k){ show(k); lb.classList.add('open'); document.body.style.overflow='hidden'; document.getElementById('lbClose').focus(); }
+  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; imgs[i].focus?.(); }
+  imgs.forEach((el,k)=>el.addEventListener('click',()=>open(k)));
+  document.getElementById('lbPrev').onclick=()=>show(i-1);
+  document.getElementById('lbNext').onclick=()=>show(i+1);
+  document.getElementById('lbClose').onclick=close;
+  lb.addEventListener('click',e=>{ if(e.target===lb||e.target.classList.contains('lb-stage')) close(); });
+  addEventListener('keydown',e=>{ if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close(); else if(e.key==='ArrowRight') show(i+1); else if(e.key==='ArrowLeft') show(i-1); });
+  let sx=null; lb.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  lb.addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) show(i+(dx<0?1:-1)); sx=null; });
+
+
+  // ---- navigation: contents drawer, rail, prev/next ----
+  const toc=document.getElementById('toc'), back=document.getElementById('tocBack'), rail=document.getElementById('rail');
+  const tocLinks=[...toc.querySelectorAll('.toc-list a')], railLinks=[...rail.querySelectorAll('a')];
+  const prevA=document.getElementById('tbPrev'), nextA=document.getElementById('tbNext');
+  let lastFocus=null;
+  function openToc(){ lastFocus=document.activeElement; toc.classList.add('open'); back.classList.add('open'); toc.setAttribute('aria-hidden','false');
+    const cur=toc.querySelector('a.current'); (cur||toc.querySelector('#tocClose')).focus({preventScroll:true}); cur&&cur.scrollIntoView({block:'center'}); }
+  function closeToc(){ toc.classList.remove('open'); back.classList.remove('open'); toc.setAttribute('aria-hidden','true'); lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true}); }
+  document.getElementById('tocBtn').onclick=openToc; document.getElementById('now').onclick=openToc;
+  document.getElementById('tocClose').onclick=closeToc; back.onclick=closeToc;
+  toc.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeToc));
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&toc.classList.contains('open')) closeToc(); });
+  function updateNav(){
+    const y=innerHeight*0.4; let idx=-1;
+    chs.forEach((c,k)=>{ if(c.getBoundingClientRect().top<y) idx=k; });
+    const id=idx>=0?chs[idx].id:null;
+    tocLinks.forEach(a=>a.classList.toggle('current',a.dataset.id===id));
+    railLinks.forEach((a,k)=>{ a.classList.toggle('current',k===idx); a.classList.toggle('done',k<idx); });
+    rail.classList.toggle('show', document.documentElement.scrollTop > hero.offsetHeight*0.85);
+    prevA.href = idx<=0 ? '#itinerary' : '#'+chs[idx-1].id;
+    prevA.setAttribute('aria-label', idx<=0 ? 'Back to the itinerary' : 'Previous chapter: '+chs[idx-1].dataset.title);
+    const n=chs[idx+1]; nextA.href = n ? '#'+n.id : '#top';
+    nextA.setAttribute('aria-disabled', n ? 'false' : 'true');
+    nextA.setAttribute('aria-label', n ? 'Next chapter: '+n.dataset.title : '');
+  }
+  addEventListener('scroll',updateNav,{passive:true}); updateNav();
+})();
+</script>
+</body>
+</html>
