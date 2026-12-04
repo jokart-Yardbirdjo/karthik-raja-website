@@ -1,16 +1,16 @@
 ---
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
-import { collections, cover, storyFor, base } from '../../../lib/galleries.js';
+import { collections, storyFor, base } from '../../../lib/galleries.js';
 export function getStaticPaths() { return collections.map((c) => ({ params: { collection: c.slug }, props: { c } })); }
 const { c } = Astro.props;
 const st = storyFor(c);
-const cv = cover(c, c.cover);
-const total = c.galleries.reduce((a, g) => a + g.photos.length, 0);
+const cv = c.cover;
+const total = c.total;
 ---
 <Site title={`${c.title} galleries`} current="galleries" description={`${total} photographs from ${c.title}, ${c.year}.`}>
   <header class="col-hero">
-    <img src={base + cv.src} srcset={`${base}${cv.small} 900w, ${base}${cv.src} 2400w`} sizes="100vw" alt={cv.title} />
+    <img src={cv.src} srcset={cv.srcset} sizes="100vw" alt={cv.title} />
     <div class="shade"></div>
     <div class="wrap txt">
       <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / {c.title}</p>
@@ -25,10 +25,10 @@ const total = c.galleries.reduce((a, g) => a + g.photos.length, 0);
   <div class="wrap">
     <div class="grid">
       {c.galleries.map((g) => {
-        const gc = cover(c, g.cover);
+        const gc = g.cover;
         return (
           <a class="g" href={`${base}/galleries/${c.slug}/${g.slug}/`}>
-            <span class="ph"><img src={base + gc.small} alt={gc.title} loading="lazy" /></span>
+            <span class="ph"><img src={gc.thumb} srcset={gc.srcset} sizes="(max-width:760px) 100vw, 33vw" alt={gc.title} loading="lazy" /></span>
             <span class="n">{g.photos.length} photographs</span>
             <span class="t">{g.title}</span>
           </a>
@@ -38,11 +38,10 @@ const total = c.galleries.reduce((a, g) => a + g.photos.length, 0);
     <p class="foot">Full-resolution originals live on <a href={c.smugmugUrl} target="_blank" rel="noopener">SmugMug ↗</a></p>
   </div>
   <div id="allPhotos" data-lb-group hidden>
-    {c.galleries.flatMap((g) => g.photos.map((e) => {
-      const p = cover(c, e.n);
-      return <a data-lb data-full={base + p.src} data-title={p.title} data-place={`${p.place}, ${c.title}`} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
-        data-buy={`${g.smugmugUrl}/i-${e.id}`} data-story={e.chapter ? `${base}/stories/${c.story}/#${e.chapter}` : undefined}></a>;
-    }))}
+    {c.all.map((p) => (
+      <a data-lb data-full={p.full} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
+        data-buy={p.buy} data-story={p.storyHref ?? undefined}></a>
+    ))}
   </div>
   <Lightbox />
 </Site>

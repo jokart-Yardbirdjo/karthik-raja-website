@@ -2,24 +2,24 @@
 import Site from '../layouts/Site.astro';
 import stories from '../data/stories.json';
 import site from '../data/site.json';
-import mauritius from '../data/photos/mauritius-inside-the-reef.json';
+import { storyPhoto } from '../lib/galleries.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const lead = [...stories].sort((a, b) => b.published.localeCompare(a.published))[0];
-const byN = Object.fromEntries(mauritius.photos.map((p) => [p.n, p]));
-const place = (p) => `${p.place}, ${mauritius.country}`;
+// Featured photographs come from SmugMug, chosen by their number in the Mauritius story.
+const pick = (n) => storyPhoto('mauritius-inside-the-reef', n);
 
 // Hero: wide landscapes that hold white type.
-const hero = [8, 119, 76, 123, 92].map((n) => byN[n]);
+const hero = [8, 119, 76, 123, 92].map(pick).filter(Boolean);
 
 const shopExt = !!site.shopUrl;
 const doors = [
   { n: '01', title: 'Stories', line: 'Long-form travel writing, one trip at a time, told in the order it happened.',
-    sub: `Latest: ${lead.title}, ${lead.place}`, cta: 'Read the stories', href: `${base}/stories/`, photo: byN[14] },
+    sub: `Latest: ${lead.title}, ${lead.place}`, cta: 'Read the stories', href: `${base}/stories/`, photo: pick(14) },
   { n: '02', title: 'Galleries', line: 'Every trip in full, shown large, with captions and camera settings.',
-    sub: 'Slideshow in every gallery', cta: 'View the galleries', href: `${base}/galleries/`, photo: byN[88] },
+    sub: 'Slideshow in every gallery', cta: 'View the galleries', href: `${base}/galleries/`, photo: pick(88) },
   { n: '03', title: 'Shop', line: 'Fine art prints and merchandise from the stories and galleries.',
-    sub: 'Prints made to order', cta: 'Visit the shop', href: site.shopUrl || `${base}/shop/`, ext: shopExt, photo: byN[119] },
+    sub: 'Prints made to order', cta: 'Visit the shop', href: site.shopUrl || `${base}/shop/`, ext: shopExt, photo: pick(119) },
 ];
 ---
 <Site title="Karthik Raja · Photographer & storyteller" current="home" overlay
@@ -27,7 +27,7 @@ const doors = [
   <section class="hero" aria-label="Featured photographs">
     {hero.map((p, i) => (
       <figure class:list={['slide', { on: i === 0 }]}>
-        <img src={base + p.src} srcset={`${base}${p.small} 900w, ${base}${p.src} 2400w`} sizes="100vw"
+        <img src={p.src} srcset={p.srcset} sizes="100vw"
              alt={p.title} width={p.w} height={p.h}
              loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
       </figure>
@@ -45,7 +45,7 @@ const doors = [
         {hero.map((p, i) => (
           <p class:list={['cap', { on: i === 0 }]}>
             <span class="cap-t">{p.title}</span>
-            <span class="cap-p">{place(p)}</span>
+            <span class="cap-p">{p.place}</span>
           </p>
         ))}
         <div class="dots" aria-label="Choose photograph">
@@ -58,7 +58,7 @@ const doors = [
   <section class="doors" aria-label="Explore">
     {doors.map((d) => (
       <a class="door" href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>
-        <img src={base + d.photo.small} srcset={`${base}${d.photo.small} 900w, ${base}${d.photo.src} 2400w`}
+        <img src={d.photo.src} srcset={d.photo.srcset}
              sizes="(max-width: 900px) 160vw, 60vw" alt="" width={d.photo.w} height={d.photo.h} loading="lazy" decoding="async" />
         <span class="door-shade"></span>
         <span class="door-txt">

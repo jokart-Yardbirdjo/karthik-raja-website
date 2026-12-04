@@ -1,7 +1,7 @@
 ---
 import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
-import { collections, photo, storyFor, base } from '../../../lib/galleries.js';
+import { collections, storyFor, base } from '../../../lib/galleries.js';
 export function getStaticPaths() {
   return collections.flatMap((c) => c.galleries.map((g, i) => ({
     params: { collection: c.slug, gallery: g.slug },
@@ -10,7 +10,7 @@ export function getStaticPaths() {
 }
 const { c, g, prev, next } = Astro.props;
 const st = storyFor(c);
-const photos = g.photos.map((e) => photo(c, g, e));
+const photos = g.photos;
 const chapters = [...new Set(photos.map((p) => p.chapter).filter((x) => x && x !== 'top'))];
 const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
 ---
@@ -36,11 +36,11 @@ const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id ===
   <section class="photos" aria-label="Photographs">
     <div class="jgrid" id="grid" data-lb-group>
       {photos.map((p) => (
-        <a class="ph" href={base + p.src} style={`--r:${(p.w / p.h).toFixed(3)}`}
-           data-lb data-full={base + p.src} data-title={p.title} data-place={p.placeFull}
+        <a class="ph" href={p.buy} style={`--r:${(p.w / p.h).toFixed(3)}`}
+           data-lb data-full={p.full} data-title={p.title} data-place={p.place}
            data-caption={p.caption} data-camera={p.camera} data-time={p.time}
            data-buy={p.buy} data-story={p.storyHref ?? undefined}>
-          <img src={base + p.small} alt={p.title} width={p.w} height={p.h} loading="lazy" decoding="async" />
+          <img src={p.thumb} srcset={p.srcset} sizes={`(max-width:600px) ${Math.round(p.w / p.h * 200)}px, ${Math.round(p.w / p.h * 420)}px`} alt={p.title} width={p.w} height={p.h} loading="lazy" decoding="async" />
           <span class="cap">{p.title}</span>
         </a>
       ))}
