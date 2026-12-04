@@ -1,0 +1,57 @@
+---
+import Site from '../layouts/Site.astro';
+import StoryCard from '../components/StoryCard.astro';
+import stories from '../data/stories.json';
+const sorted = [...stories].sort((a, b) => b.published.localeCompare(a.published));
+const lead = sorted[0];
+---
+<Site title="Karthik Raja · Travel stories and photographs" current="home">
+  <section class="home-hero">
+    <img src={lead.cover} srcset={`${lead.coverSmall} 900w, ${lead.cover} 2400w`} sizes="100vw" alt={lead.coverAlt} fetchpriority="high">
+    <div class="home-hero-txt wrap">
+      <p class="eyebrow light">Latest story · {lead.place}</p>
+      <h1><a href={`/stories/${lead.slug}/`}>{lead.title}</a></h1>
+      <p class="dek">{lead.dek}</p>
+      <a class="btn" href={`/stories/${lead.slug}/`}>Read the story</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow">Travel stories and photographs</p>
+      <p class="lede">Places told slowly, in the order they happened, with the photographs doing most of the talking.</p>
+    </div>
+
+    <div class="section-head"><h2>Stories</h2><a href="/stories/">All stories →</a></div>
+    <div class="cards">
+      {sorted.map((s) => <StoryCard story={s} />)}
+    </div>
+
+    <a class="photos-band" href="/photos/">
+      <span class="eyebrow">Photos</span>
+      <span class="pb-title">The galleries</span>
+      <span class="pb-sub">Full galleries from every trip, with captions and camera settings, and a slideshow.</span>
+    </a>
+  </div>
+</Site>
+
+<style>
+  .home-hero{position:relative;height:calc(100svh - 60px);min-height:520px;max-height:960px;overflow:hidden;background:#0b1a22;color:#fff}
+  .home-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .home-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.6))}
+  .home-hero-txt{position:absolute;left:0;right:0;bottom:56px;z-index:2}
+  .home-hero h1{font-size:clamp(48px,9vw,120px);line-height:.95;margin:0 0 18px}
+  .home-hero h1 a{text-decoration:none}
+  .home-hero .dek{font-size:clamp(17px,2vw,21px);max-width:620px;margin:0 0 26px;color:rgba(255,255,255,.92)}
+  .eyebrow.light{color:rgba(255,255,255,.85)}
+  .btn{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:1px solid rgba(255,255,255,.8);color:#fff}
+  .btn:hover{background:#fff;color:#111}
+  .intro{padding:72px 0 8px}
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);padding:24px 0 32px}
+  .section-head h2{font-size:40px}
+  .section-head a{font:500 13px/1 var(--sans);text-decoration:none;color:var(--accent)}
+  .photos-band{display:grid;gap:10px;text-decoration:none;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:48px 0;margin:0 0 96px}
+  .pb-title{font:400 clamp(36px,5vw,56px)/1 var(--display)}
+  .pb-sub{color:var(--ink-2);max-width:560px}
+  .photos-band:hover .pb-title{color:var(--accent)}
+</style>
