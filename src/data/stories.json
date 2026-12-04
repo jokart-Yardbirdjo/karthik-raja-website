@@ -58,5 +58,25 @@
       3,
       1111
     ]
+  },
+  {
+    "slug": "bahamas-spring-break",
+    "title": "The Bahamas",
+    "place": "Bahamas",
+    "dates": "20 to 25 March 2026",
+    "published": "2026-03-28",
+    "dek": "A symphony of turquoise, family, and island soul.",
+    "cover": 192,
+    "coverAlt": "Nassau from the sky",
+    "photos": 29,
+    "days": 6,
+    "gallery": "bahamas",
+    "featured": [
+      192,
+      92,
+      79,
+      144,
+      6
+    ]
   }
 ]
