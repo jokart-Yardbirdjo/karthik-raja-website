@@ -1,0 +1,84 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Lightbox from '../../../components/Lightbox.astro';
+import { collections, photo, storyFor, base } from '../../../lib/galleries.js';
+export function getStaticPaths() {
+  return collections.flatMap((c) => c.galleries.map((g, i) => ({
+    params: { collection: c.slug, gallery: g.slug },
+    props: { c, g, prev: c.galleries[i - 1], next: c.galleries[i + 1] },
+  })));
+}
+const { c, g, prev, next } = Astro.props;
+const st = storyFor(c);
+const photos = g.photos.map((e) => photo(c, g, e));
+const chapters = [...new Set(photos.map((p) => p.chapter).filter((x) => x && x !== 'top'))];
+const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
+---
+<Site title={`${g.title} · ${c.title}`} current="galleries" description={`${photos.length} photographs: ${g.title}, ${c.title}.`}>
+  <div class="wrap">
+    <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / <a href={`${base}/galleries/${c.slug}/`}>{c.title}</a></p>
+    <div class="head">
+      <div>
+        <h1>{g.title}</h1>
+        <p class="meta">{c.title} · {c.year} · {photos.length} photographs</p>
+      </div>
+      <div class="actions">
+        <button class="btn dark" data-lb-play="#grid">▶ Slideshow</button>
+        {st && <a class="btn line" href={`${base}/stories/${st.slug}/${chapterInfo[0] ? '#' + chapterInfo[0].id : ''}`}>Read the story</a>}
+        <a class="btn line" href={g.smugmugUrl} target="_blank" rel="noopener">Buy prints ↗</a>
+      </div>
+    </div>
+    {chapterInfo.length > 0 && (
+      <p class="in-story">In the story: {chapterInfo.map((ch, k) => (<>{k > 0 && ' · '}<a href={`${base}/stories/${st.slug}/#${ch.id}`}>{ch.title}</a></>))}</p>
+    )}
+  </div>
+
+  <section class="photos" aria-label="Photographs">
+    <div class="jgrid" id="grid" data-lb-group>
+      {photos.map((p) => (
+        <a class="ph" href={base + p.src} style={`--r:${(p.w / p.h).toFixed(3)}`}
+           data-lb data-full={base + p.src} data-title={p.title} data-place={p.placeFull}
+           data-caption={p.caption} data-camera={p.camera} data-time={p.time}
+           data-buy={p.buy} data-story={p.storyHref ?? undefined}>
+          <img src={base + p.small} alt={p.title} width={p.w} height={p.h} loading="lazy" decoding="async" />
+          <span class="cap">{p.title}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <nav class="wrap pager" aria-label="More galleries">
+    {prev ? <a href={`${base}/galleries/${c.slug}/${prev.slug}/`}><small>← Previous gallery</small>{prev.title}</a> : <span></span>}
+    {next ? <a class="r" href={`${base}/galleries/${c.slug}/${next.slug}/`}><small>Next gallery →</small>{next.title}</a>
+          : <a class="r" href={`${base}/galleries/${c.slug}/`}><small>All {c.title} galleries →</small>{c.title}</a>}
+  </nav>
+  <Lightbox />
+</Site>
+<style>
+  .crumbs{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:40px 0 18px}
+  .crumbs a{text-decoration:none}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  h1{font:400 clamp(38px,5vw,64px)/1.02 var(--display);margin:0 0 12px;max-width:860px}
+  .meta{font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:14px 18px;cursor:pointer;border:1px solid var(--ink)}
+  .btn.dark{background:var(--ink);color:var(--paper)}
+  .btn.line{background:transparent;color:var(--ink)}
+  .btn:hover{opacity:.8}
+  .in-story{font:400 15px/1.6 var(--sans);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:18px;margin:28px 0 0}
+  .in-story a{color:var(--accent)}
+  .photos{padding:32px 24px 24px}
+  .jgrid{display:flex;flex-wrap:wrap;gap:8px}
+  .jgrid::after{content:"";flex-grow:999}
+  .ph{position:relative;display:block;flex-grow:calc(var(--r) * 100);flex-basis:calc(var(--r) * 300px);aspect-ratio:var(--r);overflow:hidden;cursor:zoom-in;background:var(--paper-2)}
+  .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+  .ph:hover img{transform:scale(1.03)}
+  .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));color:#fff;font:italic 400 15px/1.3 var(--display);opacity:0;transition:opacity .3s}
+  .ph:hover .cap,.ph:focus-visible .cap{opacity:1}
+  @media (hover:none){.cap{display:none}}
+  @media (max-width:600px){.photos{padding:24px 16px}.ph{flex-basis:calc(var(--r) * 120px)}.jgrid{gap:6px}}
+  .pager{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--rule);padding-top:28px;padding-bottom:96px;margin-top:40px}
+  .pager a{text-decoration:none;font:400 22px/1.2 var(--display);max-width:45%}
+  .pager .r{text-align:right}
+  .pager small{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+</style>

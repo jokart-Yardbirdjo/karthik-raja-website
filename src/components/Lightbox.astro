@@ -1,7 +1,8 @@
 ---
 // Full-screen photo viewer with captions, camera settings and a slideshow.
 // Any element with data-lb inside a [data-lb-group] opens it. Attributes read:
-// data-full, data-title, data-place, data-caption, data-camera, data-time, data-alt
+// data-full, data-title, data-place, data-caption, data-camera, data-time, data-alt,
+// data-buy (SmugMug print page), data-story (link into the story)
 ---
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
   <div class="lbx-stage" id="lbxStage">
@@ -15,6 +16,7 @@
     <p class="lbx-place" id="lbxPlace"></p>
     <p class="lbx-cap" id="lbxCap"></p>
     <p class="lbx-cam" id="lbxCam"></p>
+    <p class="lbx-links" id="lbxLinks"></p>
   </aside>
   <div class="lbx-bar">
     <button id="lbxPlay" aria-pressed="false"><span>▶</span> Slideshow</button>
@@ -41,6 +43,9 @@
   .lbx-place{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#e48a64;margin:0 0 22px}
   .lbx-cap{font:400 16px/1.65 var(--serif);color:#c3bcb0;margin:0 0 24px}
   .lbx-cam{font:400 12px/1.7 var(--sans);color:#8f887d;border-top:1px solid #2a2826;padding-top:16px;margin:0}
+  .lbx-links{display:flex;flex-direction:column;gap:12px;margin:24px 0 0}
+  .lbx-links a{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ece7de;text-decoration:none;border:1px solid #3a3733;padding:13px 14px;text-align:center}
+  .lbx-links a:hover{border-color:#ece7de}
   .lbx-bar{grid-column:1;display:flex;gap:8px;justify-content:center;padding:0 0 18px}
   .lbx-bar button{background:transparent;border:1px solid #3a3733;color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
   .lbx-bar button:hover,.lbx-bar button[aria-pressed="true"]{border-color:#ece7de}
@@ -61,7 +66,7 @@
   var lb=document.getElementById('lbx'); if(!lb) return;
   var img=document.getElementById('lbxImg'), $=function(id){return document.getElementById(id)};
   var items=[], i=0, timer=null, playing=false, DUR=6000, lastFocus=null;
-  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',alt:el.dataset.alt||el.dataset.title||''}}
+  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',alt:el.dataset.alt||el.dataset.title||''}}
   function show(n,instant){
     i=(n+items.length)%items.length; var d=items[i];
     var go=function(){img.src=d.full;img.alt=d.alt;img.classList.remove('fading')};
@@ -69,6 +74,9 @@
     $('lbxCount').textContent=(i+1)+' / '+items.length;
     $('lbxTitle').textContent=d.title; $('lbxPlace').textContent=d.place;
     $('lbxCap').textContent=d.cap; $('lbxCam').innerHTML='';[d.cam,d.time].filter(Boolean).forEach(function(t){var s=document.createElement('span');s.style.display='block';s.textContent=t;$('lbxCam').appendChild(s)});
+    var L=$('lbxLinks');L.innerHTML='';
+    if(d.story){var a=document.createElement('a');a.href=d.story;a.textContent='Read this in the story →';L.appendChild(a)}
+    if(d.buy){var b=document.createElement('a');b.href=d.buy;b.target='_blank';b.rel='noopener';b.textContent='Buy a print ↗';L.appendChild(b)}
     var nx=items[(i+1)%items.length]; if(nx){var p=new Image();p.src=nx.full}
     if(playing) restart();
   }

@@ -1,17 +1,34 @@
 ---
 import Site from '../../layouts/Site.astro';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { collections, cover, storyFor, base } from '../../lib/galleries.js';
 ---
 <Site title="Galleries" current="galleries" description="Photo galleries by Karthik Raja.">
   <div class="wrap">
     <h1 class="page-title"><em>Galleries</em></h1>
-    <p class="lede">Full galleries from each trip, shown large, with captions, camera settings and a slideshow.</p>
-    <div class="soon">
-      <p class="eyebrow">Coming soon</p>
-      <p>The galleries are being connected to SmugMug. Meanwhile, every photograph in <a href={`${base}/stories/mauritius-inside-the-reef/`}>Inside the Reef</a> opens full size with its caption and camera settings.</p>
+    <p class="lede">Every trip in full, shown large, with captions and camera settings.</p>
+    <div class="cols">
+      {collections.map((c) => {
+        const cv = cover(c, c.cover); const st = storyFor(c);
+        const total = c.galleries.reduce((a, g) => a + g.photos.length, 0);
+        return (
+          <a class="col" href={`${base}/galleries/${c.slug}/`}>
+            <span class="ph"><img src={base + cv.small} srcset={`${base}${cv.small} 900w, ${base}${cv.src} 2400w`} sizes="(max-width:900px) 100vw, 50vw" alt={cv.title} loading="lazy" /></span>
+            <span class="meta">{c.year} · {c.galleries.length} galleries · {total} photographs</span>
+            <span class="t">{c.title}</span>
+            {st && <span class="s">With the story “{st.title}”</span>}
+          </a>
+        );
+      })}
     </div>
   </div>
 </Site>
 <style>
-  .soon{border-top:1px solid var(--rule);padding:32px 0 120px;max-width:640px;color:var(--ink-2)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:48px 32px;margin:0 0 120px}
+  .col{text-decoration:none;display:block}
+  .ph{display:block;aspect-ratio:3/2;overflow:hidden;background:var(--paper-2)}
+  .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s ease}
+  .col:hover img{transform:scale(1.03)}
+  .meta{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+  .t{display:block;font:400 44px/1 var(--display)}
+  .s{display:block;color:var(--ink-2);margin-top:10px}
 </style>
