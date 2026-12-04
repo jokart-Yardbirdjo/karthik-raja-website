@@ -38,5 +38,25 @@
       123,
       92
     ]
+  },
+  {
+    "slug": "ireland-dublin-and-beyond",
+    "title": "Dublin & Beyond",
+    "place": "Ireland",
+    "dates": "25 to 31 May 2026",
+    "published": "2026-06-22",
+    "dek": "An Irish adventure: six days from Dublin and the Book of Kells, through the castles of the south and the Cliffs of Moher, to an unhurried Galway.",
+    "cover": 101,
+    "coverAlt": "The Cliffs of Moher",
+    "photos": 57,
+    "days": 6,
+    "gallery": "ireland",
+    "featured": [
+      101,
+      1063,
+      2021,
+      3,
+      1111
+    ]
   }
 ]

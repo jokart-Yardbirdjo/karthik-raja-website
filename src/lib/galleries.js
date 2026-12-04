@@ -8,6 +8,7 @@ const snapshots = {};
 for (const [path, mod] of Object.entries(import.meta.glob('../data/smugmug/*.json', { eager: true })))
   snapshots[path.split('/').pop().replace('.json', '')] = mod.default ?? mod;
 import { storyChapters } from './stories.js';
+import { cleanCaption } from './captions.js';
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const siteUrl = (import.meta.env.SITE || '').replace(/\/$/, '') + base;
@@ -41,7 +42,7 @@ function toPhoto(img, album, c, slug) {
   const srcset = ORDER.filter((k) => img.sizes[k]).map((k) => `${img.sizes[k][0]} ${img.sizes[k][1]}w`).join(', ');
   return {
     n: img.n, key: img.key, title: title || c.title, place: rest.join(', ') || c.title,
-    caption: img.caption, camera: camera(img.exif), time: when(img.exif.taken),
+    caption: c.cleanCaptions ? cleanCaption(img.caption) : img.caption, camera: camera(img.exif), time: when(img.exif.taken),
     keywords: (img.keywords || []).filter((k) => !/^(hero|printready|instagram|stock potential|story essential|wanderlust)$/i.test(k)),
     w: img.w, h: img.h, srcset,
     thumb: sized(img.sizes, 600), src: sized(img.sizes, 1600), full: sized(img.sizes, 2000),
@@ -53,11 +54,18 @@ const slugOf = (urlName, prefix) => urlName.replace(new RegExp(`^${prefix}-`, 'i
 // A collection lists either a SmugMug folder or its albums ({ path, slug }) in order.
 const slugFor = (c, a) => c.albums?.find((x) => x.path.split('/').pop() === a.urlName)?.slug ?? slugOf(a.urlName, c.title);
 
+// Photo numbers come from file names. Where a trip has several file series that each
+// start at 1, `numberOffsets` ({ "file name prefix": offset }) keeps them unique.
+const renumber = (c, img) => {
+  const hit = Object.entries(c.numberOffsets || {}).find(([prefix]) => img.file.startsWith(prefix));
+  return hit && img.n != null ? { ...img, n: img.n + hit[1] } : img;
+};
+
 export const collections = config.filter((c) => snapshots[c.slug]).map((c) => {
   const snap = snapshots[c.slug];
   const galleries = snap.albums.filter((a) => a.images.length).map((a) => {
     const slug = slugFor(c, a);
-    const photos = a.images.map((img) => toPhoto(img, a, c, slug));
+    const photos = a.images.map((img) => toPhoto(renumber(c, img), a, c, slug));
     return { slug, title: a.title, description: a.description, smugmugUrl: a.webUri, photos, cover: photos[0] };
   });
   const all = galleries.flatMap((g) => g.photos);
