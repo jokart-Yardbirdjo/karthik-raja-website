@@ -5,7 +5,7 @@
 // - links the story to its galleries (cover, each chapter, a gallery list at the end),
 // - adds share buttons, Instagram and social preview tags.
 import stories from '../../data/stories.json';
-import { collections, storyPhoto, siteUrl } from '../../lib/galleries.js';
+import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
 import { storyHtml, storyChapters } from '../../lib/stories.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
@@ -81,7 +81,8 @@ const og = [
   ['og:type', 'article'], ['og:site_name', 'Karthik Raja'], ['og:title', `${story.title} · ${story.place}`],
   ['og:description', story.dek], ['og:url', url], ['og:image', cover?.src],
 ].filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('\n')
-  + '\n<meta name="twitter:card" content="summary_large_image">';
+  + '\n<meta name="twitter:card" content="summary_large_image">'
+  + `\n<link rel="icon" href="${base}/favicon.svg" type="image/svg+xml"><link rel="icon" href="${base}/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="${base}/apple-touch-icon.png"><link rel="canonical" href="${esc(url)}">`;
 const css = `<style>
 .hero-top a{text-decoration:none}
 .gal-link{max-width:var(--col);margin:40px auto 8px;padding:0 24px}

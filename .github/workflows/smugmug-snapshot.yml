@@ -10,6 +10,7 @@ on:
       - scripts/fetch-smugmug.mjs
       - scripts/smugmug-normalize.mjs
       - src/data/collections.json
+      - src/data/extras.json
 
 permissions:
   contents: write

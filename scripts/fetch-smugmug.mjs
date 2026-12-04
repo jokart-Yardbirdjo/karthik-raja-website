@@ -64,3 +64,25 @@ for (const c of collections) {
     console.warn(`::warning::[smugmug] ${c.slug}: ${e.message}. Using the saved snapshot.`);
   }
 }
+
+// Single photos used outside the galleries (the About page portrait and the like),
+// listed by SmugMug image key in src/data/extras.json.
+{
+  const want = JSON.parse(await readFile(new URL('../src/data/extras.json', import.meta.url), 'utf8'));
+  const file = new URL('extras.json', dir);
+  if (KEY) {
+    try {
+      const out = {};
+      for (const [name, key] of Object.entries(want)) {
+        if (name.startsWith('_')) continue;
+        const d = await get(`/api/v2/image/${key}-0`, { _expand: 'ImageSizeDetails,ImageMetadata' });
+        const img = d.Response.Image, ex = d.Expansions || {};
+        out[name] = normalizeImage(img, ex[img.Uris?.ImageSizeDetails?.Uri]?.ImageSizeDetails, ex[img.Uris?.ImageMetadata?.Uri]?.ImageMetadata);
+      }
+      await writeFile(file, JSON.stringify(out, null, 1) + '\n');
+      console.log(`[smugmug] extras: ${Object.keys(out).length} photos`);
+    } catch (e) {
+      console.warn(`::warning::[smugmug] extras: ${e.message}. Using the saved snapshot if there is one.`);
+    }
+  }
+}

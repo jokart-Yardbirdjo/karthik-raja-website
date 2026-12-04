@@ -1,0 +1,128 @@
+---
+// About Karthik. Text adapted from his SmugMug biography; photos come from SmugMug
+// (keys in src/data/extras.json, fetched into src/data/smugmug/extras.json).
+import Site from '../../layouts/Site.astro';
+import site from '../../data/site.json';
+
+const snap = Object.values(import.meta.glob('../../data/smugmug/extras.json', { eager: true }))[0];
+const extras = snap ? (snap.default ?? snap) : {};
+const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4', 'X5'];
+const photo = (img, min) => {
+  if (!img?.sizes) return null;
+  const have = ORDER.filter((k) => img.sizes[k]);
+  const k = have.find((k) => img.sizes[k][1] >= min) ?? have.at(-1);
+  return { src: img.sizes[k][0], srcset: have.map((k) => `${img.sizes[k][0]} ${img.sizes[k][1]}w`).join(', '), w: img.w, h: img.h, buy: img.webUri };
+};
+const portrait = photo(extras.portrait, 900);
+const exhibit = photo(extras.exhibit, 1200);
+const sunset = photo(extras.chicagoSunset, 1600);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Site title="About" current="about" image={portrait?.src}
+      description="Karthik Raja is a photographer and storyteller from India, Jamaica, Pennsylvania and Chicago. #BeautifulWorld: telling travel stories through pictures.">
+  <article class="about">
+    <header class="ab-hero wrap">
+      {portrait && (
+        <figure class="ab-portrait">
+          <img src={portrait.src} srcset={portrait.srcset} sizes="(max-width: 860px) 100vw, 40vw" width={portrait.w} height={portrait.h}
+               alt="Karthik Raja, smiling, sitting on a wall above the Rhine in Basel, Switzerland" fetchpriority="high" />
+          <figcaption>On the Rhine, Basel, Switzerland</figcaption>
+        </figure>
+      )}
+      <div class="ab-intro">
+        <p class="eyebrow">About</p>
+        <h1 class="page-title"><em>I’m Karthik.</em></h1>
+        <p class="ab-lede">I am a constant analyzer, a logical problem solver, a curious explorer of all things. I believe in the pursuit of knowledge, of science, of understanding how this beautiful world works. And to understand it, you have to see it.</p>
+        <p>I am originally from India, but after spending a considerable part of my childhood in Jamaica, my college years in India and Pennsylvania, and my professional life in Chicago, I consider myself a Jamerdian.</p>
+        <p>I can’t call a specific place home, but that has made me realize that every part of this world is indeed beautiful. That led me to create the brand <strong>{site.brand}</strong>.</p>
+      </div>
+    </header>
+
+    <section class="wrap ab-body">
+      <div class="ab-col">
+        <h2>Telling travel stories through pictures</h2>
+        <p>I have always had a creative side: blogging from the first days of the internet, running college newspapers, writing opinion columns and, for the last 15 years, pursuing photography.</p>
+        <p>My aim is to showcase this beautiful world and make people want to travel, to explore, and to see for themselves the diversity, the uniqueness and yet the commonality between it all. My galleries are travel journals of cities, of parks, of natural wonders, and of cultural and human accomplishments. In each one I hope to capture the beauty of a place through a series of photographs that tell its story.</p>
+        <blockquote class="ab-quote">
+          <p>I hope that at the end of each gallery, a viewer is left with one feeling: “I want to go to there!”</p>
+          <cite>Thanks, Tina Fey, for the inspiration.</cite>
+        </blockquote>
+        <p class="ab-cta"><a href={`${base}/stories/`}>Read the stories →</a> <a href={`${base}/galleries/`}>View the galleries →</a></p>
+      </div>
+    </section>
+
+    {sunset && (
+      <figure class="ab-wide">
+        <img src={sunset.src} srcset={sunset.srcset} sizes="100vw" width={sunset.w} height={sunset.h} loading="lazy" alt="Sunset over the Chicago skyline" />
+        <figcaption class="wrap">Chicago sunset, named Best Sunset Photo by Chicago Magazine</figcaption>
+      </figure>
+    )}
+
+    <section class="wrap ab-grid">
+      <div>
+        <h2>Awards, publications and exhibitions</h2>
+        <ul class="ab-list">
+          <li><b>Best Sunset Photo</b>, Chicago Magazine. <a href="https://www.karthikrajaphotography.com/Explore/Americancities/Chicago/i-37CKV6f/A" target="_blank" rel="noopener">See the photo</a></li>
+          <li><b>Month-long exhibition</b> of photographs from Asia and the rest of the beautiful world, Palatine Public Library, Illinois, May 2017</li>
+          <li><b>Incredible India, A to Z</b>, a series published in Pbase Magazine. <a href="https://karthikraja.blog/2017/01/07/incredible-india-a-to-z/" target="_blank" rel="noopener">Read the series</a></li>
+          <li><b>Featured artist</b>, Kala Kahani</li>
+          <li><b>First place</b>, with the photo featured on the back cover of the Tamil Sangam Magazine, Chicago</li>
+        </ul>
+      </div>
+      {exhibit && (
+        <figure class="ab-side">
+          <img src={exhibit.src} srcset={exhibit.srcset} sizes="(max-width: 860px) 100vw, 45vw" width={exhibit.w} height={exhibit.h} loading="lazy" alt="Karthik's photographs on display at the Palatine Public Library" />
+          <figcaption>The exhibition at the Palatine Public Library, May 2017</figcaption>
+        </figure>
+      )}
+    </section>
+
+    <section class="wrap ab-grid ab-last">
+      <div>
+        <h2>In the bag</h2>
+        <p>Today: Leica Q3, Ricoh GR III and Canon EOS 5D Mark IV.</p>
+        <p class="ab-quiet">Along the way: Fujifilm X100F, Canon EOS 7D, Canon EOS 40D and Canon EOS 300D Digital Rebel.</p>
+      </div>
+      <div>
+        <h2>Say hello</h2>
+        <p>The easiest way to reach me is a message on Instagram, <a href={site.instagram.url} target="_blank" rel="noopener">@{site.instagram.handle}</a>.</p>
+        <p class="ab-quiet">Prints of the photographs are available in the <a href={site.shopUrl} target="_blank" rel="noopener">shop</a>.</p>
+      </div>
+    </section>
+  </article>
+</Site>
+
+<style>
+  .about{padding-bottom:120px}
+  .ab-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:56px}
+  .ab-portrait{margin:0}
+  .ab-portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 40%}
+  figcaption{font:500 11px/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  .ab-intro .page-title{margin:0 0 24px}
+  .ab-lede{font:400 clamp(20px,2.2vw,26px)/1.45 var(--display);color:var(--ink);margin:0 0 20px}
+  .ab-intro p,.ab-body p,.ab-grid p{color:var(--ink-2);margin:0 0 18px}
+  .ab-intro strong{font-weight:600;color:var(--ink)}
+  .ab-body{border-top:1px solid var(--rule);padding-top:56px}
+  .ab-col{max-width:680px}
+  h2{font:italic 400 clamp(26px,3vw,34px)/1.15 var(--display);margin:0 0 20px}
+  .ab-quote{margin:36px 0;padding:0 0 0 24px;border-left:3px solid var(--coral)}
+  .ab-quote p{font:italic 400 clamp(22px,2.6vw,30px)/1.35 var(--display);color:var(--ink);margin:0 0 10px}
+  .ab-quote cite{font:500 12px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-style:normal}
+  .ab-cta{display:flex;flex-wrap:wrap;gap:24px;font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+  .ab-cta a{color:var(--accent);text-decoration:none}
+  .ab-wide{margin:72px 0}
+  .ab-wide img{width:100%;max-height:78vh;object-fit:cover}
+  .ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;border-top:1px solid var(--rule);padding-top:56px;margin-top:56px}
+  .ab-wide + .ab-grid{margin-top:0}
+  .ab-list{list-style:none;margin:0;padding:0}
+  .ab-list li{border-top:1px solid var(--rule);padding:14px 0;color:var(--ink-2);font-size:17px;line-height:1.5}
+  .ab-list b{color:var(--ink);font-weight:600}
+  .ab-list a,.ab-grid p a{color:var(--accent)}
+  .ab-side{margin:0}
+  .ab-quiet{font-size:16px;color:var(--muted) !important}
+  @media (max-width:860px){
+    .ab-hero{grid-template-columns:1fr;gap:28px;padding-top:24px}
+    .ab-portrait{max-width:440px}
+    .ab-grid{grid-template-columns:1fr;gap:40px}
+  }
+</style>
