@@ -34,7 +34,8 @@ a{color:inherit}
 .site-nav{align-items:center}
 .site-nav .kr-ig{display:inline-flex;border:0;padding:0}
 .site-nav a:hover,.site-nav a[aria-current="page"]{color:var(--ink);border-color:var(--coral)}
-@media (max-width:420px){.site-nav{gap:18px}}
+.site-nav .nav-search{display:inline-flex;border:0;padding:0}
+@media (max-width:560px){.site-nav{gap:14px;letter-spacing:.1em;font-size:11px}.site-nav .kr-ig{display:none}.site-head .brand{font-size:20px}}
 
 /* type */
 .eyebrow{font:600 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
