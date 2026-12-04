@@ -9,11 +9,11 @@ export function normalizeImage(img, sd, md) {
     const s = sd && sd[name];
     if (s && s.Url) sizes[k] = [s.Url, s.Width, s.Height];
   }
-  const num = /-(\d+)\.[a-z]+$/i.exec(img.FileName || '');
+  const num = /(\d+)\.[a-z0-9]+$/i.exec(img.FileName || '');
   const model = String(m.Model || '');
   return {
     key: img.ImageKey, file: img.FileName || '', n: num ? +num[1] : null,
-    title: img.Title || '', caption: (img.Caption || '').replace(/^Story\s+\d+\s+[—-]\s+/, ''),
+    title: img.Title || '', caption: (img.Caption || '').replace(/^(Story\s+)?\d{1,3}\s+[—–-]\s+/, ''),
     keywords: img.KeywordArray || [], webUri: img.WebUri,
     w: img.OriginalWidth, h: img.OriginalHeight,
     exif: {

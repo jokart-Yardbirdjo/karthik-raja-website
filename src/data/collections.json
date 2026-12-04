@@ -1,5 +1,34 @@
 [
   {
+    "slug": "new-mexico",
+    "title": "New Mexico",
+    "year": "2026",
+    "story": "new-mexico-holy-faith-and-high-roads",
+    "cover": 151,
+    "albums": [
+      {
+        "path": "/Explore/Americancities/Santa-Fe-New-Mexico",
+        "slug": "santa-fe"
+      },
+      {
+        "path": "/Explore/Americancities/Rancho-Encantado-New-Mexico",
+        "slug": "rancho-encantado"
+      },
+      {
+        "path": "/Explore/Americancities/Taos-New-Mexico",
+        "slug": "taos"
+      },
+      {
+        "path": "/Explore/Americanlandscapes/The-High-Road-to-Taos-Scenic-Byway-New-Mexico",
+        "slug": "high-road-to-taos"
+      },
+      {
+        "path": "/Explore/Americancities/Georgia-OKeeffe-the-Art-of-New-Mexico",
+        "slug": "georgia-okeeffe"
+      }
+    ]
+  },
+  {
     "slug": "mauritius",
     "title": "Mauritius",
     "year": "2026",

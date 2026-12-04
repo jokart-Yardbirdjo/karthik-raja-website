@@ -1,23 +1,29 @@
 ---
-// Each story is a hand-made HTML page in src/stories/. Its photographs are written as
-// story-images/<name>-NNN.jpg (NNN = photo number) and are swapped here for the same
-// photo served from SmugMug, so no photos are stored in this repository.
+// Each story is a hand-made HTML page in src/stories/ (see scripts/import-story.py).
+// At build time this page:
+// - swaps story-images/<name>-NNN.jpg for photo NNN served from SmugMug,
+// - links the story to its galleries (cover, each chapter, a gallery list at the end),
+// - adds share buttons, Instagram and social preview tags.
 import stories from '../../data/stories.json';
-import { storyPhoto, siteUrl } from '../../lib/galleries.js';
+import { collections, storyPhoto, siteUrl } from '../../lib/galleries.js';
+import { storyHtml, storyChapters } from '../../lib/stories.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
 
-const files = import.meta.glob('../../stories/*.html', { query: '?raw', import: 'default', eager: true });
 export function getStaticPaths() {
   return stories.map((s) => ({ params: { slug: s.slug } }));
 }
 const { slug } = Astro.params;
-const raw = files[`../../stories/${slug}.html`];
+const story = stories.find((s) => s.slug === slug);
+const raw = storyHtml[slug];
 if (!raw) throw new Error(`Missing src/stories/${slug}.html`);
+const col = collections.find((c) => c.story === slug);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+// 1. Photos from SmugMug.
 const missing = new Set();
 const ref = /story-images\/[a-z0-9-]*?-(\d{3})(-sm)?\.jpg/;
-const html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (tag) => {
+let html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (tag) => {
   const m = ref.exec(tag);
   if (!m) return tag;
   const p = storyPhoto(slug, +m[1]);
@@ -27,19 +33,80 @@ const html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (t
     .replace(/\ssrc="[^"]*"/, ` src="${small ? p.thumb : p.src}"`)
     .replace(/\ssrcset="[^"]*"/, ` srcset="${p.srcset}"`);
 });
-const story = stories.find((s) => s.slug === slug);
+if (missing.size) throw new Error(`${slug}: photos not found on SmugMug: ${[...missing].sort((a, b) => a - b).join(', ')}`);
+
+// 2. Links between the story and its galleries.
+if (col) {
+  const gHref = (g) => `../../galleries/${col.slug}/${g.slug}/`;
+  html = html.replace(/<div class="hero-top">[\s\S]*?<\/div>/,
+    `<div class="hero-top"><span><a href="../">← Karthik Raja · Stories</a></span><span><a href="../../galleries/${col.slug}/">${esc(col.title)} · The galleries →</a></span></div>`);
+
+  // Each chapter links to the gallery that holds most of its photographs.
+  const galleryOf = Object.fromEntries(col.galleries.flatMap((g) => g.photos.map((p) => [p.n, g])));
+  const { byN } = storyChapters(slug);
+  const votes = {};
+  for (const [n, ch] of Object.entries(byN)) {
+    const g = galleryOf[n];
+    if (!g) continue;
+    votes[ch] ??= {};
+    votes[ch][g.slug] = (votes[ch][g.slug] || 0) + 1;
+  }
+  const best = (ch) => {
+    const v = votes[ch];
+    if (!v) return null;
+    const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
+    return col.galleries.find((g) => g.slug === top);
+  };
+  html = html.replace(/<section class="chapter" id="([^"]+)"[\s\S]*?(?=<nav class="ch-foot")/g, (block, id) => {
+    const g = best(id);
+    return g ? `${block}<div class="gal-link"><a href="${gHref(g)}">See the full gallery <b>${esc(g.title)} · ${g.photos.length} photographs →</b></a></div>\n` : block;
+  });
+
+  const list = col.galleries.map((g) => `<li><a href="${gHref(g)}"><img src="${g.cover.thumb}" alt="" loading="lazy"><span>${esc(g.title)}</span><small>${g.photos.length} photographs</small></a></li>`).join('');
+  html = html.replace('<section class="closing">',
+    `<section class="gal-all" id="galleries"><h3>The galleries</h3><p>All ${col.total} photographs, in ${col.galleries.length} galleries, with a slideshow and prints for sale.</p><ul>${list}</ul></section>\n\n<section class="closing">`);
+
+  html = html.replace('<p class="colophon">',
+    `<p class="colophon"><a href="../">More stories</a> · <a href="../../galleries/${col.slug}/">The ${esc(col.title)} galleries</a><br>`);
+}
+
+// Chapter dots: show them down to tablet width, with a back-to-top button.
+if (!html.includes('class="rl-top"'))
+  html = html.replace(/(<nav class="rail"[\s\S]*?<\/ol>)/, '$1<a class="rl-top" href="#top" aria-label="Back to the top"><span class="rl-lab">Back to the top</span><b>↑</b></a>');
+
+// 3. Social preview tags and the shared styles for the parts added above.
 const url = `${siteUrl}/stories/${slug}/`;
 const cover = typeof story.cover === 'number' ? storyPhoto(slug, story.cover) : null;
 const og = [
   ['og:type', 'article'], ['og:site_name', 'Karthik Raja'], ['og:title', `${story.title} · ${story.place}`],
   ['og:description', story.dek], ['og:url', url], ['og:image', cover?.src],
-].filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${String(v).replace(/"/g, '&quot;')}">`).join('\n')
+].filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('\n')
   + '\n<meta name="twitter:card" content="summary_large_image">';
-const withHead = html.replace('</head>', og + '\n</head>');
-const cut = withHead.indexOf('<p class="colophon">');
-const before = cut > -1 ? withHead.slice(0, cut) : withHead;
-const after = cut > -1 ? withHead.slice(cut) : '';
-if (missing.size) throw new Error(`${slug}: photos not found on SmugMug: ${[...missing].sort((a, b) => a - b).join(', ')}`);
+const css = `<style>
+.hero-top a{text-decoration:none}
+.gal-link{max-width:var(--col);margin:40px auto 8px;padding:0 24px}
+.gal-link a{max-width:var(--text);display:flex;justify-content:space-between;align-items:center;gap:16px;text-decoration:none;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0;font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.gal-link a b{font:italic 400 19px/1.3 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+.gal-link a:hover b{color:var(--accent)}
+.gal-all{max-width:var(--col);margin:0 auto;padding:56px 24px 8px}
+.gal-all h3{font:400 34px/1.1 var(--display);margin:0 0 6px}
+.gal-all p{color:var(--ink-2);margin:0 0 24px}
+.gal-all ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.gal-all li a{display:block;text-decoration:none}
+.gal-all li img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:10px;cursor:pointer}
+.gal-all li span{font:400 19px/1.25 var(--display)}
+.gal-all li small{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+@media (min-width:761px){.rail{display:block}}
+@media (max-width:1100px){.rail{right:8px}}
+.rail .rl-top{margin:6px 6px 0}
+.rail .rl-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:600 12px/1 var(--sans);color:var(--ink);opacity:.7}
+.rail .rl-top:hover b{opacity:1}
+</style>`;
+html = html.replace('</head>', `${og}\n${css}\n</head>`);
+
+const cut = html.indexOf('<p class="colophon">');
+const before = cut > -1 ? html.slice(0, cut) : html;
+const after = cut > -1 ? html.slice(cut) : '';
 ---
 <Fragment set:html={before} />
 {after && (

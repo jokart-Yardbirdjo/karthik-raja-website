@@ -48,9 +48,15 @@ for (const c of collections) {
     continue;
   }
   try {
-    const d = await get(`/api/v2/folder/user/${USER}${c.folder}!albums`, { count: 100 });
+    let list;
+    if (c.folder) list = (await get(`/api/v2/folder/user/${USER}${c.folder}!albums`, { count: 100 })).Response.Album || [];
+    else list = await Promise.all(c.albums.map(async ({ path }) => {
+      const a = (await get(`/api/v2/user/${USER}!urlpathlookup`, { urlpath: path })).Response.Album;
+      if (!a) throw new Error(`No SmugMug gallery at ${path}`);
+      return a;
+    }));
     const albums = [];
-    for (const a of d.Response.Album || []) albums.push(normalizeAlbum(a, await albumImages(a.AlbumKey)));
+    for (const a of list) albums.push(normalizeAlbum(a, await albumImages(a.AlbumKey)));
     await writeFile(file, JSON.stringify({ folder: c.folder, albums }, null, 1) + '\n');
     console.log(`[smugmug] ${c.slug}: ${albums.length} galleries, ${albums.reduce((n, a) => n + a.images.length, 0)} photos`);
   } catch (e) {

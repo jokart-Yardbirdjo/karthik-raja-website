@@ -3,6 +3,7 @@ import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Share from '../../../components/Share.astro';
 import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
+import { storyChapters } from '../../../lib/stories.js';
 export function getStaticPaths() {
   return collections.flatMap((c) => c.galleries.map((g, i) => ({
     params: { collection: c.slug, gallery: g.slug },
@@ -13,7 +14,7 @@ const { c, g, prev, next } = Astro.props;
 const st = storyFor(c);
 const photos = g.photos;
 const chapters = [...new Set(photos.map((p) => p.chapter).filter((x) => x && x !== 'top'))];
-const chapterInfo = st ? chapters.map((id) => st.chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
+const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.find((ch) => ch.id === id)).filter(Boolean) : [];
 ---
 <Site image={g.cover?.src} title={`${g.title} · ${c.title}`} current="galleries" description={`${photos.length} photographs: ${g.title}, ${c.title}.`}>
   <div class="wrap">
