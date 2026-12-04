@@ -1,0 +1,35 @@
+name: Save SmugMug snapshot
+
+# Refreshes src/data/smugmug/*.json on a working branch so previews and local
+# builds match SmugMug. The live site fetches fresh data on every deploy anyway.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/fetch-smugmug.mjs
+      - scripts/smugmug-normalize.mjs
+      - src/data/collections.json
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-smugmug.mjs
+        env:
+          SMUGMUG_API_KEY: ${{ secrets.SMUGMUG_API_KEY }}
+      - name: Commit if changed
+        run: |
+          git add src/data/smugmug
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update SmugMug snapshot"
+          git push
