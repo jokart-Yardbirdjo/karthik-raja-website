@@ -87,5 +87,27 @@
       "Bahamas 2026-118-": 1180,
       "Bahamas 2026-119-": 1190
     }
+  },
+  {
+    "slug": "singapore",
+    "title": "Singapore",
+    "year": "2025",
+    "story": "singapore-layers-light-and-living-history",
+    "cover": 78,
+    "cleanCaptions": true,
+    "albums": [
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-City",
+        "slug": "city"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-Mandai-River-Wonders",
+        "slug": "river-wonders"
+      },
+      {
+        "path": "/Explore/Worldgalleries/Singapore/Singapore-Sentosa",
+        "slug": "sentosa"
+      }
+    ]
   }
 ]

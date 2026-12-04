@@ -9,7 +9,8 @@ export function normalizeImage(img, sd, md) {
     const s = sd && sd[name];
     if (s && s.Url) sizes[k] = [s.Url, s.Width, s.Height];
   }
-  const num = /(\d+)\.[a-z0-9]+$/i.exec(img.FileName || '');
+  // Photo number from the file name: "Trip-123.jpg" or Lightroom's "Trip (123 of 341).jpg".
+  const num = /(\d+)\.[a-z0-9]+$/i.exec(img.FileName || '') || /\((\d+) of \d+\)\.[a-z0-9]+$/i.exec(img.FileName || '');
   const model = String(m.Model || '');
   return {
     key: img.ImageKey, file: img.FileName || '', n: num ? +num[1] : null,
