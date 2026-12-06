@@ -62,27 +62,6 @@ body.lights-down .f-full.lit img{background:transparent}
 .ph:hover .ph-x{opacity:1;transform:none}
 @media (max-width:900px){.f-side.f-p .ph{width:auto;margin:0}}
 
-/* 6. Maps: where each chapter's photographs were taken, and the route in the itinerary. */
-.ch-map{max-width:var(--col);margin:clamp(48px,7vw,96px) auto 0;padding:0 24px}
-.ch-map .map,.route .map{height:clamp(260px,32vw,400px);background:var(--paper-2);border:1px solid var(--rule);z-index:0}
-.ch-map figcaption{margin-top:12px;font:italic 400 15px/1.5 var(--serif);color:var(--muted)}
-.ch-map .cap-h{margin-bottom:2px}
-.route{margin-top:22px}
-.route .map{height:280px}
-.route p{margin:8px 0 0;font:400 12px/1.5 var(--sans);color:var(--muted)}
-.map .leaflet-container,.map.leaflet-container{font:400 13px/1.4 var(--sans);background:var(--paper-2)}
-.map img{cursor:inherit;background:transparent;max-width:none!important;max-height:none!important}
-.map .leaflet-control-attribution{font:400 10px/1.4 var(--sans)!important;padding:2px 6px!important}
-.map .leaflet-control-attribution *{display:inline!important}
-.pin-n{display:grid!important;place-items:center;width:24px!important;height:24px!important;margin:-12px 0 0 -12px!important;border-radius:50%;
-  background:var(--coral);color:#fff;font:600 11px/1 var(--sans);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.leaflet-popup-content{margin:12px 14px!important;font:400 14px/1.4 var(--serif)!important}
-.leaflet-popup-content b{display:block;font:400 16px/1.25 var(--display);margin-bottom:2px}
-.leaflet-popup-content small{display:block;color:#777;font-style:italic;margin-bottom:8px}
-.leaflet-popup-content button{font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;background:#171614;color:#fff;border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
-@keyframes flash{0%,100%{outline-color:transparent}30%{outline-color:var(--coral)}}
-.flash img{outline:3px solid transparent;outline-offset:6px;animation:flash 1.8s ease}
-
 @media (prefers-reduced-motion: reduce){
   .ch-scrolly .ch-open-img img,.ch-scrolly .ch-open-txt{transform:none}
   .ch-scrolly .ch-open-txt{opacity:1}
