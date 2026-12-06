@@ -57,15 +57,6 @@
     frame();
   }
 
-  // Lights down while a full-width photograph holds the middle of the screen.
-  const lit = new Set();
-  const seeFull = io((e) => {
-    e.target.classList.toggle('lit', e.isIntersecting);
-    e.isIntersecting ? lit.add(e.target) : lit.delete(e.target);
-    document.body.classList.toggle('lights-down', lit.size > 0);
-  }, { rootMargin: '-30% 0px -30% 0px' });
-  document.querySelectorAll('.f-full').forEach((f) => seeFull.observe(f));
-
   // Camera settings on hover, for pointers that can hover.
   if (matchMedia('(hover: hover)').matches) {
     document.querySelectorAll('main img[data-x]').forEach((img) => {

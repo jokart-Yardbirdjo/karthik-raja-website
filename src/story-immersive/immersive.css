@@ -26,16 +26,6 @@
   .ch-card{margin:28vh 14px 60vh;padding:22px 20px}
 }
 
-/* 2. Lights down: the page dims to near-black while a full-width photograph has the screen. */
-body{transition:background-color .9s ease}
-body.lights-down{background:#0c0c0b}
-.f-full .cap{transition:color .9s ease}
-.f-full .cap-h,.f-full .cap-p{transition:color .9s ease}
-body.lights-down .f-full.lit .cap{color:#bdb6aa}
-body.lights-down .f-full.lit .cap-h{color:#f2ede4}
-body.lights-down .f-full.lit .cap-p{color:#8f887d}
-body.lights-down .f-full.lit img{background:transparent}
-
 /* 3. Photos develop as they arrive: a soft, pale print that comes up to full colour. */
 .imm .reveal img{filter:saturate(.15) brightness(1.12) contrast(.9);transition:filter 1.8s ease .2s}
 .imm .reveal.in img{filter:none}
@@ -65,7 +55,6 @@ body.lights-down .f-full.lit img{background:transparent}
 @media (prefers-reduced-motion: reduce){
   .ch-scrolly .ch-open-img img,.ch-scrolly .ch-open-txt{transform:none}
   .ch-scrolly .ch-open-txt{opacity:1}
-  body{transition:none}
   .imm .reveal img{filter:none;transition:none}
   .imm .w-rise .w,.imm .hero .kicker,.imm .hero .dek,.imm .hero .byline{opacity:1;transform:none;transition:none}
 }
