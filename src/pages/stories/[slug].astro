@@ -96,7 +96,7 @@ if (col) {
   const worthAMap = (pts) => {
     if (!pts?.length) return false;
     const span = (k) => Math.max(...pts.map((x) => x[k])) - Math.min(...pts.map((x) => x[k]));
-    return span(0) + span(1) > 0.0015;
+    return span(0) + span(1) > 0.004;
   };
   const mapHtml = (pts) => {
     const names = [...new Set(pts.map((x) => x[4]).filter(Boolean))];
