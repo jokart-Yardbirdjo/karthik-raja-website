@@ -6,7 +6,7 @@ const cv = typeof story.cover === 'number' ? storyPhoto(story.slug, story.cover)
 ---
 <a class="card" href={`${base}/stories/${story.slug}/`}>
   <div class="ph"><img src={cv?.thumb} srcset={cv?.srcset} sizes="(max-width:760px) 100vw, 50vw" alt={story.coverAlt} loading="lazy" decoding="async" width="900" height="600"></div>
-  <p class="meta">{story.place} · {story.dates} · {story.photos} photographs</p>
+  <p class="meta">{story.place} · {story.dates}</p>
   <h3>{story.title}</h3>
   <p>{story.dek}</p>
 </a>
