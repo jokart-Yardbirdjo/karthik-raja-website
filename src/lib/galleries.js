@@ -44,7 +44,7 @@ function toPhoto(img, album, c, slug) {
     n: img.n, key: img.key, title: title || c.title, place: rest.join(', ') || c.title,
     caption: c.cleanCaptions ? cleanCaption(img.caption) : img.caption, camera: camera(img.exif), time: when(img.exif.taken),
     keywords: (img.keywords || []).filter((k) => !/^(hero|printready|instagram|stock potential|story essential|wanderlust)$/i.test(k)),
-    w: img.w, h: img.h, srcset,
+    w: img.w, h: img.h, srcset, lat: img.lat ?? null, lng: img.lng ?? null,
     thumb: sized(img.sizes, 600), src: sized(img.sizes, 1600), full: sized(img.sizes, 2000),
     buy: img.webUri, chapter, share: `${siteUrl}/galleries/${c.slug}/${slug}/#p-${img.key}`, storyHref: chapter && chapter !== 'top' ? `${base}/stories/${c.story}/#${chapter}` : null,
   };

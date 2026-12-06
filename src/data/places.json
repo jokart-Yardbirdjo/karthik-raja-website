@@ -1,0 +1,21 @@
+{
+  "_note": "Approximate map positions for story photos that have no GPS on SmugMug, by the place line of the caption. Photos with GPS use their own position.",
+  "new-mexico-holy-faith-and-high-roads": {
+    "Santa Fe Plaza": [35.6870, -105.9378],
+    "La Fonda and the Plaza galleries, Santa Fe": [35.6866, -105.9369],
+    "Cathedral Basilica of St. Francis of Assisi, Santa Fe": [35.6857, -105.9363],
+    "New Mexico Museum of Art, Santa Fe": [35.6879, -105.9396],
+    "Georgia O'Keeffe Museum, Santa Fe": [35.6889, -105.9417],
+    "Barrio de Analco, Santa Fe": [35.6836, -105.9374],
+    "Canyon Road, Santa Fe": [35.6820, -105.9290],
+    "Rancho Encantado, Tesuque": [35.7716, -105.9197],
+    "Sangre de Cristo foothills, Tesuque": [35.7800, -105.9100],
+    "El Santuario de Chimayó": [36.0024, -105.9316],
+    "The High Road to Taos": [36.0434, -105.8114],
+    "Las Trampas": [36.1316, -105.7578],
+    "Ranchos de Taos": [36.3586, -105.6086],
+    "Taos Pueblo": [36.4393, -105.5448],
+    "Carson National Forest and Taos": [36.5000, -105.5000],
+    "Rio Grande Gorge": [36.4767, -105.7336]
+  }
+}

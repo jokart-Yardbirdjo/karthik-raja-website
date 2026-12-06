@@ -9,6 +9,7 @@ import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
 import { storyHtml, storyChapters } from '../../lib/stories.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
+import places from '../../data/places.json';
 import immersiveCss from '../../story-immersive/immersive.css?raw';
 import immersiveJs from '../../story-immersive/immersive.js?raw';
 
@@ -71,6 +72,49 @@ if (col) {
 
   html = html.replace('<p class="colophon">',
     `<p class="colophon"><a href="../">More stories</a> · <a href="../../galleries/${col.slug}/">The ${esc(col.title)} galleries</a><br>`);
+}
+
+// Maps: where each chapter's photographs were taken (SmugMug GPS, or an approximate
+// position for the caption's place from src/data/places.json), and the whole route.
+{
+  const unent = (t) => t.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const placeOf = {};
+  for (const [fig] of raw.matchAll(/<figure\b[\s\S]*?<\/figure>/g)) {
+    const n = /data-n="(\d+)"/.exec(fig), pl = /<span class="cap-p">([^<]*)/.exec(fig);
+    if (n && pl) placeOf[n[1]] ??= unent(pl[1]);
+  }
+  const known = places[slug] || {};
+  const byChapter = {};
+  for (const [n, ch] of Object.entries(storyChapters(slug).byN)) {
+    if (ch === 'top') continue;
+    const p = storyPhoto(slug, +n);
+    const where = p?.lat != null && p?.lng != null ? [p.lat, p.lng] : known[placeOf[n]];
+    if (!where) continue;
+    (byChapter[ch] ??= []).push([+where[0].toFixed(5), +where[1].toFixed(5), +n, p?.title || '', placeOf[n] || (p?.place || '').replace(/, [^,]+$/, '')]);
+  }
+  // A chapter gets a map when its photographs spread over more than one spot.
+  const worthAMap = (pts) => {
+    if (!pts?.length) return false;
+    const span = (k) => Math.max(...pts.map((x) => x[k])) - Math.min(...pts.map((x) => x[k]));
+    return span(0) + span(1) > 0.004;
+  };
+  const mapHtml = (pts) => {
+    const names = [...new Set(pts.map((x) => x[4]).filter(Boolean))];
+    const label = names.length ? names.slice(0, 4).join(' · ') + (names.length > 4 ? ` and ${names.length - 4} more` : '') : '';
+    return `<figure class="ch-map"><div class="map" data-pts="${esc(JSON.stringify(pts))}" role="img" aria-label="Map of where these photographs were taken"></div><figcaption><span class="cap-h">Where these were taken</span>${esc(label)}</figcaption></figure>\n`;
+  };
+  html = html.replace(/<section class="chapter" id="([^"]+)"[\s\S]*?(?=<div class="gal-link">|<nav class="ch-foot")/g,
+    (block, id) => worthAMap(byChapter[id]) ? block + mapHtml(byChapter[id]) : block);
+
+  const route = storyChapters(slug).chapters.map((c, i) => {
+    const pts = byChapter[c.id];
+    if (!pts?.length) return null;
+    const avg = (k) => +(pts.reduce((a, x) => a + x[k], 0) / pts.length).toFixed(5);
+    return [avg(0), avg(1), i + 1, c.title, c.id];
+  }).filter(Boolean);
+  if (route.length > 1)
+    html = html.replace(/(<aside class="itin"[\s\S]*?)(<\/aside>)/, (m, a, b) =>
+      `${a}<div class="route"><div class="map" data-route="${esc(JSON.stringify(route))}" role="img" aria-label="Map of the route, chapter by chapter"></div><p>The route, chapter by chapter. Tap a number to jump there.</p></div>${b}`);
 }
 
 // Immersive openers: the chapter's opening paragraph moves into the opener, where it
