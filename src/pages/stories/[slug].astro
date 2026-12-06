@@ -92,19 +92,18 @@ if (col) {
     if (!where) continue;
     (byChapter[ch] ??= []).push([+where[0].toFixed(5), +where[1].toFixed(5), +n, p?.title || '', placeOf[n] || (p?.place || '').replace(/, [^,]+$/, '')]);
   }
-  // A chapter gets a map when its photographs spread over more than one spot.
-  const worthAMap = (pts) => {
-    if (!pts?.length) return false;
+  // Photographs taken within about 150 m of each other get a smaller map.
+  const spread = (pts) => {
     const span = (k) => Math.max(...pts.map((x) => x[k])) - Math.min(...pts.map((x) => x[k]));
     return span(0) + span(1) > 0.0015;
   };
   const mapHtml = (pts) => {
     const names = [...new Set(pts.map((x) => x[4]).filter(Boolean))];
     const label = names.length ? names.slice(0, 4).join(' · ') + (names.length > 4 ? ` and ${names.length - 4} more` : '') : '';
-    return `<figure class="ch-map"><div class="map" data-pts="${esc(JSON.stringify(pts))}" role="img" aria-label="Map of where these photographs were taken"></div><figcaption><span class="cap-h">Where these were taken</span>${esc(label)}</figcaption></figure>\n`;
+    return `<figure class="ch-map${spread(pts) ? '' : ' one'}"><div class="map" data-pts="${esc(JSON.stringify(pts))}" role="img" aria-label="Map of where these photographs were taken"></div><figcaption><span class="cap-h">Where these were taken</span>${esc(label)}</figcaption></figure>\n`;
   };
   html = html.replace(/<section class="chapter" id="([^"]+)"[\s\S]*?(?=<div class="gal-link">|<nav class="ch-foot")/g,
-    (block, id) => worthAMap(byChapter[id]) ? block + mapHtml(byChapter[id]) : block);
+    (block, id) => byChapter[id]?.length ? block + mapHtml(byChapter[id]) : block);
 
   const route = storyChapters(slug).chapters.map((c, i) => {
     const pts = byChapter[c.id];

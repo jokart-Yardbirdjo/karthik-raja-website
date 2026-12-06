@@ -67,6 +67,7 @@ body.lights-down .f-full.lit img{background:transparent}
 .ch-map .map,.route .map{height:clamp(260px,32vw,400px);background:var(--paper-2);border:1px solid var(--rule);z-index:0}
 .ch-map figcaption{margin-top:12px;font:italic 400 15px/1.5 var(--serif);color:var(--muted)}
 .ch-map .cap-h{margin-bottom:2px}
+.ch-map.one .map{height:clamp(200px,22vw,260px)}
 .route{margin-top:22px}
 .route .map{height:280px}
 .route p{margin:8px 0 0;font:400 12px/1.5 var(--sans);color:var(--muted)}

@@ -122,7 +122,7 @@
           marks.push([lat, lng]);
         });
       }
-      map.fitBounds(L.latLngBounds(marks).pad(.25), { maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(marks).pad(.25), { maxZoom: el.closest('.one') ? 14 : 16 });
     };
     const seeMap = io((e) => {
       if (!e.isIntersecting) return;
