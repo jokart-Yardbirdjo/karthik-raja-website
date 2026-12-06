@@ -1,0 +1,60 @@
+/* Immersive reading, added to every story by src/pages/stories/[slug].astro.
+   Everything here is an enhancement: without JavaScript, or with reduced motion,
+   the story reads exactly as before. */
+
+/* 1. Pinned chapter openers: the photo holds still, the title rises, and the
+      chapter's opening paragraph scrolls up over the photo on a paper card. */
+.ch-open.ch-scrolly{height:auto;min-height:0;overflow:visible;display:flow-root}
+.ch-open.ch-scrolly::after{display:none}
+.ch-scrolly .ch-open-img{position:sticky;inset:0 auto auto 0;height:100vh;height:100svh;overflow:hidden}
+.ch-scrolly .ch-open-img::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.68) 100%);
+  opacity:calc(1 - var(--p,0) * .4)}
+.ch-scrolly .ch-open-img img{transform:scale(calc(1.1 - var(--p,0) * .1));transform-origin:50% 60%;will-change:transform}
+.ch-scrolly .ch-open-txt{position:relative;inset:auto;margin-top:-100vh;margin-top:-100svh;height:100vh;height:100svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 16px clamp(36px,8vh,96px) clamp(16px,6vw,96px);
+  opacity:calc(1 - var(--p,0) * 1.6);transform:translateY(calc(var(--p,0) * -8vh))}
+.ch-card{position:relative;z-index:3;max-width:600px;margin:22vh clamp(16px,8vw,140px) 70vh auto;
+  padding:clamp(24px,3.4vw,40px);background:color-mix(in srgb,var(--paper) 93%,transparent);color:var(--ink);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.55);border-top:3px solid var(--accent)}
+.ch-card .lede{margin:0}
+.ch-card p+p{margin-top:1em}
+.ch-scrolly + .f-col.opener-cap,.ch-scrolly + figure{margin-top:clamp(40px,6vw,72px)}
+@media (max-width:760px){
+  .ch-card{margin:28vh 14px 60vh;padding:22px 20px}
+}
+
+/* 3. Photos develop as they arrive: a soft, pale print that comes up to full colour. */
+.imm .reveal img{filter:saturate(.15) brightness(1.12) contrast(.9);transition:filter 1.8s ease .2s}
+.imm .reveal.in img{filter:none}
+.f-grid .cell:nth-child(2){transition-delay:.15s}
+.f-grid .cell:nth-child(3){transition-delay:.3s}
+
+/* 4. Titles rise into place word by word. */
+.imm .w-rise .w{display:inline-block;opacity:0;transform:translateY(.45em);
+  transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i) * 70ms + 120ms)}
+.imm .w-rise.lit .w{opacity:1;transform:none}
+.imm .hero .kicker,.imm .hero .dek,.imm .hero .byline{opacity:0;transform:translateY(14px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.imm .hero.lit .kicker{opacity:1;transform:none;transition-delay:.05s}
+.imm .hero.lit .dek{opacity:1;transform:none;transition-delay:.7s}
+.imm .hero.lit .byline{opacity:.85;transform:none;transition-delay:.95s}
+
+/* 5. Camera settings appear on a photograph when the pointer rests on it. */
+.ph{position:relative;display:block}
+.f-side.f-p .ph{width:fit-content;margin-left:auto}
+.f-side.f-p:nth-of-type(even) .ph{margin-left:0;margin-right:auto}
+.ph-x{position:absolute;left:12px;bottom:12px;z-index:2;pointer-events:none;
+  font:500 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:rgba(12,12,11,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  padding:7px 10px;border-radius:999px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.ph:hover .ph-x{opacity:1;transform:none}
+@media (max-width:900px){.f-side.f-p .ph{width:auto;margin:0}}
+
+@media (prefers-reduced-motion: reduce){
+  .ch-scrolly .ch-open-img img,.ch-scrolly .ch-open-txt{transform:none}
+  .ch-scrolly .ch-open-txt{opacity:1}
+  .imm .reveal img{filter:none;transition:none}
+  .imm .w-rise .w,.imm .hero .kicker,.imm .hero .dek,.imm .hero .byline{opacity:1;transform:none;transition:none}
+}

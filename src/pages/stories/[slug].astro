@@ -9,6 +9,8 @@ import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
 import { storyHtml, storyChapters } from '../../lib/stories.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
+import immersiveCss from '../../story-immersive/immersive.css?raw';
+import immersiveJs from '../../story-immersive/immersive.js?raw';
 
 export function getStaticPaths() {
   return stories.map((s) => ({ params: { slug: s.slug } }));
@@ -31,7 +33,8 @@ let html = raw.replace(/^<!doctype html>\s*/i, '').replace(/<img\b[^>]*>/g, (tag
   const small = !!m[2] && !/\ssrcset=/.test(tag);
   return tag
     .replace(/\ssrc="[^"]*"/, ` src="${small ? p.thumb : p.src}"`)
-    .replace(/\ssrcset="[^"]*"/, ` srcset="${p.srcset}"`);
+    .replace(/\ssrcset="[^"]*"/, ` srcset="${p.srcset}"`)
+    .replace(/^<img\b/, p.camera ? `<img data-x="${esc(p.camera)}"` : '<img');
 });
 if (missing.size) throw new Error(`${slug}: photos not found on SmugMug: ${[...missing].sort((a, b) => a - b).join(', ')}`);
 
@@ -70,6 +73,11 @@ if (col) {
     `<p class="colophon"><a href="../">More stories</a> · <a href="../../galleries/${col.slug}/">The ${esc(col.title)} galleries</a><br>`);
 }
 
+// Immersive openers: the chapter's opening paragraph moves into the opener, where it
+// scrolls up over the pinned photograph (see src/story-immersive/).
+html = html.replace(/<header class="ch-open">([\s\S]*?)<\/header>\s*<div class="ch-intro">([\s\S]*?)<\/div>/g,
+  '<header class="ch-open ch-scrolly">$1<div class="ch-card">$2</div></header>');
+
 // Chapter dots: show them down to tablet width, with a back-to-top button.
 if (!html.includes('class="rl-top"'))
   html = html.replace(/(<nav class="rail"[\s\S]*?<\/ol>)/, '$1<a class="rl-top" href="#top" aria-label="Back to the top"><span class="rl-lab">Back to the top</span><b>↑</b></a>');
@@ -103,7 +111,8 @@ const css = `<style>
 .rail .rl-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:600 12px/1 var(--sans);color:var(--ink);opacity:.7}
 .rail .rl-top:hover b{opacity:1}
 </style>`;
-html = html.replace('</head>', `${og}\n${css}\n</head>`);
+html = html.replace('</head>', () => `${og}\n${css}\n<style>${immersiveCss}</style>\n</head>`);
+html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${immersiveJs}</script>\n</body>`);
 
 const cut = html.indexOf('<p class="colophon">');
 const before = cut > -1 ? html.slice(0, cut) : html;
