@@ -18,7 +18,7 @@
     <p class="lbx-cap" id="lbxCap"></p>
     <p class="lbx-cam" id="lbxCam"></p>
     <p class="lbx-links" id="lbxLinks"></p>
-    <button type="button" class="lbx-more" id="lbxMore" hidden>More below: share, prints, ♡ <b>▾</b></button>
+    <button type="button" class="lbx-more" id="lbxMore" hidden>More below: ♡ share, prints <b>▾</b></button>
   </aside>
   <div class="lbx-bar">
     <button id="lbxPlay" aria-pressed="false"><span>▶</span> Slideshow</button>
@@ -91,7 +91,7 @@ if (lbx && enabled()) {
     btn.className = 'lbx-heart';
     btn.setAttribute('aria-label', 'Heart this photograph');
     btn.innerHTML = '<span class="kh-ic" aria-hidden="true">♡</span><span class="kh-n"></span><span class="kh-l">Love this photo</span>';
-    links.append(btn);
+    links.prepend(btn);
     paintHeart(btn, id, counts[id] ?? 0);
     btn.onclick = async () => {
       try {
