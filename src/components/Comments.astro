@@ -1,0 +1,57 @@
+---
+// Comments under a story, stored in Google Firebase (Firestore).
+// Visitors post with just a name; comments show straight away. Firestore rules
+// (firestore.rules) check every comment and allow one a minute per visitor.
+// The owner signs in with Google (add ?admin to a story URL) to hide a comment.
+// Renders nothing until site.json has a `comments.firebase` config.
+import site from '../data/site.json';
+interface Props { story: string }
+const { story } = Astro.props;
+const cfg = site.comments?.firebase;
+---
+{cfg && (
+<section class="kr-comments" id="comments" data-story={story} data-config={JSON.stringify(site.comments)}>
+  <h3>Comments</h3>
+  <ol class="kc-list" aria-live="polite"><li class="kc-empty">Loading comments…</li></ol>
+  <form class="kc-form" novalidate>
+    <p class="kc-lead">Leave a comment</p>
+    <label>Name<input name="name" maxlength="60" autocomplete="name" required></label>
+    <label>Comment<textarea name="text" rows="4" maxlength="2000" required></textarea></label>
+    <input name="website" class="kc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="kc-row"><button type="submit">Post comment</button><span class="kc-msg" role="status"></span></div>
+    <p class="kc-note">Your name and comment appear publicly. No sign-up, no email needed.</p>
+  </form>
+  <p class="kc-admin" hidden></p>
+</section>
+)}
+<style is:inline>
+.kr-comments{max-width:var(--text,680px);margin:8px auto 40px;padding:0 24px;font-family:var(--serif)}
+.kr-comments h3{font:400 34px/1.1 var(--display);margin:0 0 22px}
+.kc-list{list-style:none;margin:0 0 36px;padding:0}
+.kc-list li{padding:18px 0;border-top:1px solid var(--rule)}
+.kc-list li:last-child{border-bottom:1px solid var(--rule)}
+.kc-list .kc-empty{color:var(--muted);font-style:italic;border:0!important;padding:0}
+.kc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 6px}
+.kc-head b{font:600 15px/1.3 var(--sans);color:var(--ink)}
+.kc-head time{font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kc-body{margin:0;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
+.kc-del{margin-left:auto;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:7px 9px;border:1px solid var(--coral);color:var(--coral);background:transparent;cursor:pointer}
+.kc-list li.kc-hidden{opacity:.45}
+.kc-lead{font:600 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+.kc-form label{display:block;font:500 12px/1.4 var(--sans);letter-spacing:.08em;color:var(--ink-2);margin:0 0 14px}
+.kc-form input,.kc-form textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;font:400 17px/1.5 var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:0}
+.kc-form input:focus,.kc-form textarea:focus{outline:none;border-color:var(--accent)}
+.kc-form .kc-hp{position:absolute;left:-9999px;width:1px;height:1px}
+.kc-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.kc-form button{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:14px 20px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.kc-form button:disabled{opacity:.5;cursor:default}
+.kc-msg{font:400 14px/1.4 var(--sans);color:var(--muted)}
+.kc-msg.err{color:var(--coral)}
+.kc-note{font:400 13px/1.5 var(--sans);color:var(--muted);margin:14px 0 0}
+.kc-admin{font:400 13px/1.5 var(--sans);color:var(--muted);margin:22px 0 0}
+.kc-admin button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+</style>
+<script>
+import { initComments } from '../lib/comments.js';
+document.querySelectorAll<HTMLElement>('.kr-comments').forEach(initComments);
+</script>

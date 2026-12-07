@@ -1,0 +1,54 @@
+rules_version = '2';
+// Comments on stories. Visitors post without an account (Firebase anonymous sign-in),
+// comments show straight away, and the site owner can hide one.
+// Deploy: paste this file into Firebase console > Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['ADMIN_EMAIL_HERE'];
+    }
+
+    function validText(s, lo, hi) {
+      return s is string && s.trim().size() >= lo && s.size() <= hi;
+    }
+
+    match /comments/{id} {
+      // Anyone can read published comments; the owner can also read hidden ones.
+      allow read: if resource.data.status == 'published' || isAdmin();
+
+      // A visitor posts one comment at a time, at most one a minute,
+      // and must update their rate-limit marker in the same write.
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['story', 'name', 'text', 'status', 'uid', 'createdAt'])
+        && request.resource.data.story is string && request.resource.data.story.matches('^[a-z0-9-]{1,100}$')
+        && validText(request.resource.data.name, 1, 60)
+        && validText(request.resource.data.text, 2, 2000)
+        && request.resource.data.status == 'published'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.last == request.time;
+
+      // Only the owner can hide or restore a comment, and nothing else changes.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['published', 'hidden'];
+
+      allow delete: if false;
+    }
+
+    // One marker per visitor: the time of their last comment.
+    match /rate/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(60, 's');
+    }
+  }
+}

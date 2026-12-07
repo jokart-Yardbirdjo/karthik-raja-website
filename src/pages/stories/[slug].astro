@@ -3,12 +3,13 @@
 // At build time this page:
 // - swaps story-images/<name>-NNN.jpg for photo NNN served from SmugMug,
 // - links the story to its galleries (cover, each chapter, a gallery list at the end),
-// - adds share buttons, Instagram and social preview tags.
+// - adds share buttons, Instagram, comments and social preview tags.
 import stories from '../../data/stories.json';
 import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
 import { storyHtml, storyChapters } from '../../lib/stories.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
+import Comments from '../../components/Comments.astro';
 import immersiveCss from '../../story-immersive/immersive.css?raw';
 import immersiveJs from '../../story-immersive/immersive.js?raw';
 
@@ -131,4 +132,5 @@ const after = cut > -1 ? html.slice(cut) : '';
     <p class="story-ig"><Instagram text /> <span>More from the road on Instagram</span></p>
   </div>
 )}
+<Comments story={slug} />
 <Fragment set:html={after} />
