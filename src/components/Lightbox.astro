@@ -2,7 +2,8 @@
 // Full-screen photo viewer with captions, camera settings and a slideshow.
 // Any element with data-lb inside a [data-lb-group] opens it. Attributes read:
 // data-full, data-title, data-place, data-caption, data-camera, data-time, data-alt,
-// data-buy (SmugMug print page), data-story (link into the story), data-share (link to this photo)
+// data-buy (SmugMug print page), data-story (link into the story), data-share (link to this photo),
+// data-key (SmugMug image key: the photo's heart)
 ---
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
   <div class="lbx-stage" id="lbxStage">
@@ -46,6 +47,14 @@
   .lbx-links{display:flex;flex-direction:column;gap:12px;margin:24px 0 0}
   .lbx-links a{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ece7de;text-decoration:none;border:1px solid #3a3733;padding:13px 14px;text-align:center}
   .lbx-links a:hover{border-color:#ece7de}
+  .lbx-heart{display:flex;align-items:center;justify-content:center;gap:8px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ece7de;background:transparent;border:1px solid #3a3733;padding:10px 14px;cursor:pointer}
+  .lbx-heart:hover{border-color:#e48a64}
+  .lbx-heart .kh-ic{font-size:18px;line-height:1;color:#e48a64;letter-spacing:0}
+  .lbx-heart .kh-n{letter-spacing:0;font-size:13px}
+  .lbx-heart .kh-n:empty{display:none}
+  .lbx-heart[aria-pressed="true"]{border-color:#e48a64}
+  .lbx-heart.pop .kh-ic{animation:khpop .35s ease}
+  @keyframes khpop{50%{transform:scale(1.35)}}
   .lbx-bar{grid-column:1;display:flex;gap:8px;justify-content:center;padding:0 0 18px}
   .lbx-bar button{background:transparent;border:1px solid #3a3733;color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
   .lbx-bar button:hover,.lbx-bar button[aria-pressed="true"]{border-color:#ece7de}
@@ -61,12 +70,43 @@
   }
 </style>
 
+<script>
+// The heart for each photo, added to the viewer's links (see src/lib/firebase-site.js).
+import { enabled, heartCount, heartTap, paintHeart } from '../lib/firebase-site.js';
+const lbx = document.getElementById('lbx');
+if (lbx && enabled()) {
+  const counts: Record<string, number> = {};
+  lbx.addEventListener('lbx-photo', async (e) => {
+    const { key, links } = (e as CustomEvent).detail;
+    const id = 'photo-' + key;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lbx-heart';
+    btn.setAttribute('aria-label', 'Heart this photograph');
+    btn.innerHTML = '<span class="kh-ic" aria-hidden="true">♡</span><span class="kh-n"></span><span class="kh-l">Love this photo</span>';
+    links.append(btn);
+    paintHeart(btn, id, counts[id] ?? 0);
+    btn.onclick = async () => {
+      try {
+        const p = heartTap(id);
+        counts[id] = (counts[id] ?? 0) + 1; btn.classList.add('pop'); paintHeart(btn, id, counts[id]);
+        if (!(await p)) { counts[id] -= 1; paintHeart(btn, id, counts[id]); }
+      } catch (err) { console.warn('hearts', err); counts[id] = await heartCount(id).catch(() => counts[id]); paintHeart(btn, id, counts[id]); }
+    };
+    if (counts[id] === undefined) {
+      try { counts[id] = await heartCount(id); } catch (err) { console.warn('hearts', err); return; }
+      if (btn.isConnected) paintHeart(btn, id, counts[id]);
+    }
+  });
+}
+</script>
+
 <script is:inline>
 (function(){
   var lb=document.getElementById('lbx'); if(!lb) return;
   var img=document.getElementById('lbxImg'), $=function(id){return document.getElementById(id)};
   var items=[], i=0, timer=null, playing=false, DUR=6000, lastFocus=null;
-  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',alt:el.dataset.alt||el.dataset.title||''}}
+  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',key:el.dataset.key||'',alt:el.dataset.alt||el.dataset.title||''}}
   function show(n,instant){
     i=(n+items.length)%items.length; var d=items[i];
     var go=function(){img.src=d.full;img.alt=d.alt;img.classList.remove('fading')};
@@ -82,6 +122,7 @@
       var pin=document.createElement('a');pin.target='_blank';pin.rel='noopener';pin.textContent='Pin it ↗';
       pin.href='https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent(d.share)+'&media='+encodeURIComponent(d.full)+'&description='+encodeURIComponent(d.title+', '+d.place);L.appendChild(pin)}
     if(d.buy){var b=document.createElement('a');b.href=d.buy;b.target='_blank';b.rel='noopener';b.textContent='Buy a print ↗';L.appendChild(b)}
+    if(d.key) lb.dispatchEvent(new CustomEvent('lbx-photo',{detail:{key:d.key,links:L}}));
     var nx=items[(i+1)%items.length]; if(nx){var p=new Image();p.src=nx.full}
     if(playing) restart();
   }

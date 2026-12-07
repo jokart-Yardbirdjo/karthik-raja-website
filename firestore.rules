@@ -1,6 +1,6 @@
 rules_version = '2';
-// Comments on stories. Visitors post without an account (Firebase anonymous sign-in),
-// comments show straight away, and the site owner can hide one.
+// Comments and hearts on stories and gallery pages. Visitors need no account
+// (Firebase anonymous sign-in); comments show straight away and the owner can hide one.
 // Deploy: paste into Firebase console > Firestore Database > Rules > Publish, with the owner's
 // email in place of ADMIN_EMAIL_HERE (kept out of this public repo).
 service cloud.firestore {
@@ -8,23 +8,24 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['ADMIN_EMAIL_HERE'];
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '').lower() in ['ADMIN_EMAIL_HERE'];
     }
-
+    function me() { return request.auth != null; }
     function validText(s, lo, hi) {
       return s is string && s.trim().size() >= lo && s.size() <= hi;
     }
+    function validPage(p) { return p is string && p.matches('^[A-Za-z0-9-]{1,120}$'); }
 
     match /comments/{id} {
       // Anyone can read published comments; the owner can also read hidden ones.
       allow read: if resource.data.status == 'published' || isAdmin();
 
-      // A visitor posts one comment at a time, at most one a minute,
-      // and must update their rate-limit marker in the same write.
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['story', 'name', 'text', 'status', 'uid', 'createdAt'])
-        && request.resource.data.story is string && request.resource.data.story.matches('^[a-z0-9-]{1,100}$')
+      // One comment at a time, at most one a minute per visitor: the visitor's
+      // rate-limit marker must be updated in the same write.
+      allow create: if me()
+        && request.resource.data.keys().hasOnly(['page', 'name', 'text', 'status', 'uid', 'createdAt'])
+        && validPage(request.resource.data.page)
         && validText(request.resource.data.name, 1, 60)
         && validText(request.resource.data.text, 2, 2000)
         && request.resource.data.status == 'published'
@@ -36,20 +37,58 @@ service cloud.firestore {
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['published', 'hidden'];
-
       allow delete: if false;
     }
 
-    // One marker per visitor: the time of their last comment.
+    // Optional email left with a comment. Private: only the owner can read it.
+    match /commentEmails/{id} {
+      allow read: if isAdmin();
+      allow create: if me()
+        && request.resource.data.keys().hasOnly(['page', 'email', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && getAfter(/databases/$(db)/documents/comments/$(id)).data.uid == request.auth.uid
+        && getAfter(/databases/$(db)/documents/comments/$(id)).data.page == request.resource.data.page
+        && !exists(/databases/$(db)/documents/comments/$(id));
+      allow update, delete: if false;
+    }
+
+    // Time of each visitor's last comment.
     match /rate/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow read: if me() && request.auth.uid == uid;
+      allow create: if me() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last == request.time;
-      allow update: if request.auth != null && request.auth.uid == uid
+      allow update: if me() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last == request.time
         && request.time > resource.data.last + duration.value(60, 's');
+    }
+
+    // Hearts: a public count per page, and one marker per visitor so each heart counts once.
+    match /hearts/{page} {
+      allow read: if true;
+      allow create: if me() && validPage(page)
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1
+        && existsAfter(/databases/$(db)/documents/hearts/$(page)/by/$(request.auth.uid))
+        && !exists(/databases/$(db)/documents/hearts/$(page)/by/$(request.auth.uid));
+      allow update: if me()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1
+        && existsAfter(/databases/$(db)/documents/hearts/$(page)/by/$(request.auth.uid))
+        && !exists(/databases/$(db)/documents/hearts/$(page)/by/$(request.auth.uid));
+      allow delete: if false;
+
+      match /by/{uid} {
+        allow read: if me() && request.auth.uid == uid;
+        allow create: if me() && request.auth.uid == uid
+          && request.resource.data.keys().size() == 0
+          && getAfter(/databases/$(db)/documents/hearts/$(page)).data.count
+             == (exists(/databases/$(db)/documents/hearts/$(page)) ? get(/databases/$(db)/documents/hearts/$(page)).data.count + 1 : 1);
+        allow update, delete: if false;
+      }
     }
   }
 }

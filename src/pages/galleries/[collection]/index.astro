@@ -43,7 +43,7 @@ const total = c.total;
   </div>
   <div id="allPhotos" data-lb-group hidden>
     {c.all.map((p) => (
-      <a data-lb data-full={p.full} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
+      <a data-lb data-key={p.key} data-full={p.full} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
         data-buy={p.buy} data-share={p.share} data-story={p.storyHref ?? undefined}></a>
     ))}
   </div>

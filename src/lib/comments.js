@@ -1,34 +1,15 @@
-// Browser side of the story comments (see src/components/Comments.astro and firestore.rules).
-import { initializeApp } from 'firebase/app';
+// Browser side of the comments (see src/components/Comments.astro and firestore.rules).
 import {
-  getFirestore, connectFirestoreEmulator, collection, query, where, getDocs,
-  doc, writeBatch, updateDoc, serverTimestamp,
+  collection, query, where, getDocs, doc, writeBatch, updateDoc, serverTimestamp,
 } from 'firebase/firestore/lite';
-
-const EMU = import.meta.env.PUBLIC_FIREBASE_EMULATOR; // e.g. "127.0.0.1" for local previews only
+import { getFire, heartCount, heartTap, paintHeart } from './firebase-site.js';
 
 export async function initComments(box) {
-  const conf = JSON.parse(box.dataset.config);
-  const story = box.dataset.story;
-  const app = initializeApp(conf.firebase);
-  if (conf.appCheckKey && !EMU) {
-    const { initializeAppCheck, ReCaptchaV3Provider } = await import('firebase/app-check');
-    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(conf.appCheckKey), isTokenAutoRefreshEnabled: true });
-  }
-  const db = getFirestore(app);
-  if (EMU) connectFirestoreEmulator(db, EMU, 8080);
-
-  let authMod, auth;
+  const page = box.dataset.page;
+  const { db, auth: getAuth, visitor } = getFire();
+  let auth, authMod;
   const getAuthMod = async () => {
-    if (!auth) {
-      authMod = await import('firebase/auth');
-      auth = authMod.getAuth(app);
-      if (EMU) {
-        authMod.connectAuthEmulator(auth, `http://${EMU}:9099`, { disableWarnings: true });
-        window.__krAuth = { auth, m: authMod }; // local test hook, emulator builds only
-      }
-      await auth.authStateReady();
-    }
+    ({ auth, m: authMod } = await getAuth());
     return authMod;
   };
 
@@ -64,6 +45,13 @@ export async function initComments(box) {
       when.dateTime = d.toISOString();
       when.textContent = fmt.format(d);
       head.append(name, when);
+      if (isAdmin && c.email) {
+        const a = document.createElement('a');
+        a.className = 'kc-email';
+        a.href = 'mailto:' + c.email;
+        a.textContent = c.email;
+        head.append(a);
+      }
       if (isAdmin) {
         const del = document.createElement('button');
         del.type = 'button';
@@ -88,11 +76,16 @@ export async function initComments(box) {
   async function load() {
     try {
       const q = isAdmin
-        ? query(collection(db, 'comments'), where('story', '==', story))
-        : query(collection(db, 'comments'), where('story', '==', story), where('status', '==', 'published'));
+        ? query(collection(db, 'comments'), where('page', '==', page))
+        : query(collection(db, 'comments'), where('page', '==', page), where('status', '==', 'published'));
       const snap = await getDocs(q);
       comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+      if (isAdmin) {
+        const em = await getDocs(query(collection(db, 'commentEmails'), where('page', '==', page)));
+        const byId = Object.fromEntries(em.docs.map((d) => [d.id, d.data().email]));
+        for (const c of comments) c.email = byId[c.id];
+      }
       render();
     } catch (e) {
       if (isAdmin) { // signed in with a Google account that isn't the owner's
@@ -105,35 +98,54 @@ export async function initComments(box) {
     }
   }
 
-  // Load when the reader gets near the end of the story, not on page open.
+  // Hearts for this page.
+  const hBtn = box.querySelector('.kh-btn');
+  let hCount = 0;
+  const loadHearts = async () => {
+    try { hCount = await heartCount(page); } catch (e) { console.warn('hearts', e); }
+    paintHeart(hBtn, page, hCount);
+  };
+  paintHeart(hBtn, page, 0);
+  hBtn.addEventListener('click', async () => {
+    try {
+      const p = heartTap(page);
+      hCount += 1; hBtn.classList.add('pop'); paintHeart(hBtn, page, hCount);
+      if (!(await p)) { hCount -= 1; paintHeart(hBtn, page, hCount); }
+    } catch (e) { console.warn('hearts', e); await loadHearts(); }
+  });
+
+  // Load when the reader gets near the end of the page, not on page open.
   new IntersectionObserver((entries, io) => {
-    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); loadHearts(); }
   }, { rootMargin: '800px 0px' }).observe(box);
 
   const saved = localStorage.getItem('kr-comment-name');
   if (saved) form.name.value = saved;
+  form.email.value = localStorage.getItem('kr-comment-email') || '';
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.website.value) return; // bots fill the hidden field
     const name = form.name.value.trim();
     const text = form.text.value.trim();
+    const email = form.email.value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('That email doesn\'t look right. Leave it empty if you prefer.', true);
     if (!name) return say('Please add your name.', true);
     if (text.length < 2) return say('Please write a comment.', true);
     const btn = form.querySelector('button');
     btn.disabled = true;
     say('Posting…');
     try {
-      const m = await getAuthMod();
-      if (!auth.currentUser) await m.signInAnonymously(auth);
-      const uid = auth.currentUser.uid;
+      const uid = await visitor();
       const ref = doc(collection(db, 'comments'));
       const batch = writeBatch(db);
-      batch.set(ref, { story, name, text, status: 'published', uid, createdAt: serverTimestamp() });
+      batch.set(ref, { page, name, text, status: 'published', uid, createdAt: serverTimestamp() });
       batch.set(doc(db, 'rate', uid), { last: serverTimestamp() });
+      if (email) batch.set(doc(db, 'commentEmails', ref.id), { page, email, uid });
       await batch.commit();
       localStorage.setItem('kr-comment-name', name);
-      comments.push({ id: ref.id, story, name, text, status: 'published', createdAt: null });
+      if (email) localStorage.setItem('kr-comment-email', email);
+      comments.push({ id: ref.id, page, name, text, email, status: 'published', createdAt: null });
       render();
       form.text.value = '';
       say('Thank you. Your comment is up.');
