@@ -144,7 +144,7 @@ if (lbx && enabled()) {
     if(on){restart()}else{clearTimeout(timer);var pr=$('lbxProg');pr.style.transition='none';pr.style.width='0'}}
   function open(group,n,autoplay){
     items=[].map.call(group.querySelectorAll('[data-lb]'),data); lastFocus=document.activeElement;
-    lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
+    lb.classList.add('open');lb.classList.remove('noinfo');$('lbxInfo').setAttribute('aria-pressed','true');lb.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
     show(n,true); play(!!autoplay); $('lbxClose').focus();
   }
   function close(){play(false);lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus();if(/^#p-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
