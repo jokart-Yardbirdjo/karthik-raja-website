@@ -8,5 +8,13 @@
     "handle": "thekarthikraja.travel",
     "url": "https://www.instagram.com/thekarthikraja.travel/"
   },
-  "brand": "#BeautifulWorld"
+  "brand": "#BeautifulWorld",
+  "comments": {
+    "firebase": {
+      "apiKey": "AIzaSyBLmh5pKSEJSL4nhaI3VldqQjxL70XxIug",
+      "authDomain": "karthik-raja-website.firebaseapp.com",
+      "projectId": "karthik-raja-website",
+      "appId": "1:532294224609:web:339e61e1caff6ed3f705a0"
+    }
+  }
 }

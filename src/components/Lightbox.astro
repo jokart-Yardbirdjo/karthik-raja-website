@@ -2,7 +2,8 @@
 // Full-screen photo viewer with captions, camera settings and a slideshow.
 // Any element with data-lb inside a [data-lb-group] opens it. Attributes read:
 // data-full, data-title, data-place, data-caption, data-camera, data-time, data-alt,
-// data-buy (SmugMug print page), data-story (link into the story), data-share (link to this photo)
+// data-buy (SmugMug print page), data-story (link into the story), data-share (link to this photo),
+// data-key (SmugMug image key: the photo's heart)
 ---
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
   <div class="lbx-stage" id="lbxStage">
@@ -11,12 +12,13 @@
     <button class="lbx-nav next" id="lbxNext" aria-label="Next photograph">›</button>
   </div>
   <aside class="lbx-side">
-    <p class="lbx-count" id="lbxCount"></p>
+    <p class="lbx-count"><span id="lbxCount"></span><span class="lbx-camtop" id="lbxCamTop"></span></p>
     <h2 id="lbxTitle"></h2>
     <p class="lbx-place" id="lbxPlace"></p>
     <p class="lbx-cap" id="lbxCap"></p>
     <p class="lbx-cam" id="lbxCam"></p>
     <p class="lbx-links" id="lbxLinks"></p>
+    <button type="button" class="lbx-more" id="lbxMore" hidden>More below: ♡ share, prints <b>▾</b></button>
   </aside>
   <div class="lbx-bar">
     <button id="lbxPlay" aria-pressed="false"><span>▶</span> Slideshow</button>
@@ -38,7 +40,12 @@
   .lbx-nav:hover{opacity:1}
   .lbx-nav.prev{left:12px}.lbx-nav.next{right:12px}
   .lbx-side{grid-row:1/3;grid-column:2;border-left:1px solid #2a2826;padding:72px 32px 32px;overflow:auto}
-  .lbx-count{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#8f887d;margin:0 0 22px}
+  .lbx-count{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;font:600 11px/1.3 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#8f887d;margin:0 0 22px}
+  .lbx-camtop{font:400 12px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:#8f887d;text-align:right;margin-left:auto}
+  .lbx-more{position:sticky;bottom:0;display:block;width:calc(100% + 64px);margin:16px -32px -32px;padding:28px 0 14px;border:0;background:linear-gradient(180deg,rgba(11,11,10,0),#0b0b0a 55%);color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+  .lbx-more b{display:inline-block;margin-left:4px;animation:lbxbob 1.6s ease-in-out infinite}
+  .lbx-more[hidden]{display:none}
+  @keyframes lbxbob{50%{transform:translateY(3px)}}
   .lbx-side h2{font:400 28px/1.15 var(--display);margin:0 0 8px;color:#fff}
   .lbx-place{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#e48a64;margin:0 0 22px}
   .lbx-cap{font:400 16px/1.65 var(--serif);color:#c3bcb0;margin:0 0 24px}
@@ -46,6 +53,14 @@
   .lbx-links{display:flex;flex-direction:column;gap:12px;margin:24px 0 0}
   .lbx-links a{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ece7de;text-decoration:none;border:1px solid #3a3733;padding:13px 14px;text-align:center}
   .lbx-links a:hover{border-color:#ece7de}
+  .lbx-heart{display:flex;align-items:center;justify-content:center;gap:8px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ece7de;background:transparent;border:1px solid #3a3733;padding:10px 14px;cursor:pointer}
+  .lbx-heart:hover{border-color:#e48a64}
+  .lbx-heart .kh-ic{font-size:18px;line-height:1;color:#e48a64;letter-spacing:0}
+  .lbx-heart .kh-n{letter-spacing:0;font-size:13px}
+  .lbx-heart .kh-n:empty{display:none}
+  .lbx-heart[aria-pressed="true"]{border-color:#e48a64}
+  .lbx-heart.pop .kh-ic{animation:khpop .35s ease}
+  @keyframes khpop{50%{transform:scale(1.35)}}
   .lbx-bar{grid-column:1;display:flex;gap:8px;justify-content:center;padding:0 0 18px}
   .lbx-bar button{background:transparent;border:1px solid #3a3733;color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
   .lbx-bar button:hover,.lbx-bar button[aria-pressed="true"]{border-color:#ece7de}
@@ -58,22 +73,59 @@
     .lbx-stage{padding:12px 0}
     .lbx-nav{width:40px;height:56px;font-size:32px}
     .lbx-side h2{font-size:22px}
+    .lbx-more{width:calc(100% + 32px);margin:12px -16px -18px}
   }
 </style>
+
+<script>
+// The heart for each photo, added to the viewer's links (see src/lib/firebase-site.js).
+import { enabled, heartCount, heartTap, paintHeart } from '../lib/firebase-site.js';
+const lbx = document.getElementById('lbx');
+if (lbx && enabled()) {
+  const counts: Record<string, number> = {};
+  lbx.addEventListener('lbx-photo', async (e) => {
+    const { key, links } = (e as CustomEvent).detail;
+    const id = 'photo-' + key;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lbx-heart';
+    btn.setAttribute('aria-label', 'Heart this photograph');
+    btn.innerHTML = '<span class="kh-ic" aria-hidden="true">♡</span><span class="kh-n"></span><span class="kh-l">Love this photo</span>';
+    links.prepend(btn);
+    paintHeart(btn, id, counts[id] ?? 0);
+    btn.onclick = async () => {
+      try {
+        const p = heartTap(id);
+        counts[id] = (counts[id] ?? 0) + 1; btn.classList.add('pop'); paintHeart(btn, id, counts[id]);
+        if (!(await p)) { counts[id] -= 1; paintHeart(btn, id, counts[id]); }
+      } catch (err) { console.warn('hearts', err); counts[id] = await heartCount(id).catch(() => counts[id]); paintHeart(btn, id, counts[id]); }
+    };
+    if (counts[id] === undefined) {
+      try { counts[id] = await heartCount(id); } catch (err) { console.warn('hearts', err); return; }
+      if (btn.isConnected) paintHeart(btn, id, counts[id]);
+    }
+  });
+}
+</script>
 
 <script is:inline>
 (function(){
   var lb=document.getElementById('lbx'); if(!lb) return;
   var img=document.getElementById('lbxImg'), $=function(id){return document.getElementById(id)};
+  // "More" hint: shown while the share and print buttons are scrolled out of view.
+  var side=lb.querySelector('.lbx-side');
+  function moreHint(){var m=$('lbxMore');m.hidden=!(side.scrollHeight-side.clientHeight>40&&side.scrollTop<20)}
+  side.addEventListener('scroll',moreHint,{passive:true}); window.addEventListener('resize',moreHint);
+  $('lbxMore').onclick=function(){side.scrollTo({top:side.scrollHeight,behavior:'smooth'})};
   var items=[], i=0, timer=null, playing=false, DUR=6000, lastFocus=null;
-  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',alt:el.dataset.alt||el.dataset.title||''}}
+  function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',key:el.dataset.key||'',alt:el.dataset.alt||el.dataset.title||''}}
   function show(n,instant){
     i=(n+items.length)%items.length; var d=items[i];
     var go=function(){img.src=d.full;img.alt=d.alt;img.classList.remove('fading')};
     if(instant){go()}else{img.classList.add('fading');setTimeout(go,200)}
     $('lbxCount').textContent=(i+1)+' / '+items.length;
     $('lbxTitle').textContent=d.title; $('lbxPlace').textContent=d.place;
-    $('lbxCap').textContent=d.cap; $('lbxCam').innerHTML='';[d.cam,d.time].filter(Boolean).forEach(function(t){var s=document.createElement('span');s.style.display='block';s.textContent=t;$('lbxCam').appendChild(s)});
+    $('lbxCap').textContent=d.cap; $('lbxCamTop').textContent=d.cam; $('lbxCam').innerHTML='';$('lbxCam').hidden=!d.time;[d.time].filter(Boolean).forEach(function(t){var s=document.createElement('span');s.style.display='block';s.textContent=t;$('lbxCam').appendChild(s)});
     var L=$('lbxLinks');L.innerHTML='';
     if(d.story){var a=document.createElement('a');a.href=d.story;a.textContent='Read this in the story →';L.appendChild(a)}
     if(d.share){var sh=document.createElement('a');sh.href=d.share;sh.textContent='Share this photo';sh.onclick=function(e){e.preventDefault();
@@ -82,6 +134,8 @@
       var pin=document.createElement('a');pin.target='_blank';pin.rel='noopener';pin.textContent='Pin it ↗';
       pin.href='https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent(d.share)+'&media='+encodeURIComponent(d.full)+'&description='+encodeURIComponent(d.title+', '+d.place);L.appendChild(pin)}
     if(d.buy){var b=document.createElement('a');b.href=d.buy;b.target='_blank';b.rel='noopener';b.textContent='Buy a print ↗';L.appendChild(b)}
+    if(d.key) lb.dispatchEvent(new CustomEvent('lbx-photo',{detail:{key:d.key,links:L}}));
+    side.scrollTop=0; setTimeout(moreHint,0);
     var nx=items[(i+1)%items.length]; if(nx){var p=new Image();p.src=nx.full}
     if(playing) restart();
   }
@@ -90,7 +144,7 @@
     if(on){restart()}else{clearTimeout(timer);var pr=$('lbxProg');pr.style.transition='none';pr.style.width='0'}}
   function open(group,n,autoplay){
     items=[].map.call(group.querySelectorAll('[data-lb]'),data); lastFocus=document.activeElement;
-    lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
+    lb.classList.add('open');lb.classList.remove('noinfo');$('lbxInfo').setAttribute('aria-pressed','true');lb.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';
     show(n,true); play(!!autoplay); $('lbxClose').focus();
   }
   function close(){play(false);lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus();if(/^#p-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
