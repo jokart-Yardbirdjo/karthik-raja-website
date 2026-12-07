@@ -4,13 +4,14 @@
 // (firestore.rules) check every comment and allow one a minute per visitor.
 // The owner signs in with Google (add ?admin to a story URL) to hide a comment.
 // Renders nothing until site.json has a `comments.firebase` config.
+// With `comments.ownerOnly: true` the section stays hidden from visitors (owner preview).
 import site from '../data/site.json';
 interface Props { story: string }
 const { story } = Astro.props;
 const cfg = site.comments?.firebase;
 ---
 {cfg && (
-<section class="kr-comments" id="comments" data-story={story} data-config={JSON.stringify(site.comments)}>
+<section class="kr-comments" id="comments" hidden={site.comments?.ownerOnly || undefined} data-story={story} data-config={JSON.stringify(site.comments)}>
   <h3>Comments</h3>
   <ol class="kc-list" aria-live="polite"><li class="kc-empty">Loading comments…</li></ol>
   <form class="kc-form" novalidate>
@@ -52,6 +53,11 @@ const cfg = site.comments?.firebase;
 .kc-admin button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 </style>
 <script>
+// While comments.ownerOnly is set in site.json, only the owner (?admin) sees the section.
+for (const el of document.querySelectorAll<HTMLElement>('.kr-comments[hidden]')) {
+  if (new URLSearchParams(location.search).has('admin') || localStorage.getItem('kr-admin')) el.hidden = false;
+  else el.remove();
+}
 import { initComments } from '../lib/comments.js';
 document.querySelectorAll<HTMLElement>('.kr-comments').forEach(initComments);
 </script>
