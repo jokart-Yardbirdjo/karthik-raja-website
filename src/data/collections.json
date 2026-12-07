@@ -74,19 +74,14 @@
     "title": "Bahamas",
     "year": "2026",
     "story": "bahamas-spring-break",
-    "cover": 192,
+    "cover": 116,
     "cleanCaptions": true,
     "albums": [
       {
         "path": "/Explore/Worldgalleries/Bahamas",
         "slug": "nassau-and-baha-mar"
       }
-    ],
-    "_numbers": "Two SmugMug files are named Bahamas 2026-118-2 and -119-2; these offsets number them 1182 and 1192 so they don't clash with photo 2.",
-    "numberOffsets": {
-      "Bahamas 2026-118-": 1180,
-      "Bahamas 2026-119-": 1190
-    }
+    ]
   },
   {
     "slug": "singapore",
