@@ -1,21 +1,25 @@
 ---
-// Hearts and comments under a story or gallery, stored in Google Firebase (Firestore).
+// Love this (heart), then whatever is passed in as children (share buttons), then comments,
+// under a story or gallery. Hearts and comments are stored in Google Firebase (Firestore).
 // Visitors post with a name (email optional and private); comments show straight away. Firestore rules
 // (firestore.rules) check every comment and allow one a minute per visitor.
 // The owner signs in with Google (add ?admin to a story URL) to hide a comment.
-// Renders nothing until site.json has a `comments.firebase` config.
-// With `comments.ownerOnly: true` the section stays hidden from visitors (owner preview).
+// Without a `comments.firebase` config in site.json only the children show.
+// With `comments.ownerOnly: true` the heart and comments stay hidden from visitors (owner preview).
 import site from '../data/site.json';
 interface Props { page: string; label?: string }
 const { page, label = 'story' } = Astro.props;
 const cfg = site.comments?.firebase;
 ---
+<div class="kr-engage" data-page={page}>
 {cfg && (
-<section class="kr-comments" id="comments" hidden={site.comments?.ownerOnly || undefined} data-page={page}>
-  <div class="kh">
-    <button type="button" class="kh-btn" aria-pressed="false" aria-label={`Heart this ${label}`}><span class="kh-ic" aria-hidden="true">♡</span><span class="kh-n"></span></button>
-    <span class="kh-txt">Enjoyed this {label}? Tap the heart.</span>
+  <div class="kh" hidden>
+    <button type="button" class="kh-btn" aria-pressed="false"><span class="kh-ic" aria-hidden="true">♡</span><span class="kh-n"></span><span class="kh-l">Love this {label}</span></button>
   </div>
+)}
+<slot />
+{cfg && (
+<section class="kr-comments" id="comments" hidden>
   <h3>Comments</h3>
   <ol class="kc-list" aria-live="polite"><li class="kc-empty">Loading comments…</li></ol>
   <form class="kc-form" novalidate>
@@ -32,8 +36,11 @@ const cfg = site.comments?.firebase;
   <p class="kc-admin" hidden></p>
 </section>
 )}
+</div>
 <style is:inline>
-.kr-comments{max-width:var(--text,680px);margin:8px auto 40px;padding:0 24px;font-family:var(--serif)}
+.kr-engage{max-width:var(--text,680px);margin:8px auto 40px;padding:0 24px;font-family:var(--serif)}
+.kr-engage > *{margin-bottom:32px}
+.kr-comments{margin-top:48px}
 .kr-comments h3{font:400 34px/1.1 var(--display);margin:0 0 22px}
 .kc-list{list-style:none;margin:0 0 36px;padding:0}
 .kc-list li{padding:18px 0;border-top:1px solid var(--rule)}
@@ -46,14 +53,16 @@ const cfg = site.comments?.firebase;
 .kc-del{margin-left:auto;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:7px 9px;border:1px solid var(--coral);color:var(--coral);background:transparent;cursor:pointer}
 .kc-list li.kc-hidden{opacity:.45}
 .kc-lead{font:600 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
-.kh{display:flex;align-items:center;gap:14px;margin:0 0 36px}
+.kh{display:flex;align-items:center;gap:14px}
+.kh[hidden],.kr-comments[hidden]{display:none}
 .kh-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer;border-radius:999px;transition:border-color .2s,color .2s}
 .kh-btn:hover{border-color:var(--coral)}
 .kh-ic{font-size:20px;line-height:1;color:var(--coral)}
 .kh-btn[aria-pressed="true"]{border-color:var(--coral);color:var(--coral)}
 .kh-btn.pop .kh-ic{animation:khpop .35s ease}
 @keyframes khpop{50%{transform:scale(1.35)}}
-.kh-txt{font:400 14px/1.4 var(--sans);color:var(--muted)}
+.kh-l{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.kh-n:empty{display:none}
 .kc-two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 @media (max-width:600px){.kc-two{grid-template-columns:1fr}}
 .kc-form label small{font-size:11px;letter-spacing:0;color:var(--muted)}
@@ -74,9 +83,11 @@ const cfg = site.comments?.firebase;
 <script>
 import { enabled } from '../lib/firebase-site.js';
 import { initComments } from '../lib/comments.js';
-for (const el of document.querySelectorAll<HTMLElement>('.kr-comments')) {
-  if (!enabled()) { el.remove(); continue; }
-  el.hidden = false;
+for (const el of document.querySelectorAll<HTMLElement>('.kr-engage')) {
+  const parts = el.querySelectorAll<HTMLElement>('.kh, .kr-comments');
+  if (!parts.length) continue;
+  if (!enabled()) { parts.forEach((p) => p.remove()); continue; }
+  parts.forEach((p) => { p.hidden = false; });
   initComments(el);
 }
 </script>

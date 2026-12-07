@@ -36,7 +36,6 @@ const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.fi
     {chapterInfo.length > 0 && (
       <p class="in-story">In the story: {chapterInfo.map((ch, k) => (<>{k > 0 && ' · '}<a href={`${base}/stories/${st.slug}/#${ch.id}`}>{ch.title}</a></>))}</p>
     )}
-    <div class="share-row"><Share url={`${siteUrl}/galleries/${c.slug}/${g.slug}/`} title={`${g.title}: photographs by Karthik Raja`} image={g.cover?.src} label="Share this gallery" /></div>
   </div>
 
   <section class="photos" aria-label="Photographs">
@@ -53,7 +52,11 @@ const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.fi
     </div>
   </section>
 
-  <div class="gal-comments"><Comments page={`gallery-${c.slug}--${g.slug}`} label="gallery" /></div>
+  <div class="gal-comments">
+    <Comments page={`gallery-${c.slug}--${g.slug}`} label="gallery">
+      <div class="share-row"><Share url={`${siteUrl}/galleries/${c.slug}/${g.slug}/`} title={`${g.title}: photographs by Karthik Raja`} image={g.cover?.src} label="Share this gallery" /></div>
+    </Comments>
+  </div>
 
   <nav class="wrap pager" aria-label="More galleries">
     {prev ? <a href={`${base}/galleries/${c.slug}/${prev.slug}/`}><small>← Previous gallery</small>{prev.title}</a> : <span></span>}
@@ -75,7 +78,7 @@ const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.fi
   .btn:hover{opacity:.8}
   .in-story{font:400 15px/1.6 var(--sans);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:18px;margin:28px 0 0}
   .in-story a{color:var(--accent)}
-  .share-row{margin:24px 0 0}
+  .share-row{padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
   .photos{padding:32px 24px 24px}
   .jgrid{display:flex;flex-wrap:wrap;gap:8px}
   .jgrid::after{content:"";flex-grow:999}
