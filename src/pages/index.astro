@@ -19,13 +19,13 @@ const lists = recent.slice(0, 2).map((s) => (s.featured || []).map((n) => {
 const hero = Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, i) => lists.map((l) => l[i])).flat().filter(Boolean).slice(0, 10);
 
 
-const shopExt = !!site.shopUrl;
+const shopExt = false; // the shop gallery looks like this site and links back, so same tab
 const doors = [
   { n: '01', title: 'Stories', line: 'Long-form travel writing, one trip at a time, told in the order it happened.',
     sub: `Latest: ${lead.title}, ${lead.place}`, cta: 'Read the stories', href: `${base}/stories/`, photo: storyPhoto(lead.slug, lead.featured?.[2] ?? lead.cover) ?? pick(14) },
   { n: '02', title: 'Galleries', line: 'Every trip in full, shown large, with captions and camera settings.',
     sub: 'Slideshow in every gallery', cta: 'View the galleries', href: `${base}/galleries/`, photo: pick(88) },
-  { n: '03', title: 'Shop', line: 'Fine art prints and merchandise from the stories and galleries.',
+  { n: '03', title: 'Shop', line: 'Fine art prints from the stories and galleries.',
     sub: 'Prints made to order', cta: 'Visit the shop', href: site.shopUrl || `${base}/shop/`, ext: shopExt, photo: pick(119) },
 ];
 ---

@@ -1,13 +1,8 @@
 ---
-import Site from '../../layouts/Site.astro';
+// The shop lives in the Fine Art Collection gallery (site.json shopUrl). Old /shop/ links forward there.
+import site from '../../data/site.json';
 ---
-<Site title="Shop" current="shop" description="Prints and merchandise by Karthik Raja.">
-  <div class="wrap">
-    <h1 class="page-title"><em>Shop</em></h1>
-    <p class="lede">Fine art prints and merchandise from the stories and galleries.</p>
-    <div style="border-top:1px solid var(--rule);padding:32px 0 120px;max-width:640px;color:var(--ink-2)">
-      <p class="eyebrow">Opening soon</p>
-      <p>The print shop is on its way.</p>
-    </div>
-  </div>
-</Site>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shop · Karthik Raja</title>
+<meta http-equiv="refresh" content={`0; url=${site.shopUrl}`}><link rel="canonical" href={site.shopUrl}><meta name="robots" content="noindex"></head>
+<body><p><a href={site.shopUrl}>Go to the shop</a></p></body></html>

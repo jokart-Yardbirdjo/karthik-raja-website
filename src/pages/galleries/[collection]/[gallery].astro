@@ -30,7 +30,7 @@ const chapterInfo = st ? chapters.map((id) => storyChapters(st.slug).chapters.fi
       <div class="actions">
         <button class="btn dark" data-lb-play="#grid">▶ Slideshow</button>
         {st && <a class="btn line" href={`${base}/stories/${st.slug}/${chapterInfo[0] ? '#' + chapterInfo[0].id : ''}`}>Read the story</a>}
-        <a class="btn line" href={g.smugmugUrl} target="_blank" rel="noopener">Buy prints ↗</a>
+        <a class="btn line" href={g.smugmugUrl} target="_blank" rel="noopener">Prints of this gallery ↗</a>
       </div>
     </div>
     {chapterInfo.length > 0 && (
