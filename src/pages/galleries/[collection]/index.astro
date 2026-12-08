@@ -3,6 +3,7 @@ import Site from '../../../layouts/Site.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Share from '../../../components/Share.astro';
 import GalleryMenu from '../../../components/GalleryMenu.astro';
+import Comments from '../../../components/Comments.astro';
 import { collections, storyFor, base, siteUrl } from '../../../lib/galleries.js';
 export function getStaticPaths() { return collections.map((c) => ({ params: { collection: c.slug }, props: { c } })); }
 const { c } = Astro.props;
@@ -38,8 +39,11 @@ const total = c.total;
         );
       })}
     </div>
-    <div style="margin:0 0 32px"><Share url={`${siteUrl}/galleries/${c.slug}/`} title={`${c.title}: photographs by Karthik Raja`} image={cv?.src} label="Share these galleries" /></div>
-    <p class="foot">Full-resolution originals live on <a href={c.smugmugUrl} target="_blank" rel="noopener">SmugMug ↗</a></p>
+  </div>
+  <div class="col-comments">
+    <Comments page={`collection-${c.slug}`} label="collection">
+      <div class="share-row"><Share url={`${siteUrl}/galleries/${c.slug}/`} title={`${c.title}: photographs by Karthik Raja`} image={cv?.src} label="Share these galleries" /></div>
+    </Comments>
   </div>
   <div id="allPhotos" data-lb-group hidden>
     {c.all.map((p) => (
@@ -68,5 +72,6 @@ const total = c.total;
   .g:hover img{transform:scale(1.04)}
   .n{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
   .t{display:block;font:400 26px/1.15 var(--display)}
-  .foot{font:400 14px/1.6 var(--sans);color:var(--muted);border-top:1px solid var(--rule);padding:24px 0 96px}
+  .share-row{padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .col-comments{margin:8px 0 96px}
 </style>

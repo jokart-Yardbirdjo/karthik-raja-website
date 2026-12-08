@@ -46,7 +46,7 @@ function toPhoto(img, album, c, slug) {
     keywords: (img.keywords || []).filter((k) => !/^(hero|printready|instagram|stock potential|story essential|wanderlust)$/i.test(k)),
     w: img.w, h: img.h, srcset,
     thumb: sized(img.sizes, 600), src: sized(img.sizes, 1600), full: sized(img.sizes, 2000),
-    buy: img.webUri, chapter, share: `${siteUrl}/galleries/${c.slug}/${slug}/#p-${img.key}`, storyHref: chapter && chapter !== 'top' ? `${base}/stories/${c.story}/#${chapter}` : null,
+    buy: `${img.webUri}/buy`, chapter, share: `${siteUrl}/galleries/${c.slug}/${slug}/#p-${img.key}`, storyHref: chapter && chapter !== 'top' ? `${base}/stories/${c.story}/#${chapter}` : null,
   };
 }
 
