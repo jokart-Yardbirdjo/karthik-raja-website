@@ -53,8 +53,8 @@ if (col) {
     `<div class="gal-link gal-top"><a href="${main}">See the full gallery <b>${esc(col.title)} · The galleries →</b></a></div>\n<main>`);
 
   const list = col.galleries.map((g) => `<li><a href="${gHref(g)}"><img src="${g.cover.thumb}" alt="" loading="lazy"><span>${esc(g.title)}</span><small>${g.photos.length} photographs</small></a></li>`).join('');
-  html = html.replace('<section class="closing">',
-    `<section class="gal-all" id="galleries"><h3>The galleries</h3><p>All ${col.total} photographs, in ${col.galleries.length} galleries, with a slideshow and prints for sale.</p><ul>${list}</ul></section>\n\n<section class="closing">`);
+  html = html.replace(/<section class="closing(?=[" ])/,
+    `<section class="gal-all" id="galleries"><h3>The galleries</h3><p>All ${col.total} photographs, in ${col.galleries.length} galleries, with a slideshow and prints for sale.</p><ul>${list}</ul></section>\n\n<section class="closing`);
 
   html = html.replace('<p class="colophon">',
     `<p class="colophon"><a href="../">More stories</a> · <a href="../../galleries/${col.slug}/">The ${esc(col.title)} galleries</a><br>`);
