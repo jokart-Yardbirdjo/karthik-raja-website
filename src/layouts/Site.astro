@@ -4,6 +4,7 @@ import site from '../data/site.json';
 import Instagram from '../components/Instagram.astro';
 import stories from '../data/stories.json';
 import { storyPhoto } from '../lib/galleries.js';
+import { analyticsHead } from '../lib/analytics.js';
 interface Props { title: string; description?: string; current?: 'home' | 'stories' | 'galleries' | 'shop' | 'about'; overlay?: boolean; image?: string; }
 const { title, description = 'Travel stories and photographs by Karthik Raja.', current, overlay = false } = Astro.props;
 // Pages without their own picture share the latest story's cover when linked on social media.
@@ -20,6 +21,7 @@ const shopExt = false;
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <Fragment set:html={analyticsHead} />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{fullTitle}</title>
   <meta name="description" content={description}>

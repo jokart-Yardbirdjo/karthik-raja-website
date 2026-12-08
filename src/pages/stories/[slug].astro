@@ -8,6 +8,7 @@
 import stories from '../../data/stories.json';
 import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
 import { storyHtml } from '../../lib/stories.js';
+import { analyticsHead } from '../../lib/analytics.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
 import Comments from '../../components/Comments.astro';
@@ -109,7 +110,7 @@ const css = `<style>
 .rail .rl-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:600 12px/1 var(--sans);color:var(--ink);opacity:.7}
 .rail .rl-top:hover b{opacity:1}
 </style>`;
-html = html.replace('</head>', () => `${og}\n${css}\n<style>${immersiveCss}</style>\n</head>`);
+html = html.replace('</head>', () => `${analyticsHead}\n${og}\n${css}\n<style>${immersiveCss}</style>\n</head>`);
 const itinJs = `(function(){var d=document.querySelector('#itinerary details');if(!d)return;
 function o(){if(location.hash==='#itinerary')d.open=true}o();addEventListener('hashchange',o);
 document.addEventListener('click',function(e){if(e.target.closest('a[href="#itinerary"]'))d.open=true})})();`;
