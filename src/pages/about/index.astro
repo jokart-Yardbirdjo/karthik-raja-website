@@ -87,7 +87,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <h2>Say hello</h2>
         <p>The easiest way to reach me is a message on Instagram, <a href={site.instagram.url} target="_blank" rel="noopener">@{site.instagram.handle}</a>.</p>
         <p>Or email me at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-        <p class="ab-quiet">Prints of the photographs are available in the <a href={`${base}/shop/`}>shop</a>.</p>
+        <p class="ab-quiet">Prints of the photographs are available in the <a href={site.shopUrl}>shop</a>.</p>
       </div>
     </section>
   </article>

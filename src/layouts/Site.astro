@@ -13,7 +13,8 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = current === 'home' ? title : `${title} · Karthik Raja`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const shopHref = site.shopUrl || `${base}/shop/`;
-const shopExt = !!site.shopUrl;
+// The shop is the Fine Art Collection gallery, styled like this site, so it opens in the same tab.
+const shopExt = false;
 ---
 <!doctype html>
 <html lang="en">
