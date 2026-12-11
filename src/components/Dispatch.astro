@@ -13,21 +13,21 @@ const action = n?.kitFormId ? `https://app.kit.com/forms/${n.kitFormId}/subscrip
   <style is:inline>
     .kd{--kd-gold:#b08d5b;text-align:center;font-family:var(--sans,"Inter",system-ui,sans-serif)}
     .kd-home{padding:96px 24px 104px;background:var(--paper-2,#ebe5da)}
-    .kd-story{max-width:680px;margin:56px auto;padding:48px 32px 44px;border:1px solid var(--rule,#d9d1c3);background:var(--paper-2,#ebe5da)}
-    .kd-k{font:600 11px/1 var(--sans,"Inter",sans-serif);letter-spacing:.22em;text-transform:uppercase;color:var(--kd-gold);margin:0 0 18px}
-    .kd-t{font:300 clamp(32px,4.4vw,54px)/1.08 var(--display,"Fraunces",Georgia,serif);margin:0 auto 16px;max-width:760px;color:var(--ink,#171614)}
-    .kd-story .kd-t{font-size:clamp(28px,3.6vw,38px)}
-    .kd-l{font:400 18px/1.6 var(--serif,"Source Serif 4",Georgia,serif);color:var(--ink-2,#4a463f);margin:0 auto 28px;max-width:560px}
-    .kd-list{list-style:none;padding:0;margin:0 auto 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font:500 13px/1.4 var(--sans,"Inter",sans-serif);color:var(--ink-2,#4a463f)}
-    .kd-list li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--kd-gold);margin:0 9px 2px 0;vertical-align:middle}
-    .kd-f{display:flex;gap:0;max-width:480px;margin:0 auto}
-    .kd-f input{flex:1;min-width:0;font:400 16px/1 var(--sans,"Inter",sans-serif);padding:16px 18px;border:1px solid var(--ink,#171614);border-right:0;background:var(--paper,#f5f1ea);color:var(--ink,#171614);border-radius:0}
-    .kd-f input:focus{outline:2px solid var(--kd-gold);outline-offset:-2px}
-    .kd-f button{flex:none;font:600 12px/1 var(--sans,"Inter",sans-serif);letter-spacing:.16em;text-transform:uppercase;padding:0 22px;border:1px solid var(--ink,#171614);background:var(--ink,#171614);color:var(--paper,#f5f1ea);cursor:pointer}
-    .kd-f button:hover{background:var(--accent,#0e5f66);border-color:var(--accent,#0e5f66)}
-    .kd-s{font:400 13px/1.5 var(--sans,"Inter",sans-serif);color:var(--muted,#7b746a);margin:16px 0 0}
-    .kd-msg{font:italic 400 18px/1.5 var(--display,"Fraunces",Georgia,serif);color:var(--ink,#171614);margin:8px 0 0}
-    @media (max-width:520px){.kd-f{flex-direction:column;gap:10px}.kd-f input{border-right:1px solid var(--ink,#171614)}.kd-f button{padding:16px}.kd-story{margin:40px 16px;padding:36px 20px}}
+    .kd-story{max-width:680px;margin:56px auto;padding:48px 32px 44px;border:1px solid var(--rule,#d9d1c3);border-top:2px solid #b08d5b;background:var(--paper,#f5f1ea)}
+    .kd .kd-k{font:600 11px/1 var(--sans,"Inter",sans-serif);letter-spacing:.22em;text-transform:uppercase;color:var(--kd-gold);margin:0 0 18px}
+    .kd .kd-t{font:300 clamp(32px,4.4vw,54px)/1.08 var(--display,"Fraunces",Georgia,serif);margin:0 auto 16px;max-width:760px;color:var(--ink,#171614)}
+    .kd.kd-story .kd-t{font-size:clamp(28px,3.6vw,38px)}
+    .kd .kd-l{font:400 18px/1.6 var(--serif,"Source Serif 4",Georgia,serif);color:var(--ink-2,#4a463f);margin:0 auto 28px;max-width:560px}
+    .kd .kd-list{list-style:none;padding:0;margin:0 auto 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font:500 13px/1.4 var(--sans,"Inter",sans-serif);color:var(--ink-2,#4a463f)}
+    .kd .kd-list li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--kd-gold);margin:0 9px 2px 0;vertical-align:middle}
+    .kd .kd-f{display:flex;gap:0;max-width:480px;margin:0 auto}
+    .kd .kd-f input{flex:1;min-width:0;font:400 16px/1 var(--sans,"Inter",sans-serif);padding:16px 18px;border:1px solid var(--ink,#171614);border-right:0;background:var(--paper,#f5f1ea);color:var(--ink,#171614);border-radius:0}
+    .kd .kd-f input:focus{outline:2px solid var(--kd-gold);outline-offset:-2px}
+    .kd .kd-f button{flex:none;font:600 12px/1 var(--sans,"Inter",sans-serif);letter-spacing:.16em;text-transform:uppercase;padding:0 22px;border:1px solid var(--ink,#171614);background:var(--ink,#171614);color:var(--paper,#f5f1ea);cursor:pointer}
+    .kd .kd-f button:hover{background:var(--accent,#0e5f66);border-color:var(--accent,#0e5f66)}
+    .kd .kd-s{font:400 13px/1.5 var(--sans,"Inter",sans-serif);color:var(--muted,#7b746a);margin:16px 0 0}
+    .kd .kd-msg{font:italic 400 18px/1.5 var(--display,"Fraunces",Georgia,serif);color:var(--ink,#171614);margin:8px 0 0}
+    @media (max-width:520px){.kd .kd-f{flex-direction:column;gap:10px}.kd .kd-f input{border-right:1px solid var(--ink,#171614)}.kd .kd-f button{padding:16px}.kd-story{margin:40px 16px;padding:36px 20px}}
   </style>
   <p class="kd-k">{n.name}</p>
   {variant === 'home' ? (
