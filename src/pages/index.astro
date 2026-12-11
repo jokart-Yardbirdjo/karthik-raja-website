@@ -5,6 +5,7 @@ import site from '../data/site.json';
 import { storyPhoto } from '../lib/galleries.js';
 import Instagram from '../components/Instagram.astro';
 import fineArt from '../data/fine-art.json';
+import Dispatch from '../components/Dispatch.astro';
 import { collections } from '../lib/galleries.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -183,6 +184,8 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
     <hr class="credo-r" />
     <a class="credo-a" href={`${base}/about/`}>More about Karthik →</a>
   </section>
+
+  <Dispatch variant="home" />
 
   {site.instagram && (
     <section class="follow wrap" aria-label="Instagram">
@@ -377,7 +380,6 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   .credo-r{width:96px;border:0;border-top:1.5px solid #b08d5b;margin:52px auto 28px}
   .credo-a{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
   .credo-a:hover{color:var(--ink)}
-  .follow{border-top:1px solid var(--rule)}
   .follow{text-align:center;padding:88px 24px 96px}
   .follow-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
   .follow-t{font:300 clamp(28px,3.6vw,44px)/1.15 var(--display);margin:0 auto 28px;max-width:720px}

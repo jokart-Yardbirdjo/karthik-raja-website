@@ -1,0 +1,66 @@
+---
+// The Monthly Dispatch: email signup for Karthik's monthly travel letter, sent with Kit.
+// variant "home" is the band on the home page; "story" is the box at the end of each story.
+// Styles are inline because story pages are hand-made HTML outside the site layout.
+import site from '../data/site.json';
+interface Props { variant?: 'home' | 'story' }
+const { variant = 'home' } = Astro.props;
+const n = site.newsletter;
+const action = n?.kitFormId ? `https://app.kit.com/forms/${n.kitFormId}/subscriptions` : '';
+---
+{n?.show && (
+<section class:list={['kd', `kd-${variant}`]} aria-labelledby={`kd-t-${variant}`}>
+  <style is:inline>
+    .kd{--kd-gold:#b08d5b;text-align:center;font-family:var(--sans,"Inter",system-ui,sans-serif)}
+    .kd-home{padding:96px 24px 104px;background:var(--paper-2,#ebe5da)}
+    .kd-story{max-width:680px;margin:56px auto;padding:48px 32px 44px;border:1px solid var(--rule,#d9d1c3);background:var(--paper-2,#ebe5da)}
+    .kd-k{font:600 11px/1 var(--sans,"Inter",sans-serif);letter-spacing:.22em;text-transform:uppercase;color:var(--kd-gold);margin:0 0 18px}
+    .kd-t{font:300 clamp(32px,4.4vw,54px)/1.08 var(--display,"Fraunces",Georgia,serif);margin:0 auto 16px;max-width:760px;color:var(--ink,#171614)}
+    .kd-story .kd-t{font-size:clamp(28px,3.6vw,38px)}
+    .kd-l{font:400 18px/1.6 var(--serif,"Source Serif 4",Georgia,serif);color:var(--ink-2,#4a463f);margin:0 auto 28px;max-width:560px}
+    .kd-list{list-style:none;padding:0;margin:0 auto 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font:500 13px/1.4 var(--sans,"Inter",sans-serif);color:var(--ink-2,#4a463f)}
+    .kd-list li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--kd-gold);margin:0 9px 2px 0;vertical-align:middle}
+    .kd-f{display:flex;gap:0;max-width:480px;margin:0 auto}
+    .kd-f input{flex:1;min-width:0;font:400 16px/1 var(--sans,"Inter",sans-serif);padding:16px 18px;border:1px solid var(--ink,#171614);border-right:0;background:var(--paper,#f5f1ea);color:var(--ink,#171614);border-radius:0}
+    .kd-f input:focus{outline:2px solid var(--kd-gold);outline-offset:-2px}
+    .kd-f button{flex:none;font:600 12px/1 var(--sans,"Inter",sans-serif);letter-spacing:.16em;text-transform:uppercase;padding:0 22px;border:1px solid var(--ink,#171614);background:var(--ink,#171614);color:var(--paper,#f5f1ea);cursor:pointer}
+    .kd-f button:hover{background:var(--accent,#0e5f66);border-color:var(--accent,#0e5f66)}
+    .kd-s{font:400 13px/1.5 var(--sans,"Inter",sans-serif);color:var(--muted,#7b746a);margin:16px 0 0}
+    .kd-msg{font:italic 400 18px/1.5 var(--display,"Fraunces",Georgia,serif);color:var(--ink,#171614);margin:8px 0 0}
+    @media (max-width:520px){.kd-f{flex-direction:column;gap:10px}.kd-f input{border-right:1px solid var(--ink,#171614)}.kd-f button{padding:16px}.kd-story{margin:40px 16px;padding:36px 20px}}
+  </style>
+  <p class="kd-k">{n.name}</p>
+  {variant === 'home' ? (
+    <>
+      <h2 class="kd-t" id={`kd-t-${variant}`}>One story, one gallery, one print, once a month.</h2>
+      <p class="kd-l">A short travel letter from the road. Join the readers following the journey.</p>
+    </>
+  ) : (
+    <>
+      <h2 class="kd-t" id={`kd-t-${variant}`}>Enjoyed this journey?</h2>
+      <p class="kd-l">{n.name} brings the next one to your inbox, once a month:</p>
+      <ul class="kd-list"><li>New stories</li><li>New galleries</li><li>A fine art print of the month</li><li>Notes from the road</li></ul>
+    </>
+  )}
+  <form class="kd-f" action={action || undefined} method="post" data-live={action ? '1' : undefined}>
+    <label class="kd-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for={`kd-e-${variant}`}>Email address</label>
+    <input id={`kd-e-${variant}`} type="email" name="email_address" placeholder="Your email address" autocomplete="email" required />
+    <button type="submit">Join the Dispatch</button>
+  </form>
+  <p class="kd-s">Once a month. No spam. Unsubscribe anytime.</p>
+  <script is:inline>
+  (function(){
+    var forms=document.querySelectorAll('.kd-f'); var f=forms[forms.length-1]; if(!f||f.dataset.bound) return; f.dataset.bound='1';
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var msg=document.createElement('p'); msg.className='kd-msg'; msg.setAttribute('role','status');
+      function done(t){f.replaceWith(msg); msg.textContent=t;}
+      if(!f.dataset.live){ done('Preview only: signups open once the Kit form is connected.'); return; }
+      fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
+        .then(function(r){ if(!r.ok) throw 0; done('Thank you. Check your inbox to confirm, and the next Dispatch is on its way.'); })
+        .catch(function(){ f.submit(); });
+    });
+  })();
+  </script>
+</section>
+)}

@@ -12,6 +12,7 @@ import { analyticsHead } from '../../lib/analytics.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
 import Comments from '../../components/Comments.astro';
+import Dispatch from '../../components/Dispatch.astro';
 import immersiveCss from '../../story-immersive/immersive.css?raw';
 import immersiveJs from '../../story-immersive/immersive.js?raw';
 
@@ -121,6 +122,7 @@ const before = cut > -1 ? html.slice(0, cut) : html;
 const after = cut > -1 ? html.slice(cut) : '';
 ---
 <Fragment set:html={before} />
+{after && <Dispatch variant="story" />}
 <Comments page={slug}>
   {after && (
     <div class="story-social">
