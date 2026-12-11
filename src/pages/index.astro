@@ -277,15 +277,15 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
 
   /* Fine Art teaser: a print over a sofa, to scale */
   .fa{background:var(--paper-2);padding:104px 0}
-  .fa-in{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center}
-  .fa-room{position:relative;aspect-ratio:4/3;overflow:hidden;background:#e9e4dc;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+  .fa-in{display:grid;grid-template-columns:1.4fr 1fr;gap:64px;align-items:center}
+  .fa-room{position:relative;aspect-ratio:5/4;overflow:hidden;background:#e9e4dc;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
   .wall{position:absolute;inset:0 0 14% 0;background:linear-gradient(180deg,#efebe4 0,#e4ded4 100%)}
   .floor{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(180deg,#b79c7c,#a38766)}
-  /* Scale: the sofa is 84 in (7 ft) wide = 40% of the room, so 1 in = 40/84 % of the room's width. */
-  .print{--in:40;--ar:1.5;position:absolute;left:50%;bottom:48%;margin:0;transform:translateX(-50%);width:calc(var(--in) * 40% / 84 * min(1, var(--ar)));max-width:none;padding:0;background:#fff;box-shadow:0 12px 24px -8px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.15);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  /* Scale: the sofa is 84 in (7 ft) wide = 56% of the room, so 1 in = 56/84 % of the room's width. */
+  .print{--in:40;--ar:1.5;position:absolute;left:50%;bottom:38%;margin:0;transform:translateX(-50%);width:calc(var(--in) * 56% / 84 * min(1, var(--ar)));max-width:none;padding:0;background:#fff;box-shadow:0 12px 24px -8px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.15);transition:width .6s cubic-bezier(.2,.7,.2,1)}
   .print img{width:100%;aspect-ratio:var(--ar);object-fit:cover;transition:opacity .35s}
   .print.fade img{opacity:0}
-  .sofa{position:absolute;left:30%;width:40%;bottom:0;height:24%}
+  .sofa{position:absolute;left:22%;width:56%;bottom:0;height:32%}
   .sofa i{position:absolute;display:block;background:#5f6f6a;border-radius:10px}
   .sofa .back{left:6%;right:6%;top:0;height:62%;background:#57665f}
   .sofa .seat{left:0;right:0;top:48%;height:36%;background:#66766f}
@@ -294,10 +294,10 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   .sofa .cush{top:14%;width:16%;height:40%;border-radius:8px;background:#c9a46e}
   .sofa .cush.a{left:13%;transform:rotate(-8deg)}.sofa .cush.b{right:13%;transform:rotate(7deg);background:#d9cfc0}
   .sofa::after{content:"";position:absolute;left:5%;right:5%;bottom:-6%;height:10%;background:repeating-linear-gradient(90deg,#3c3a36 0 3%,transparent 3% 94%,#3c3a36 94% 97%,transparent 97%)}
-  .lamp{position:absolute;left:16%;bottom:0;width:6%;height:58%}
+  .lamp{position:absolute;left:7%;bottom:0;width:8%;height:66%}
   .lamp i{position:absolute;left:48%;bottom:0;width:3px;height:82%;background:#3c3a36}
   .lamp b{position:absolute;left:0;right:0;top:0;height:20%;background:#f4ead6;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 0 40px rgba(255,220,160,.6)}
-  .plant{position:absolute;right:14%;bottom:0;width:8%;height:34%}
+  .plant{position:absolute;right:5%;bottom:0;width:11%;height:40%}
   .plant b{position:absolute;left:20%;right:20%;bottom:0;height:30%;background:#b4836a;border-radius:2px 2px 8px 8px}
   .plant i{position:absolute;left:0;right:0;top:0;height:76%;background:radial-gradient(circle at 30% 40%,#6c8a5c 0 28%,transparent 29%),radial-gradient(circle at 70% 30%,#5d7c4f 0 30%,transparent 31%),radial-gradient(circle at 50% 70%,#7a9768 0 32%,transparent 33%)}
   .fa-scale{position:absolute;right:12px;bottom:8px;margin:0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
