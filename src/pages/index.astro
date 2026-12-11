@@ -163,7 +163,7 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
 
   <section class="credo wrap" aria-label="About Karthik">
     <blockquote class="credo-q"><p>“Every part of this world is beautiful. You just have to go and see it for yourself.”</p></blockquote>
-    <p class="credo-b">Karthik Raja grew up between India and Jamaica, went to college in India and Pennsylvania, and has spent his working life in Chicago. For more than 15 years he has been telling travel stories through pictures: cities, parks, natural wonders and the people who built them. The goal is simple. By the last photograph, you should be thinking, “I want to go to there!”</p>
+    <p class="credo-b">Karthik Raja grew up between India and Jamaica, went to college in India and Pennsylvania, and has spent his working life in Chicago. For more than 15 years he has been telling travel stories through pictures: cities, parks, natural wonders and the people who live there. The goal is simple. By the last photograph, you should be thinking, “I want to go to there!”</p>
     <hr class="credo-r" />
     <a class="credo-a" href={`${base}/about/`}>More about Karthik →</a>
   </section>
@@ -273,6 +273,7 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   .gc-m{margin-top:14px}
   .gc-t{display:block;font:400 22px/1.15 var(--display)}
   .gc-c{display:block;font:400 13px/1.4 var(--sans);color:var(--muted);margin-top:6px}
+  @media (max-width:600px){.track{--pad:16px}}
   @media (max-width:700px){.row{padding-top:72px}.row-btn{display:none}.row-all{margin:0}.track{gap:16px}.sc-t{font-size:28px}}
 
   /* Fine Art teaser: a print over a sofa, to scale */
@@ -317,7 +318,7 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   .fa-cta:hover{background:var(--accent)}
   .fa-lic{font:400 15px/1.55 var(--serif);color:var(--muted);margin:22px 0 0;max-width:420px}
   .fa-lic a{color:var(--ink)}
-  @media (max-width:900px){.fa{padding:72px 0}.fa-in{grid-template-columns:1fr;gap:36px}.fa-room{margin:0 -16px}}
+  @media (max-width:900px){.fa{padding:72px 0}.fa-in{grid-template-columns:1fr;gap:36px}.fa-room{margin:0 -16px;position:sticky;top:60px;z-index:2}}
 
   /* Credo: a line and a short bio */
   .credo{text-align:center;padding:128px 24px 112px;max-width:880px}
