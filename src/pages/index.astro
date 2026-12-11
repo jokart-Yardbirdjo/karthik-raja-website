@@ -353,7 +353,8 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   @media (max-width:900px){
     /* Phones: heading, then the room, then its controls right below it, so a tap shows the change without scrolling. */
     .fa{padding:64px 0}
-    .fa-in{display:flex;flex-direction:column;gap:0}
+    .fa-in{display:flex;flex-direction:column;align-items:stretch;gap:0}
+    .fa-in>*,.fa-txt>*{min-width:0}
     .fa-txt{display:contents}
     .fa-txt>.row-k,.fa-t,.fa-l{order:1}
     .fa-l{margin-bottom:24px}
