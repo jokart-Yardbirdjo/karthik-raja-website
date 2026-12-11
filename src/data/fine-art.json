@@ -1,0 +1,13 @@
+{
+  "_note": "Home page teaser for the Fine Art Collection (the SmugMug gallery at site.json shopUrl). Each pick is a photo number from a story's galleries. Keep this list in step with the SmugMug Fine Art Collection gallery.",
+  "picks": [
+    { "story": "mauritius-inside-the-reef", "n": 8 },
+    { "story": "new-mexico-holy-faith-and-high-roads", "n": 111 },
+    { "story": "singapore-layers-light-and-living-history", "n": 38 },
+    { "story": "mauritius-inside-the-reef", "n": 123 },
+    { "story": "ireland-dublin-and-beyond", "n": 17 },
+    { "story": "singapore-layers-light-and-living-history", "n": 88 },
+    { "story": "singapore-layers-light-and-living-history", "n": 44 },
+    { "story": "new-mexico-holy-faith-and-high-roads", "n": 151 }
+  ]
+}

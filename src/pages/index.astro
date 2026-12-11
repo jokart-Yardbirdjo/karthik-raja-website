@@ -4,13 +4,13 @@ import stories from '../data/stories.json';
 import site from '../data/site.json';
 import { storyPhoto } from '../lib/galleries.js';
 import Instagram from '../components/Instagram.astro';
+import fineArt from '../data/fine-art.json';
+import { collections } from '../lib/galleries.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Newest trip first.
 const recent = [...stories].sort((a, b) => b.trip.localeCompare(a.trip));
 const lead = recent[0];
-// Featured photographs come from SmugMug, chosen by their number in the Mauritius story.
-const pick = (n) => storyPhoto('mauritius-inside-the-reef', n);
 // Hero slideshow: each of the two latest stories' featured photographs, taken in turn.
 const lists = recent.slice(0, 2).map((s) => (s.featured || []).map((n) => {
   const p = storyPhoto(s.slug, n);
@@ -20,14 +20,23 @@ const hero = Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, 
 
 
 const shopExt = false; // the shop gallery looks like this site and links back, so same tab
-const doors = [
-  { n: '01', title: 'Stories', line: 'Long-form travel writing, one trip at a time, told in the order it happened.',
-    sub: `Latest: ${lead.title}, ${lead.place}`, cta: 'Read the stories', href: `${base}/stories/`, photo: storyPhoto(lead.slug, lead.featured?.[2] ?? lead.cover) ?? pick(14) },
-  { n: '02', title: 'Galleries', line: 'Every trip in full, shown large, with captions and camera settings.',
-    sub: 'Slideshow in every gallery', cta: 'View the galleries', href: `${base}/galleries/`, photo: pick(88) },
-  { n: '03', title: 'Shop', line: 'Fine art prints from the stories and galleries.',
-    sub: 'Prints made to order', cta: 'Visit the shop', href: site.shopUrl || `${base}/shop/`, ext: shopExt, photo: pick(119) },
+const shopHref = site.shopUrl || `${base}/shop/`;
+const sections = [
+  { title: 'Stories', href: `${base}/stories/` },
+  { title: 'Galleries', href: `${base}/galleries/` },
+  { title: 'Shop', href: shopHref, ext: shopExt },
 ];
+
+// Row 1: every story, newest trip first.
+const storyCards = recent.map((s) => ({ ...s, photo: storyPhoto(s.slug, s.cover) })).filter((s) => s.photo);
+// Row 2: every gallery, newest trip first, so each trip's pieces sit together.
+const galleryCards = collections.flatMap((c) => c.galleries.map((g) => ({
+  href: `${base}/galleries/${c.slug}/${g.slug}/`, title: g.title.replace(new RegExp(`,?\\s*${c.title}$`), '') || g.title,
+  trip: c.title, year: c.year, count: g.photos.length, photo: g.cover,
+})));
+// Fine Art Collection teaser: picks by story photo number (src/data/fine-art.json).
+const art = fineArt.picks.map((x) => storyPhoto(x.story, x.n)).filter(Boolean);
+const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensing a fine art photograph')}`;
 ---
 <Site title="Karthik Raja · Photographer & storyteller" current="home" overlay
       description="Karthik Raja, photographer and storyteller. Travel stories, photo galleries and fine art prints.">
@@ -46,7 +55,7 @@ const doors = [
         <p class="role">{site.role}</p>
         {site.brand && <p class="brandline">{site.brand}</p>}
         <nav class="hero-links" aria-label="Sections">
-          {doors.map((d) => <a href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>{d.title}</a>)}
+          {sections.map((d) => <a href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>{d.title}</a>)}
         </nav>
       </div>
       <div class="hero-meta">
@@ -64,21 +73,99 @@ const doors = [
     </div>
   </section>
 
-  <section class="doors" aria-label="Explore">
-    {doors.map((d) => (
-      <a class="door" href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener' : undefined}>
-        <img src={d.photo.src} srcset={d.photo.srcset}
-             sizes="(max-width: 900px) 160vw, 60vw" alt="" width={d.photo.w} height={d.photo.h} loading="lazy" decoding="async" />
-        <span class="door-shade"></span>
-        <span class="door-txt">
-          <span class="door-n">{d.n}</span>
-          <span class="door-t">{d.title}</span>
-          <span class="door-l">{d.line}</span>
-          <span class="door-s">{d.sub}</span>
-          <span class="door-cta">{d.cta} {d.ext ? '↗' : '→'}</span>
-        </span>
-      </a>
-    ))}
+  <section class="row" aria-labelledby="row-stories">
+    <div class="row-head wrap">
+      <div>
+        <p class="row-k">Stories</p>
+        <h2 id="row-stories" class="row-t">Where we’ve been lately</h2>
+      </div>
+      <div class="row-ctl">
+        <a class="row-all" href={`${base}/stories/`}>All stories →</a>
+        <button class="row-btn" data-dir="-1" aria-label="Scroll back">←</button>
+        <button class="row-btn" data-dir="1" aria-label="Scroll forward">→</button>
+      </div>
+    </div>
+    <div class="track">
+      {storyCards.map((s, i) => (
+        <a class="sc" href={`${base}/stories/${s.slug}/`}>
+          <span class="sc-ph">
+            <img src={s.photo.src} srcset={s.photo.srcset} sizes="(max-width: 700px) 82vw, 440px" alt={s.coverAlt || s.photo.title} width={s.photo.w} height={s.photo.h} loading="lazy" decoding="async" />
+            {i === 0 && <span class="sc-new">Latest</span>}
+          </span>
+          <span class="sc-m">{s.place} · {s.dates.replace(/^.* (\w+ \d{4})$/, '$1')}</span>
+          <span class="sc-t">{s.title}</span>
+          <span class="sc-d">{s.dek}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="row row-g" aria-labelledby="row-galleries">
+    <div class="row-head wrap">
+      <div>
+        <p class="row-k">Galleries</p>
+        <h2 id="row-galleries" class="row-t">Every trip, in full</h2>
+      </div>
+      <div class="row-ctl">
+        <a class="row-all" href={`${base}/galleries/`}>All galleries →</a>
+        <button class="row-btn" data-dir="-1" aria-label="Scroll back">←</button>
+        <button class="row-btn" data-dir="1" aria-label="Scroll forward">→</button>
+      </div>
+    </div>
+    <div class="track">
+      {galleryCards.map((g) => (
+        <a class="gc" href={g.href}>
+          <span class="gc-ph"><img src={g.photo.thumb} srcset={g.photo.srcset} sizes="(max-width: 700px) 64vw, 320px" alt={g.photo.title} width={g.photo.w} height={g.photo.h} loading="lazy" decoding="async" /></span>
+          <span class="gc-m">{g.trip} · {g.year}</span>
+          <span class="gc-t">{g.title}</span>
+          <span class="gc-c">{g.count} photographs</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {art.length > 0 && (
+    <section class="fa" aria-labelledby="fa-t">
+      <div class="fa-in wrap">
+        <div class="fa-room" aria-label="Preview of a print on a living room wall">
+          <div class="wall">
+            <figure class="print" style={`--ar:${art[0].w / art[0].h}`}>
+              <img src={art[0].src} alt={art[0].title} width={art[0].w} height={art[0].h} loading="lazy" decoding="async" />
+            </figure>
+            <div class="lamp" aria-hidden="true"><i></i><b></b></div>
+            <div class="sofa" aria-hidden="true"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="cush a"></i><i class="cush b"></i></div>
+            <div class="plant" aria-hidden="true"><i></i><b></b></div>
+          </div>
+          <div class="floor" aria-hidden="true"></div>
+          <p class="fa-scale">Sofa shown 7 ft wide</p>
+        </div>
+        <div class="fa-txt">
+          <p class="row-k">Fine Art Collection</p>
+          <h2 id="fa-t" class="fa-t">How will this look on your walls?</h2>
+          <p class="fa-l">A small collection of my strongest frames, printed big on fine art paper, metal or canvas. Pick one and a size, and see it over the sofa.</p>
+          <div class="fa-picks" role="radiogroup" aria-label="Choose a photograph">
+            {art.map((p, i) => (
+              <button role="radio" aria-checked={i === 0 ? 'true' : 'false'} class:list={{ on: i === 0 }} data-src={p.src} data-ar={p.w / p.h} data-title={p.title} data-place={p.place} aria-label={p.title}>
+                <img src={p.thumb} alt="" width={p.w} height={p.h} loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+          <p class="fa-now"><span class="fa-pt">{art[0].title}</span> <span class="fa-pp">{art[0].place}</span></p>
+          <div class="fa-sizes" role="radiogroup" aria-label="Print size">
+            {[24, 40, 60].map((n) => <button role="radio" aria-checked={n === 40 ? 'true' : 'false'} class:list={{ on: n === 40 }} data-in={n}>{n} in</button>)}
+          </div>
+          <a class="fa-cta" href={shopHref} target={shopExt ? '_blank' : undefined} rel={shopExt ? 'noopener' : undefined}>See the collection →</a>
+          <p class="fa-lic">Looking for a commercial license for a fine art photograph? <a href={licenseMail}>Email me</a> and tell me where it will be used.</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="credo wrap" aria-label="About Karthik">
+    <blockquote class="credo-q"><p>“Every part of this world is beautiful. You just have to go and see it for yourself.”</p></blockquote>
+    <p class="credo-b">Karthik Raja grew up between India and Jamaica, went to college in India and Pennsylvania, and has spent his working life in Chicago. For more than 15 years he has been telling travel stories through pictures: cities, parks, natural wonders and the people who built them. The goal is simple. By the last photograph, you should be thinking, “I want to go to there!”</p>
+    <hr class="credo-r" />
+    <a class="credo-a" href={`${base}/about/`}>More about Karthik →</a>
   </section>
 
   {site.instagram && (
@@ -103,6 +190,30 @@ const doors = [
   dots.forEach(function(d,k){d.addEventListener('click',function(){go(k)})});
   document.addEventListener('visibilitychange',function(){document.hidden?clearTimeout(t):sched()});
   sched();
+})();
+</script>
+
+<script is:inline>
+(function(){
+  // Arrow buttons for the horizontal rows.
+  document.querySelectorAll('.row').forEach(function(row){
+    var track=row.querySelector('.track'), btns=row.querySelectorAll('.row-btn');
+    if(!track) return;
+    function state(){var max=track.scrollWidth-track.clientWidth-2;btns.forEach(function(b){b.disabled=+b.dataset.dir<0?track.scrollLeft<=2:track.scrollLeft>=max})}
+    btns.forEach(function(b){b.addEventListener('click',function(){track.scrollBy({left:+b.dataset.dir*track.clientWidth*.8,behavior:'smooth'})})});
+    track.addEventListener('scroll',state,{passive:true}); addEventListener('resize',state); state();
+  });
+  // Fine Art: choose a photograph and a size, and see it on the wall.
+  var fa=document.querySelector('.fa'); if(!fa) return;
+  var print=fa.querySelector('.print'), img=print.querySelector('img'), pt=fa.querySelector('.fa-pt'), pp=fa.querySelector('.fa-pp');
+  function pick(list,b){list.forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false')})}
+  var picks=fa.querySelectorAll('.fa-picks button'), sizes=fa.querySelectorAll('.fa-sizes button');
+  picks.forEach(function(b){b.addEventListener('click',function(){
+    pick(picks,b); print.classList.add('fade');
+    var next=new Image(); next.onload=function(){img.src=b.dataset.src;img.alt=b.dataset.title;print.style.setProperty('--ar',b.dataset.ar);print.classList.remove('fade')}; next.src=b.dataset.src;
+    pt.textContent=b.dataset.title; pp.textContent=b.dataset.place;
+  })});
+  sizes.forEach(function(b){b.addEventListener('click',function(){pick(sizes,b);print.style.setProperty('--in',b.dataset.in)})});
 })();
 </script>
 
@@ -132,23 +243,94 @@ const doors = [
   .dots button.on{background:#fff}
   @media (max-width:760px){.hero-inner{flex-direction:column;align-items:flex-start;gap:28px;bottom:32px}.hero-meta{width:auto;text-align:left}.dots{justify-content:flex-start}}
 
-  .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b0b0a;padding:4px 0}
-  .door{position:relative;display:block;height:min(78vh,760px);min-height:480px;overflow:hidden;color:#fff;text-decoration:none;background:#1c1b19}
-  .door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
-  .door:hover img{transform:scale(1.04)}
-  .door-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0,rgba(0,0,0,0) 35%,rgba(0,0,0,.78) 100%);transition:background .4s}
-  .door:hover .door-shade{background:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.1) 35%,rgba(0,0,0,.85) 100%)}
-  .door-txt{position:absolute;left:0;right:0;bottom:0;padding:36px;display:flex;flex-direction:column}
-  .door-n{font:500 12px/1 var(--sans);letter-spacing:.2em;color:rgba(255,255,255,.7);margin-bottom:16px}
-  .door-t{font:300 clamp(44px,4.6vw,68px)/1 var(--display);margin-bottom:14px}
-  .door-l{font:400 17px/1.5 var(--serif);color:rgba(255,255,255,.9);max-width:340px;margin-bottom:10px}
-  .door-s{font:400 12px/1.4 var(--sans);color:rgba(255,255,255,.65);margin-bottom:24px}
-  .door-cta{align-self:flex-start;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding-bottom:6px;border-bottom:1.5px solid rgba(255,255,255,.6)}
-  .door:hover .door-cta{border-color:#fff}
+
+  /* Horizontal rows */
+  .row{padding:96px 0 24px}
+  .row-g{padding-top:56px;padding-bottom:104px}
+  .row-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px}
+  .row-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--coral);margin:0 0 12px}
+  .row-t{font:300 clamp(32px,4vw,52px)/1.05 var(--display);margin:0}
+  .row-ctl{display:flex;align-items:center;gap:10px;flex:none}
+  .row-all{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);margin-right:10px;padding-bottom:5px;border-bottom:1.5px solid var(--rule)}
+  .row-all:hover{color:var(--ink);border-color:var(--coral)}
+  .row-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--ink);font:400 18px/1 var(--sans);cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+  .row-btn:hover:not(:disabled){border-color:var(--ink)}
+  .row-btn:disabled{opacity:.3;cursor:default}
+  .track{--pad:max(24px,calc((100vw - var(--col))/2 + 24px));display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:0 var(--pad) 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .track::-webkit-scrollbar{display:none}
+  .track>a{scroll-snap-align:start;flex:none;text-decoration:none;color:inherit;display:block}
+  .sc{width:min(82vw,440px)}
+  .sc-ph,.gc-ph{position:relative;display:block;overflow:hidden;background:var(--paper-2)}
+  .sc-ph{aspect-ratio:4/5}
+  .gc-ph{aspect-ratio:4/3}
+  .sc-ph img,.gc-ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s ease}
+  .track>a:hover img{transform:scale(1.04)}
+  .sc-new{position:absolute;top:16px;left:16px;background:var(--paper);color:var(--ink);font:600 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:8px 10px}
+  .sc-m,.gc-m{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+  .sc-t{display:block;font:400 34px/1.05 var(--display);margin-bottom:10px}
+  .sc-d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 16px/1.55 var(--serif);color:var(--ink-2)}
+  .gc{width:min(64vw,320px)}
+  .gc-m{margin-top:14px}
+  .gc-t{display:block;font:400 22px/1.15 var(--display)}
+  .gc-c{display:block;font:400 13px/1.4 var(--sans);color:var(--muted);margin-top:6px}
+  @media (max-width:700px){.row{padding-top:72px}.row-btn{display:none}.row-all{margin:0}.track{gap:16px}.sc-t{font-size:28px}}
+
+  /* Fine Art teaser: a print over a sofa, to scale */
+  .fa{background:var(--paper-2);padding:104px 0}
+  .fa-in{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center}
+  .fa-room{position:relative;aspect-ratio:4/3;overflow:hidden;background:#e9e4dc;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+  .wall{position:absolute;inset:0 0 14% 0;background:linear-gradient(180deg,#efebe4 0,#e4ded4 100%)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(180deg,#b79c7c,#a38766)}
+  /* Scale: the sofa is 84 in (7 ft) wide = 40% of the room, so 1 in = 40/84 % of the room's width. */
+  .print{--in:40;--ar:1.5;position:absolute;left:50%;bottom:48%;margin:0;transform:translateX(-50%);width:calc(var(--in) * 40% / 84 * min(1, var(--ar)));max-width:none;padding:0;background:#fff;box-shadow:0 12px 24px -8px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.15);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  .print img{width:100%;aspect-ratio:var(--ar);object-fit:cover;transition:opacity .35s}
+  .print.fade img{opacity:0}
+  .sofa{position:absolute;left:30%;width:40%;bottom:0;height:24%}
+  .sofa i{position:absolute;display:block;background:#5f6f6a;border-radius:10px}
+  .sofa .back{left:6%;right:6%;top:0;height:62%;background:#57665f}
+  .sofa .seat{left:0;right:0;top:48%;height:36%;background:#66766f}
+  .sofa .arm{top:26%;width:9%;height:58%;background:#4f5d57}
+  .sofa .arm.l{left:0}.sofa .arm.r{right:0}
+  .sofa .cush{top:14%;width:16%;height:40%;border-radius:8px;background:#c9a46e}
+  .sofa .cush.a{left:13%;transform:rotate(-8deg)}.sofa .cush.b{right:13%;transform:rotate(7deg);background:#d9cfc0}
+  .sofa::after{content:"";position:absolute;left:5%;right:5%;bottom:-6%;height:10%;background:repeating-linear-gradient(90deg,#3c3a36 0 3%,transparent 3% 94%,#3c3a36 94% 97%,transparent 97%)}
+  .lamp{position:absolute;left:16%;bottom:0;width:6%;height:58%}
+  .lamp i{position:absolute;left:48%;bottom:0;width:3px;height:82%;background:#3c3a36}
+  .lamp b{position:absolute;left:0;right:0;top:0;height:20%;background:#f4ead6;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 0 40px rgba(255,220,160,.6)}
+  .plant{position:absolute;right:14%;bottom:0;width:8%;height:34%}
+  .plant b{position:absolute;left:20%;right:20%;bottom:0;height:30%;background:#b4836a;border-radius:2px 2px 8px 8px}
+  .plant i{position:absolute;left:0;right:0;top:0;height:76%;background:radial-gradient(circle at 30% 40%,#6c8a5c 0 28%,transparent 29%),radial-gradient(circle at 70% 30%,#5d7c4f 0 30%,transparent 31%),radial-gradient(circle at 50% 70%,#7a9768 0 32%,transparent 33%)}
+  .fa-scale{position:absolute;right:12px;bottom:8px;margin:0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+  .fa-t{font:300 clamp(36px,4.4vw,58px)/1.04 var(--display);margin:0 0 18px}
+  .fa-l{font:400 18px/1.6 var(--serif);color:var(--ink-2);margin:0 0 26px}
+  .fa-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .fa-picks button{width:58px;height:58px;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.7;transition:opacity .2s,border-color .2s}
+  .fa-picks button:hover{opacity:1}
+  .fa-picks button.on{border-color:var(--ink);opacity:1}
+  .fa-picks img{width:100%;height:100%;object-fit:cover}
+  .fa-now{font:400 13px/1.4 var(--sans);color:var(--muted);margin:0 0 22px;min-height:2.8em}
+  .fa-pt{display:block;font:italic 400 17px/1.3 var(--display);color:var(--ink)}
+  .fa-sizes{display:flex;gap:8px;margin-bottom:32px}
+  .fa-sizes button{font:600 12px/1 var(--sans);letter-spacing:.08em;padding:11px 16px;border:1px solid var(--rule);background:transparent;color:var(--ink-2);cursor:pointer}
+  .fa-sizes button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .fa-cta{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--paper);background:var(--ink);padding:17px 24px}
+  .fa-cta:hover{background:var(--accent)}
+  .fa-lic{font:400 15px/1.55 var(--serif);color:var(--muted);margin:22px 0 0;max-width:420px}
+  .fa-lic a{color:var(--ink)}
+  @media (max-width:900px){.fa{padding:72px 0}.fa-in{grid-template-columns:1fr;gap:36px}.fa-room{margin:0 -16px}}
+
+  /* Credo: a line and a short bio */
+  .credo{text-align:center;padding:128px 24px 112px;max-width:880px}
+  .credo-q{margin:0 0 36px}
+  .credo-q p{font:300 clamp(36px,5.4vw,64px)/1.14 var(--display);letter-spacing:-.01em;margin:0;color:var(--ink)}
+  .credo-b{font:400 clamp(17px,1.7vw,20px)/1.75 var(--sans);color:var(--muted);max-width:640px;margin:0 auto}
+  .credo-r{width:96px;border:0;border-top:1.5px solid #b08d5b;margin:52px auto 28px}
+  .credo-a{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+  .credo-a:hover{color:var(--ink)}
+  .follow{border-top:1px solid var(--rule)}
   .follow{text-align:center;padding:88px 24px 96px}
   .follow-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
   .follow-t{font:300 clamp(28px,3.6vw,44px)/1.15 var(--display);margin:0 auto 28px;max-width:720px}
   .follow-a{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:16px 22px;border:1px solid var(--ink)}
   .follow-a:hover{background:var(--ink);color:var(--paper)}
-  @media (max-width:900px){.doors{grid-template-columns:1fr}.door{height:72vh;min-height:420px}.door-txt{padding:28px 16px}}
 </style>
