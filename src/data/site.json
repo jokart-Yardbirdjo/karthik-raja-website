@@ -25,6 +25,6 @@
     "_note": "The Monthly Dispatch signup (Kit, free plan). Paste the Kit form's number into kitFormId to connect it; while it is empty the boxes show but don't sign anyone up. show: false hides them everywhere.",
     "show": true,
     "name": "The Monthly Dispatch",
-    "kitFormId": ""
+    "kitFormId": "10320403"
   }
 }
