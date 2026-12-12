@@ -1,0 +1,46 @@
+---
+// Where Kit sends new subscribers after they click "Confirm" in the Kit confirmation email
+// (Kit form > Settings > Confirmation Email > "After confirming redirect to" this URL).
+import Site from '../../../layouts/Site.astro';
+import stories from '../../../data/stories.json';
+import site from '../../../data/site.json';
+import { storyPhoto, base } from '../../../lib/galleries.js';
+const latest = [...stories].sort((a, b) => b.trip.localeCompare(a.trip))[0];
+const cover = storyPhoto(latest.slug, latest.cover);
+---
+<Site title={`Welcome to ${site.newsletter?.name ?? 'the Dispatch'}`} description="You're subscribed to The Monthly Dispatch from Karthik Raja.">
+  <section class="dc wrap">
+    <p class="dc-k">{site.newsletter?.name}</p>
+    <h1 class="dc-t">You’re in. Welcome aboard.</h1>
+    <p class="dc-l">Once a month you’ll get one story, one gallery and one print from the road. Until the next one arrives, here’s where we went most recently.</p>
+    <a class="dc-card" href={`${base}/stories/${latest.slug}/`}>
+      {cover && <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 760px) 100vw, 720px" alt={latest.coverAlt} width={cover.w} height={cover.h} />}
+      <span class="dc-ov">
+        <span class="dc-m">{latest.place}</span>
+        <span class="dc-ct">{latest.title}</span>
+        <span class="dc-go">Read the story →</span>
+      </span>
+    </a>
+    <p class="dc-more"><a href={`${base}/galleries/`}>Browse the galleries →</a> <a href={`${base}/`}>Back to the home page →</a></p>
+    <hr class="dc-r" />
+    <p class="dc-q">Every part of this world is beautiful.</p>
+  </section>
+</Site>
+<style>
+  .dc{max-width:760px;text-align:center;padding:96px 24px 112px}
+  .dc-k{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#b08d5b;margin:0 0 18px}
+  .dc-t{font:300 clamp(40px,6vw,68px)/1.05 var(--display);margin:0 0 18px}
+  .dc-l{font:400 19px/1.6 var(--serif);color:var(--ink-2);margin:0 auto 40px;max-width:560px}
+  .dc-card{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;text-align:left;box-shadow:0 24px 40px -24px rgba(0,0,0,.45)}
+  .dc-card img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform 1.2s ease}
+  .dc-card:hover img{transform:scale(1.04)}
+  .dc-ov{position:absolute;left:0;right:0;bottom:0;padding:80px 28px 26px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78))}
+  .dc-m{font:600 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:8px}
+  .dc-ct{font:400 clamp(28px,4vw,40px)/1.05 var(--display);margin-bottom:14px}
+  .dc-go{align-self:flex-start;font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding-bottom:5px;border-bottom:1.5px solid rgba(255,255,255,.6)}
+  .dc-more{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:32px 0 0;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+  .dc-more a{text-decoration:none;color:var(--ink-2)}
+  .dc-more a:hover{color:var(--ink)}
+  .dc-r{width:96px;border:0;border-top:1.5px solid #b08d5b;margin:56px auto 24px}
+  .dc-q{font:italic 300 22px/1.4 var(--display);color:var(--muted);margin:0}
+</style>

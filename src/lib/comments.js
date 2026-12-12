@@ -114,10 +114,14 @@ export async function initComments(box) {
     } catch (e) { console.warn('hearts', e); await loadHearts(); }
   });
 
-  // Load when the reader gets near the end of the page, not on page open.
-  new IntersectionObserver((entries, io) => {
+  // Load when the reader gets near the end of the page, not on page open. On a story the action bar
+  // under the cover shows the love and comment counts too, so load as soon as that bar is in view.
+  const io = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); loadHearts(); }
-  }, { rootMargin: '800px 0px' }).observe(box);
+  }, { rootMargin: '800px 0px' });
+  io.observe(box);
+  const bar = document.querySelector('.actbar');
+  if (bar) io.observe(bar);
 
   const saved = localStorage.getItem('kr-comment-name');
   if (saved) form.name.value = saved;

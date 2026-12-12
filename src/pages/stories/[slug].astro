@@ -7,11 +7,12 @@
 // - adds share buttons, Instagram, comments and social preview tags.
 import stories from '../../data/stories.json';
 import { collections, storyPhoto, siteUrl, base } from '../../lib/galleries.js';
-import { storyHtml } from '../../lib/stories.js';
+import { storyHtml, storyChapters } from '../../lib/stories.js';
 import { analyticsHead } from '../../lib/analytics.js';
 import Share from '../../components/Share.astro';
 import Instagram from '../../components/Instagram.astro';
 import Comments from '../../components/Comments.astro';
+import Dispatch from '../../components/Dispatch.astro';
 import immersiveCss from '../../story-immersive/immersive.css?raw';
 import immersiveJs from '../../story-immersive/immersive.js?raw';
 
@@ -58,6 +59,51 @@ if (col) {
 
   html = html.replace('<p class="colophon">',
     `<p class="colophon"><a href="../">More stories</a> · <a href="../../galleries/${col.slug}/">The ${esc(col.title)} galleries</a><br>`);
+}
+
+// 3. Action bar under the opening (NYT style): byline, dates, share, love and comments.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (iso) => { const [y, m, d] = (iso || '').split('-').map(Number); return y ? `${d} ${MONTHS[m - 1]} ${y}` : ''; };
+const shareSvg = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const talkSvg = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const bar = `<div class="actbar" role="region" aria-label="About this story">
+  <div class="ab-who"><span class="ab-by">By <b>Karthik Raja</b></span><span class="ab-vis">Words &amp; photographs</span>
+    <span class="ab-when">Published ${longDate(story.published)}${story.updated ? ` · Updated ${longDate(story.updated)}` : ''}</span></div>
+  <div class="ab-act">
+    <button type="button" class="ab-btn ab-share">${shareSvg}<span>Share</span></button>
+    <button type="button" class="ab-btn ab-love" aria-pressed="false" hidden><span class="ab-h" aria-hidden="true">♡</span><span class="ab-n"></span><span class="ab-sr">Love this story</span></button>
+    <a class="ab-btn ab-talk" href="#comments" hidden>${talkSvg}<span class="ab-n"></span><span class="ab-sr">Comments</span></a>
+  </div>
+</div>`;
+// The byline moves out of the cover photo into the bar.
+html = html.replace(/\s*<p class="byline">[\s\S]*?<\/p>/, '');
+html = html.replace(/(<header class="hero"[\s\S]*?<\/header>)/, (m) => `${m}\n${bar}`);
+
+// 4. A horizontal row of the stops in the story (NYT Amsterdam style), for stories with "stopsRow": true.
+if (story.stopsRow) {
+  const { chapters } = storyChapters(slug);
+  const firstN = {};
+  for (const m of html.matchAll(/<section class="chapter" id="([^"]+)"[\s\S]*?data-n="(\d+)"/g)) firstN[m[1]] = +m[2];
+  const days = Object.fromEntries([...html.matchAll(/<a href="#([^"]+)"><span class="it-day">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]));
+  // Karthik's rule: never show the same photo twice in a story. Each card uses an unused gallery photo
+  // taken next to the chapter's first photo (nearest file number), so it shows the same place.
+  const used = new Set([...html.matchAll(/data-n="(\d+)"/g)].map((m) => +m[1]));
+  const near = (n) => {
+    for (let d = 1; d <= 12; d++) for (const k of [n + d, n - d]) if (col?.byN[k] && !used.has(k)) { used.add(k); return col.byN[k]; }
+    return null;
+  };
+  const cards = chapters.map((c) => ({ ...c, p: firstN[c.id] != null ? near(firstN[c.id]) : null, day: days[c.id] })).filter((c) => c.p);
+  if (cards.length > 2) {
+    const row = `<section class="stops" aria-labelledby="stops-t">
+  <div class="stops-head"><div><p class="stops-k">The stops</p><h2 id="stops-t">Along the way</h2></div>
+    <div class="stops-ctl"><button type="button" data-dir="-1" aria-label="Scroll back">←</button><button type="button" data-dir="1" aria-label="Scroll forward">→</button></div></div>
+  <div class="stops-box"><div class="stops-track">${cards.map((c) => `<a class="stop" href="#${c.id}"><img src="${c.p.thumb}" alt="" loading="lazy" width="${c.p.w}" height="${c.p.h}"><span class="stop-ov">${c.day ? `<span class="stop-d">${esc(c.day)}</span>` : ''}<span class="stop-t">${esc(c.title)}</span></span></a>`).join('')}</div>
+  <span class="stops-edge l" aria-hidden="true"></span><span class="stops-edge r" aria-hidden="true"></span></div>
+</section>`;
+    html = html.includes('<div class="gal-link gal-top">')
+      ? html.replace('<div class="gal-link gal-top">', () => `${row}\n<div class="gal-link gal-top">`)
+      : html.replace(/<main>/, () => `${row}\n<main>`);
+  }
 }
 
 // The itinerary starts folded; the trip facts under it stay visible.
@@ -109,18 +155,69 @@ const css = `<style>
 .rail .rl-top{margin:6px 6px 0}
 .rail .rl-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:600 12px/1 var(--sans);color:var(--ink);opacity:.7}
 .rail .rl-top:hover b{opacity:1}
+.actbar{max-width:var(--col,1200px);margin:0 auto;padding:18px clamp(16px,6vw,96px);display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.ab-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 13px/1.4 var(--sans);color:var(--muted)}
+.ab-by{color:var(--ink);font-size:14px}.ab-by b{font-weight:600}
+.ab-when{flex-basis:100%}
+.ab-act{display:flex;gap:8px;flex-wrap:wrap}
+.ab-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:18px;background:transparent;color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.04em;text-decoration:none;cursor:pointer}
+.ab-btn:hover{border-color:var(--ink)}
+.ab-btn[hidden]{display:none}
+.ab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ab-love .ab-h{font-size:15px;color:var(--coral,#c2522d)}
+.ab-love[aria-pressed="true"]{border-color:var(--coral,#c2522d)}
+.stops{margin:8px 0 24px;padding:40px 0 8px}
+.stops-head{max-width:var(--col,1200px);margin:0 auto 18px;padding:0 clamp(16px,6vw,96px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.stops-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--coral,#c2522d);margin:0 0 10px}
+.stops h2{font:300 clamp(28px,3.4vw,42px)/1.05 var(--display);margin:0}
+.stops-ctl{display:flex;gap:8px}
+.stops-ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--ink);font:400 16px/1 var(--sans);cursor:pointer}
+.stops-ctl button:disabled{opacity:.3;cursor:default}
+.stops-box{position:relative}
+.stops-track{--pad:clamp(16px,6vw,96px);display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:4px var(--pad) 20px;scrollbar-width:none}
+.stops-track::-webkit-scrollbar{display:none}
+.stop{position:relative;flex:none;width:min(62vw,250px);aspect-ratio:4/5;overflow:hidden;scroll-snap-align:start;color:#fff;text-decoration:none;background:#2a2926;box-shadow:0 14px 24px -16px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.stop:hover{transform:translateY(-5px)}
+.stop img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s ease}
+.stop:hover img{transform:scale(1.05)}
+.stop-ov{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 16px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78))}
+.stop-d{font:600 10.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:6px}
+.stop-t{font:400 20px/1.15 var(--display)}
+.stops-edge{position:absolute;top:0;bottom:16px;width:clamp(30px,5vw,70px);pointer-events:none;opacity:0;transition:opacity .3s}
+.stops-edge.l{left:0;background:linear-gradient(90deg,rgba(23,22,20,.35),rgba(23,22,20,0))}
+.stops-edge.r{right:0;background:linear-gradient(270deg,rgba(23,22,20,.35),rgba(23,22,20,0))}
+.stops-box.can-l .stops-edge.l,.stops-box.can-r .stops-edge.r{opacity:1}
+@media (max-width:700px){.stops-ctl{display:none}}
 </style>`;
 html = html.replace('</head>', () => `${analyticsHead}\n${og}\n${css}\n<style>${immersiveCss}</style>\n</head>`);
+const barJs = `(function(){
+var sh=document.querySelector('.ab-share');
+if(sh)sh.addEventListener('click',function(){var u=location.href.split('#')[0];
+  if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});return;}
+  var s=sh.querySelector('span'),t=s.textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent='Link copied';setTimeout(function(){s.textContent=t},2000)}).catch(function(){});});
+var love=document.querySelector('.ab-love'),talk=document.querySelector('.ab-talk');
+function sync(){var kh=document.querySelector('.kh:not([hidden]) .kh-n'),list=document.querySelector('.kr-comments:not([hidden]) .kc-list');
+  if(kh&&love){love.hidden=false;love.querySelector('.ab-n').textContent=kh.textContent||'';var on=kh.closest('.kh-btn').getAttribute('aria-pressed')==='true';love.setAttribute('aria-pressed',on?'true':'false');love.querySelector('.ab-h').textContent=on?'♥':'♡';}
+  if(list&&talk){var n=[].filter.call(list.children,function(li){return !li.classList.contains('kc-empty')}).length;talk.hidden=false;talk.querySelector('.ab-n').textContent=n?String(n):'';}}
+if(love)love.addEventListener('click',function(){var b=document.querySelector('.kh-btn');if(b)b.click();});
+var eng=document.querySelector('.kr-engage');if(eng){new MutationObserver(sync).observe(eng,{subtree:true,childList:true,characterData:true,attributes:true});sync();}
+var box=document.querySelector('.stops-box');if(box){var tr=box.querySelector('.stops-track'),btns=document.querySelectorAll('.stops-ctl button');
+  var st=function(){var max=tr.scrollWidth-tr.clientWidth,x=tr.scrollLeft;box.classList.toggle('can-l',x>2);box.classList.toggle('can-r',x<max-2);btns.forEach(function(b){b.disabled=+b.dataset.dir<0?x<=2:x>=max-2})};
+  btns.forEach(function(b){b.addEventListener('click',function(){tr.scrollBy({left:+b.dataset.dir*tr.clientWidth*.8,behavior:'smooth'})})});
+  tr.addEventListener('scroll',st,{passive:true});addEventListener('resize',st);st();}
+})();`;
 const itinJs = `(function(){var d=document.querySelector('#itinerary details');if(!d)return;
 function o(){if(location.hash==='#itinerary')d.open=true}o();addEventListener('hashchange',o);
 document.addEventListener('click',function(e){if(e.target.closest('a[href="#itinerary"]'))d.open=true})})();`;
-html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${immersiveJs}</script>\n<script>${itinJs}</script>\n</body>`);
+html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${immersiveJs}</script>\n<script>${itinJs}</script>\n<script>${barJs}</script>\n</body>`);
 
 const cut = html.indexOf('<p class="colophon">');
 const before = cut > -1 ? html.slice(0, cut) : html;
 const after = cut > -1 ? html.slice(cut) : '';
 ---
 <Fragment set:html={before} />
+{after && <Dispatch variant="story" />}
 <Comments page={slug}>
   {after && (
     <div class="story-social">
