@@ -85,7 +85,14 @@ if (story.stopsRow) {
   const firstN = {};
   for (const m of html.matchAll(/<section class="chapter" id="([^"]+)"[\s\S]*?data-n="(\d+)"/g)) firstN[m[1]] = +m[2];
   const days = Object.fromEntries([...html.matchAll(/<a href="#([^"]+)"><span class="it-day">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]));
-  const cards = chapters.map((c) => ({ ...c, p: storyPhoto(slug, firstN[c.id]), day: days[c.id] })).filter((c) => c.p);
+  // Karthik's rule: never show the same photo twice in a story. Each card uses an unused gallery photo
+  // taken next to the chapter's first photo (nearest file number), so it shows the same place.
+  const used = new Set([...html.matchAll(/data-n="(\d+)"/g)].map((m) => +m[1]));
+  const near = (n) => {
+    for (let d = 1; d <= 12; d++) for (const k of [n + d, n - d]) if (col?.byN[k] && !used.has(k)) { used.add(k); return col.byN[k]; }
+    return null;
+  };
+  const cards = chapters.map((c) => ({ ...c, p: firstN[c.id] != null ? near(firstN[c.id]) : null, day: days[c.id] })).filter((c) => c.p);
   if (cards.length > 2) {
     const row = `<section class="stops" aria-labelledby="stops-t">
   <div class="stops-head"><div><p class="stops-k">The stops</p><h2 id="stops-t">Along the way</h2></div>
