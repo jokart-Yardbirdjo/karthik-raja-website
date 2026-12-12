@@ -71,7 +71,7 @@ const bar = `<div class="actbar" role="region" aria-label="About this story">
     <span class="ab-when">Published ${longDate(story.published)}${story.updated ? ` · Updated ${longDate(story.updated)}` : ''}</span></div>
   <div class="ab-act">
     <button type="button" class="ab-btn ab-share">${shareSvg}<span>Share</span></button>
-    <a class="ab-btn ab-love" href="#comments" hidden><span aria-hidden="true">♡</span><span class="ab-n"></span><span class="ab-sr">Love this story</span></a>
+    <button type="button" class="ab-btn ab-love" aria-pressed="false" hidden><span class="ab-h" aria-hidden="true">♡</span><span class="ab-n"></span><span class="ab-sr">Love this story</span></button>
     <a class="ab-btn ab-talk" href="#comments" hidden>${talkSvg}<span class="ab-n"></span><span class="ab-sr">Comments</span></a>
   </div>
 </div>`;
@@ -164,7 +164,8 @@ const css = `<style>
 .ab-btn:hover{border-color:var(--ink)}
 .ab-btn[hidden]{display:none}
 .ab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ab-love span[aria-hidden]{font-size:15px;color:var(--coral,#c2522d)}
+.ab-love .ab-h{font-size:15px;color:var(--coral,#c2522d)}
+.ab-love[aria-pressed="true"]{border-color:var(--coral,#c2522d)}
 .stops{margin:8px 0 24px;padding:40px 0 8px}
 .stops-head{max-width:var(--col,1200px);margin:0 auto 18px;padding:0 clamp(16px,6vw,96px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .stops-k{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--coral,#c2522d);margin:0 0 10px}
@@ -197,8 +198,9 @@ if(sh)sh.addEventListener('click',function(){var u=location.href.split('#')[0];
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent='Link copied';setTimeout(function(){s.textContent=t},2000)}).catch(function(){});});
 var love=document.querySelector('.ab-love'),talk=document.querySelector('.ab-talk');
 function sync(){var kh=document.querySelector('.kh:not([hidden]) .kh-n'),list=document.querySelector('.kr-comments:not([hidden]) .kc-list');
-  if(kh&&love){love.hidden=false;love.querySelector('.ab-n').textContent=kh.textContent||'';}
+  if(kh&&love){love.hidden=false;love.querySelector('.ab-n').textContent=kh.textContent||'';var on=kh.closest('.kh-btn').getAttribute('aria-pressed')==='true';love.setAttribute('aria-pressed',on?'true':'false');love.querySelector('.ab-h').textContent=on?'♥':'♡';}
   if(list&&talk){var n=[].filter.call(list.children,function(li){return !li.classList.contains('kc-empty')}).length;talk.hidden=false;talk.querySelector('.ab-n').textContent=n?String(n):'';}}
+if(love)love.addEventListener('click',function(){var b=document.querySelector('.kh-btn');if(b)b.click();});
 var eng=document.querySelector('.kr-engage');if(eng){new MutationObserver(sync).observe(eng,{subtree:true,childList:true,characterData:true,attributes:true});sync();}
 var box=document.querySelector('.stops-box');if(box){var tr=box.querySelector('.stops-track'),btns=document.querySelectorAll('.stops-ctl button');
   var st=function(){var max=tr.scrollWidth-tr.clientWidth,x=tr.scrollLeft;box.classList.toggle('can-l',x>2);box.classList.toggle('can-r',x<max-2);btns.forEach(function(b){b.disabled=+b.dataset.dir<0?x<=2:x>=max-2})};
