@@ -189,8 +189,13 @@ if (kss && enabled()) {
         if(e.target.closest('a')||dragMoved) return;
         if(n!==i){ clearTimeout(tapT); tapT=null; go(n); return }
         if(ss.dataset.hearts!=='on'||!p.key){ flip(c); return }
-        if(tapT){ clearTimeout(tapT); tapT=null; love(c,p); return }
-        tapT=setTimeout(function(){ tapT=null; flip(c) },260);
+        // A computer's double-click can be slower than the wait below; the browser still marks
+        // its second click (detail 2), so undo the flip the first click made and love it.
+        if(tapT||e.detail>=2){
+          if(tapT){ clearTimeout(tapT); tapT=null }
+          else if(c===tapFlipped&&performance.now()-tapFlipAt<900) flip(c);
+          love(c,p); return }
+        tapT=setTimeout(function(){ tapT=null; flip(c); tapFlipped=c; tapFlipAt=performance.now() },280);
       });
       stage.insertBefore(c,cap); covers.push(c);
       var s=el('img'); s.alt=p.title; classicBox.appendChild(s); shots.push(s);
@@ -230,7 +235,7 @@ if (kss && enabled()) {
     ss.style.setProperty('--kss-kb',(speed+2)+'s');
   }
   function flip(c,on){ c=c||covers[i]; if(!c) return; if(style!=='flow'&&on!==false) return; c.classList.toggle('flipped',on); ss.classList.toggle('isflipped',covers[i].classList.contains('flipped')) }
-  var tapT=null;
+  var tapT=null, tapFlipped=null, tapFlipAt=0;
   function love(c,p){
     var h=el('span','kss-burst','♥'); h.setAttribute('aria-hidden','true');
     c.querySelector(c.classList.contains('flipped')?'.kss-back':'.kss-front').appendChild(h);
