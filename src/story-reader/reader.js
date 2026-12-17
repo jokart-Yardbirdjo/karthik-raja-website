@@ -151,7 +151,7 @@
 
   // ---------- 4. Magazine: pages you flip ----------
   const Magazine = (() => {
-    let view, stage, book, flip, toc = [], size = '', built = false, startAnchor = null, hintShown = false;
+    let view, stage, book, flip, fstate = 'read', toc = [], last = null, built = false, startAnchor = null, hintShown = false;
     const PF_SRC = window.KR_PAGEFLIP_SRC; // set by the page; the library is fetched the first time a reader opens Magazine
 
     const loadLib = () => window.St ? Promise.resolve() : new Promise((res, rej) => {
@@ -462,9 +462,10 @@
 
     const render = () => {
       const P = measure();
-      const key = `${P.two}|${P.w}|${P.h}`;
-      if (built && key === size) return;
-      size = key;
+      // Small height changes (a phone's address bar showing or hiding) keep the pages as they are;
+      // only a real change of size sets the pages again.
+      if (built && last && P.two === last.two && Math.abs(P.w - last.w) < 2 && Math.abs(P.h - last.h) < last.h * 0.15) { relayout(); return; }
+      last = P;
       const keep = startAnchor;
       if (flip) { try { flip.destroy(); } catch {} flip = null; }
       stage.innerHTML = '';
@@ -478,15 +479,31 @@
       if (keep) { const i = pages.findIndex((p) => p.anchor === keep); if (i > 0) start = i; }
       flip = new window.St.PageFlip(book, {
         width: P.w, height: P.h, size: 'fixed', showCover: true, usePortrait: !P.two, autoSize: true,
-        maxShadowOpacity: 0.35, flippingTime: 800, mobileScrollSupport: false, startPage: start, drawShadow: true,
+        maxShadowOpacity: 0.3, flippingTime: P.two ? 750 : 550, mobileScrollSupport: false, startPage: start, drawShadow: true,
+        // On touch screens the book takes no touches itself: taps and swipes below turn the pages,
+        // which is smoother on phones. With a mouse, click a page or drag its corner.
+        useMouseEvents: !touchy, disableFlipByClick: false,
       });
       flip.loadFromHTML($$('.mg-page', book));
+      fstate = 'read';
+      flip.on('changeState', (e) => { fstate = e.data; });
       flip.on('flip', counter);
       flip.on('changeOrientation', counter);
       built = true;
       counter();
     };
 
+    // The book measures itself from the screen; while the Blog or Text view is showing it is hidden
+    // and measures nothing, so measure again whenever it is shown.
+    const touchy = matchMedia('(pointer: coarse)').matches;
+    const relayout = () => {
+      if (!flip) return;
+      requestAnimationFrame(() => {
+        try { flip.getUI().update(); } catch {}
+        // If the book still has the wrong shape (one page where two belong, or the reverse), set it again.
+        if (!flip || (flip.getOrientation() === 'landscape') !== last.two) { built = false; render(); }
+      });
+    };
     const go = (n) => { if (flip) flip.flip(+n); };
     const build = () => {
       view = h('div', 'mg-view');
@@ -503,6 +520,23 @@
         if (g) { e.preventDefault(); e.stopPropagation(); if (g.classList.contains('mg-tocb')) go(1); else go(g.dataset.go); return; }
         if (e.target.closest('.mg-prev')) flip?.flipPrev(); else if (e.target.closest('.mg-next')) flip?.flipNext();
       });
+      // Touch screens: tap the left side to go back, the right side to go forward, or swipe.
+      let down = null;
+      stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+      stage.addEventListener('pointerup', (e) => {
+        const d = down; down = null;
+        if (!d || !flip || !touchy || e.target.closest('a,button')) return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        let dir = 0;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) dir = dx < 0 ? 1 : -1;
+        else if (Math.hypot(dx, dy) < 12 && Date.now() - d.t < 500) {
+          const r = stage.getBoundingClientRect();
+          dir = e.clientX < r.left + r.width * (flip.getOrientation() === 'landscape' ? 0.5 : 0.35) ? -1 : 1;
+        }
+        if (!dir || fstate === 'flipping') return;
+        dir > 0 ? flip.flipNext() : flip.flipPrev();
+      });
+      stage.addEventListener('pointercancel', () => { down = null; });
       let t;
       addEventListener('resize', () => { if (mode !== 'magazine') return; clearTimeout(t); t = setTimeout(render, 250); });
       document.addEventListener('keydown', (e) => {
