@@ -1,0 +1,292 @@
+---
+// Slideshow with an iPod-style Cover Flow: photos fan out in 3D, the middle one flips over
+// to show its caption, and visitors choose how long each photo stays (2 to 20 seconds).
+// "Classic" is a one-photo crossfade. Speed, caption mode and style are remembered.
+// Opened by any [data-lb-play="<group selector>"] button, or by the viewer's Slideshow button
+// through window.kSlideshow.open(groupElement, index). It reads the same data-* attributes
+// as Lightbox.astro, plus data-src (smaller photo), data-w and data-h, and the group's
+// data-lb-label (shown at the top).
+---
+<div class="kss" id="kss" role="dialog" aria-modal="true" aria-label="Slideshow" aria-hidden="true" data-style="flow" data-cap="below">
+  <div class="kss-top">
+    <div class="kss-where"><b id="kssLabel"></b> <span id="kssCount"></span></div>
+    <button class="kss-close" id="kssClose" type="button">Close ✕</button>
+  </div>
+  <div class="kss-stage" id="kssStage">
+    <div class="kss-cl" id="kssClassic"></div>
+    <div class="kss-cap" id="kssCap"><div class="kss-cin">
+      <h2 id="kssT"></h2><p class="kss-place" id="kssP"></p><p class="kss-text" id="kssX"></p>
+      <p class="kss-hint" id="kssHint"></p>
+    </div></div>
+    <div class="kss-toast" id="kssToast" aria-live="polite"></div>
+  </div>
+  <div class="kss-scrub"><span id="kssA">1</span><input type="range" id="kssScrub" min="0" max="0" value="0" aria-label="Jump to photograph"><span id="kssB"></span></div>
+  <div class="kss-bar">
+    <div class="kss-grp">
+      <button class="kss-ib" id="kssPrev" type="button" aria-label="Previous photograph">‹</button>
+      <button class="kss-ib kss-play" id="kssPlay" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#3a3733" stroke-width="2"/><circle id="kssRing" cx="8" cy="8" r="7" fill="none" stroke="#e48a64" stroke-width="2" stroke-dasharray="44" stroke-dashoffset="44" transform="rotate(-90 8 8)"/></svg><span id="kssPlayL">Play</span></button>
+      <button class="kss-ib" id="kssNext" type="button" aria-label="Next photograph">›</button>
+    </div>
+    <div class="kss-grp">
+      <span class="kss-lbl">Each photo</span>
+      <div class="kss-speed"><button id="kssSlower" type="button" aria-label="Show each photo longer">−</button><output id="kssSpeed"></output><button id="kssFaster" type="button" aria-label="Show each photo for less time">+</button></div>
+    </div>
+    <div class="kss-grp">
+      <span class="kss-lbl">Captions</span>
+      <div class="kss-seg" id="kssCapSeg"><button data-v="below" type="button">Below</button><button data-v="flip" type="button">Flip</button><button data-v="off" type="button">Off</button></div>
+    </div>
+    <div class="kss-grp">
+      <span class="kss-lbl">Style</span>
+      <div class="kss-seg" id="kssStyleSeg"><button data-v="flow" type="button">Cover Flow</button><button data-v="classic" type="button">Classic</button></div>
+    </div>
+  </div>
+  <p class="kss-keys">← → move · Space play/pause · Enter flip · + / − speed · drag, swipe or scroll the photos</p>
+</div>
+
+<style is:global>
+  .kss{position:fixed;inset:0;z-index:120;background:radial-gradient(120% 70% at 50% 38%,#1d1b19 0%,#0b0b0a 62%);color:#ece7de;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s;overflow:hidden;font-family:var(--sans)}
+  .kss.open{opacity:1;pointer-events:auto}
+  .kss-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 0;flex:none}
+  .kss-where{font:600 11px/1.3 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#8f887d}
+  .kss-where b{color:#ece7de;font-weight:600;margin-right:10px}
+  .kss-close{background:transparent;border:1px solid #3a3733;color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:10px 14px;cursor:pointer}
+  .kss-close:hover{border-color:#ece7de}
+  .kss-stage{position:relative;flex:1 1 auto;min-height:0;perspective:1100px;perspective-origin:50% 40%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .kss-cf{position:absolute;left:50%;bottom:var(--kss-floor,30%);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .5s;cursor:pointer}
+  .kss-cf.far{visibility:hidden}
+  .kss-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+  .kss-cf.flipped .kss-in{transform:rotateY(180deg)}
+  .kss-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .kss-front{-webkit-box-reflect:below 3px linear-gradient(transparent 68%,rgba(255,255,255,.16))}
+  .kss-front img{width:100%;height:100%;object-fit:cover;display:block;background:#1e1c1a;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .kss-shade{position:absolute;inset:0;background:#0b0b0a;opacity:0;transition:opacity .7s;pointer-events:none}
+  .kss-back{transform:rotateY(180deg);background:#f4efe6;color:#1c1a17;padding:clamp(14px,3.2%,30px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .kss-back .bk-place{font:600 10px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#b4593a;margin:0 0 6px}
+  .kss-back h3{font:400 clamp(17px,2.1vw,26px)/1.15 var(--display);margin:0 0 10px}
+  .kss-back .bk-cap{font:400 clamp(12.5px,1.05vw,15px)/1.6 var(--serif);color:#3d3832;margin:0;overflow:auto;flex:1;padding-right:4px}
+  .kss-back .bk-cam{font:400 11px/1.5 var(--sans);color:#7a7268;border-top:1px solid #d9d1c3;padding-top:8px;margin:10px 0 0}
+  .kss-back .bk-links{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 0}
+  .kss-back .bk-links a{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#1c1a17;text-decoration:none;border-bottom:1px solid #b4593a;padding-bottom:3px}
+  .kss-back .bk-links:empty{display:none}
+  .kss-cap{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,92vw);text-align:center;height:var(--kss-floor,30%);padding-top:var(--kss-refl,40px);perspective:800px;pointer-events:none}
+  .kss-cin{transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,.7,.2,1),opacity .4s}
+  .kss-cap.turn .kss-cin{transform:rotateX(-88deg);opacity:0;transition:none}
+  .kss.isflipped .kss-cin{opacity:0;transform:translateY(8px)}
+  .kss-cap h2{font:400 clamp(20px,2.6vw,32px)/1.15 var(--display);margin:0 0 6px;color:#fff}
+  .kss-place{font:500 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#e48a64;margin:0 0 10px}
+  .kss-text{font:400 15px/1.6 var(--serif);color:#c3bcb0;margin:0 auto;max-width:640px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kss-hint{font:500 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#8f887d;margin:12px 0 0}
+  .kss[data-cap="off"] .kss-cap,.kss[data-cap="flip"][data-style="flow"] .kss-text,.kss[data-style="classic"] .kss-hint{display:none}
+  .kss[data-style="classic"] .kss-cf{display:none}
+  .kss-cl{position:absolute;inset:0 0 var(--kss-floor,30%);display:none}
+  .kss[data-style="classic"] .kss-cl{display:block}
+  .kss-cl img{position:absolute;inset:16px 24px 0;width:calc(100% - 48px);height:calc(100% - 16px);object-fit:contain;opacity:0;transition:opacity 1s;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+  .kss-cl img.on{opacity:1;animation:kssKb var(--kss-kb,12s) linear forwards}
+  @keyframes kssKb{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .kss-scrub{flex:none;display:flex;align-items:center;gap:12px;width:min(720px,88vw);margin:0 auto 6px;font:500 11px/1 var(--sans);color:#8f887d}
+  .kss-scrub input{flex:1;-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer;margin:0}
+  .kss-scrub input::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#6e675e var(--pct,0%),#2f2c29 var(--pct,0%));border-radius:3px}
+  .kss-scrub input::-moz-range-track{height:3px;background:#2f2c29;border-radius:3px}
+  .kss-scrub input::-moz-range-progress{height:3px;background:#6e675e}
+  .kss-scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:12px;border-radius:7px;background:#d9d2c6;margin-top:-4.5px;border:0}
+  .kss-scrub input::-moz-range-thumb{width:34px;height:12px;border-radius:7px;background:#d9d2c6;border:0}
+  .kss-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+  .kss-grp{display:flex;align-items:center;gap:6px}
+  .kss-lbl{font:600 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#8f887d;margin-right:4px}
+  .kss-ib{background:transparent;border:1px solid #3a3733;color:#ece7de;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;height:38px;min-width:38px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .kss-ib:hover{border-color:#ece7de}
+  .kss-play{min-width:118px;border-color:#ece7de}
+  .kss-seg{display:inline-flex;border:1px solid #3a3733}
+  .kss-seg button{background:transparent;border:0;color:#8f887d;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;height:36px;padding:0 12px;cursor:pointer}
+  .kss-seg button+button{border-left:1px solid #3a3733}
+  .kss-seg button[aria-pressed="true"]{background:#ece7de;color:#141210}
+  .kss-speed{display:inline-flex;align-items:center;border:1px solid #3a3733;height:38px}
+  .kss-speed button{background:transparent;border:0;color:#ece7de;width:36px;height:100%;font:400 20px/1 var(--sans);cursor:pointer}
+  .kss-speed button:hover{background:#1f1d1b}
+  .kss-speed button:disabled{color:#4a463f;cursor:default;background:transparent}
+  .kss-speed output{min-width:84px;text-align:center;font:600 12px/1 var(--sans);letter-spacing:.06em;border-left:1px solid #3a3733;border-right:1px solid #3a3733;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .kss-speed output small{font:500 9px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#8f887d}
+  .kss-toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(20,18,16,.88);border:1px solid #3a3733;padding:12px 18px;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:opacity .25s;pointer-events:none;z-index:500;white-space:nowrap}
+  .kss-toast.on{opacity:1}
+  .kss-keys{font:500 10.5px/1.4 var(--sans);color:#5d5850;text-align:center;margin:0;padding:0 0 10px;flex:none}
+  @media (max-width:760px){
+    .kss-top{padding:12px 14px 0}
+    .kss-where{letter-spacing:.14em;font-size:10px}
+    .kss-bar{gap:10px;padding:6px 10px calc(12px + env(safe-area-inset-bottom))}
+    .kss-lbl,.kss-keys{display:none}
+    .kss-play{min-width:96px}
+    .kss-speed output{min-width:66px}
+    .kss-seg button{padding:0 9px;font-size:10px}
+    .kss-text{font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){.kss-cf,.kss-in,.kss-cin{transition-duration:.01s}.kss-cl img.on{animation:none}}
+</style>
+
+<script is:inline>
+(function(){
+  var ss=document.getElementById('kss'); if(!ss) return;
+  var $=function(id){return document.getElementById(id)};
+  var stage=$('kssStage'), cap=$('kssCap'), classicBox=$('kssClassic');
+  var STEPS=[2,3,4,5,6,8,10,12,15,20];
+  var store=function(k,v){try{if(v===undefined)return localStorage.getItem('kss-'+k);localStorage.setItem('kss-'+k,v)}catch(e){}};
+  var speed=+store('speed')||5, capMode=store('cap')||'below', style=store('style')||'flow';
+  if(STEPS.indexOf(speed)<0) speed=5;
+  var P=[], covers=[], shots=[], i=0, playing=false, timer=null, raf=null, phaseStart=0, phaseLen=1, flipPhase=false, lastFocus=null, G={h:200};
+
+  function read(el){var d=el.dataset;return {full:d.full,src:d.src||d.full,title:d.title||'',place:d.place||'',cap:d.caption||'',cam:d.camera||'',time:d.time||'',buy:d.buy||'',story:d.story||'',ar:(+d.w&&+d.h)?(+d.w/+d.h):1.5}}
+
+  function measure(){
+    var W=stage.clientWidth, H=stage.clientHeight, small=W<700;
+    var capH=Math.max(170, H*.30);
+    var h=Math.max(80,Math.min((H-capH)*.86, W*(small?.56:.33)));
+    var floor=capH+Math.max(0,(H-capH-h)*(small?.42:.25));
+    G={h:h,small:small};
+    ss.style.setProperty('--kss-floor',floor+'px'); ss.style.setProperty('--kss-refl',Math.round(h*.2)+'px');
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+  function build(){
+    covers.forEach(function(c){c.remove()}); classicBox.innerHTML=''; covers=[]; shots=[];
+    P.forEach(function(p,n){
+      var c=el('div','kss-cf'), inner=el('div','kss-in'), front=el('div','kss-face kss-front'), back=el('div','kss-face kss-back');
+      var img=el('img'); img.alt=p.title; img.draggable=false; img.decoding='async';
+      img.onload=function(){ if(img.naturalWidth&&Math.abs(img.naturalWidth/img.naturalHeight-p.ar)>.05){p.ar=img.naturalWidth/img.naturalHeight; layout()} };
+      front.appendChild(img); front.appendChild(el('div','kss-shade'));
+      back.appendChild(el('p','bk-place',p.place)); back.appendChild(el('h3','',p.title)); back.appendChild(el('p','bk-cap',p.cap));
+      var cam=[p.cam,p.time].filter(Boolean).join('  ·  '); if(cam) back.appendChild(el('p','bk-cam',cam));
+      var links=el('p','bk-links');
+      if(p.story){var a=el('a','','Read in the story →');a.href=p.story;links.appendChild(a)}
+      if(p.buy){var b=el('a','','Buy a print ↗');b.href=p.buy;b.target='_blank';b.rel='noopener';links.appendChild(b)}
+      back.appendChild(links);
+      inner.appendChild(front); inner.appendChild(back); c.appendChild(inner);
+      c.addEventListener('click',function(e){ if(e.target.closest('a')||dragMoved) return; if(n===i) flip(c); else go(n) });
+      stage.insertBefore(c,cap); covers.push(c);
+      var s=el('img'); s.alt=p.title; classicBox.appendChild(s); shots.push(s);
+    });
+  }
+  function layout(){
+    if(!covers.length) return; measure();
+    var h=G.h, cw=h*P[i].ar, small=G.small;
+    var side=h*(small?.2:.19), first=h*(small?.14:.18), depth=h*.35, ang=68, rad=ang*Math.PI/180, reach=small?4:8;
+    covers.forEach(function(c,n){
+      var k=n-i, a=Math.abs(k), s=Math.sign(k), w=h*P[n].ar;
+      if(a>reach+2){ c.classList.add('far'); c.style.opacity=0; return }
+      c.classList.remove('far');
+      c.style.width=w+'px'; c.style.height=h+'px'; c.style.marginLeft=(-w/2)+'px';
+      var x=0,z=0,ry=0;
+      if(k){ x=s*(cw/2+first+(a-1)*side+w*.3*Math.cos(rad)); z=-(depth+w*.5*Math.sin(rad)); ry=-s*ang }
+      c.style.transform='translate3d('+x.toFixed(1)+'px,0,'+z.toFixed(1)+'px) rotateY('+ry+'deg)';
+      c.style.zIndex=100-a; c.style.opacity=a>reach?0:1; c.style.pointerEvents=a>reach?'none':'';
+      c.querySelector('.kss-shade').style.opacity=k?Math.min(.18+a*.1,.7):0;
+      var im=c.querySelector('img'); if(!im.getAttribute('src')) im.src=P[n].src;
+      if(k) c.classList.remove('flipped');
+    });
+    ss.classList.toggle('isflipped',covers[i].classList.contains('flipped'));
+  }
+  function captionAndCounter(){
+    var p=P[i];
+    cap.classList.add('turn'); void cap.offsetWidth;
+    $('kssT').textContent=p.title; $('kssP').textContent=p.place; $('kssX').textContent=p.cap;
+    $('kssHint').textContent=capMode==='flip'?(playing?'Each photo turns over to show its story':'Tap the photo to turn it over'):'Tap the photo to flip it and read more';
+    requestAnimationFrame(function(){cap.classList.remove('turn')});
+    $('kssCount').textContent=(i+1)+' of '+P.length;
+    var sc=$('kssScrub'); sc.value=i; sc.style.setProperty('--pct',(P.length>1?i/(P.length-1)*100:0)+'%');
+  }
+  function classic(){
+    shots.forEach(function(s,n){ if(Math.abs(n-i)<=1&&!s.getAttribute('src')) s.src=P[n].full; s.classList.toggle('on',n===i) });
+    ss.style.setProperty('--kss-kb',(speed+2)+'s');
+  }
+  function flip(c,on){ c=c||covers[i]; if(!c) return; if(style!=='flow'&&on!==false) return; c.classList.toggle('flipped',on); ss.classList.toggle('isflipped',covers[i].classList.contains('flipped')) }
+  function go(n){ i=Math.max(0,Math.min(P.length-1,n)); flipPhase=false; layout(); captionAndCounter(); classic(); if(playing) schedule(false) }
+  function step(d){ go((i+d+P.length)%P.length) }
+
+  // Flip captions: the photo shows for the set time, then turns over for the same time.
+  var flipping=function(){return capMode==='flip'&&style==='flow'};
+  function schedule(toBack){
+    clearTimeout(timer); flipPhase=toBack; phaseStart=performance.now(); phaseLen=speed*1000;
+    timer=setTimeout(function(){
+      if(flipping()&&!flipPhase){ flip(covers[i],true); schedule(true) }
+      else { var was=flipPhase; flip(covers[i],false); setTimeout(function(){ go((i+1)%P.length) }, was?350:0) }
+    }, phaseLen);
+    cancelAnimationFrame(raf); ring();
+  }
+  function ring(){
+    var r=$('kssRing');
+    if(!playing){ r.style.strokeDashoffset=44; return }
+    var t=Math.min(1,(performance.now()-phaseStart)/phaseLen), frac=((flipPhase?1:0)+t)/(flipping()?2:1);
+    r.style.strokeDashoffset=(44*(1-frac)).toFixed(2); raf=requestAnimationFrame(ring);
+  }
+  function setPlay(on){
+    playing=on; $('kssPlay').setAttribute('aria-pressed',on); $('kssPlayL').textContent=on?'Pause':'Play';
+    if(on) schedule(false); else { clearTimeout(timer); cancelAnimationFrame(raf); flip(covers[i],false); ring() }
+    captionAndCounter();
+  }
+  function paintSpeed(){
+    var label=speed<=3?'Brisk':speed<=6?'Relaxed':speed<=10?'Slow':'Linger';
+    $('kssSpeed').innerHTML=speed+' sec<small>'+label+'</small>';
+    $('kssSlower').disabled=speed>=STEPS[STEPS.length-1]; $('kssFaster').disabled=speed<=STEPS[0];
+  }
+  function setSpeed(dir){
+    var k=Math.max(0,Math.min(STEPS.length-1,STEPS.indexOf(speed)+dir)); speed=STEPS[k]; store('speed',speed); paintSpeed();
+    toast(speed+' seconds a photo'+(flipping()?', then '+speed+' on its story':''));
+    if(playing) schedule(flipPhase);
+  }
+  var tt; function toast(t){var e=$('kssToast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('on')},1400)}
+  function seg(id,val,cb){ [].forEach.call($(id).children,function(b){ b.setAttribute('aria-pressed',b.dataset.v===val); b.onclick=function(){ cb(b.dataset.v); seg(id,b.dataset.v,cb) } }) }
+  function setCap(v){ capMode=v; store('cap',v); ss.dataset.cap=v; flip(covers[i],false); captionAndCounter(); if(playing) schedule(false) }
+  function setStyle(v){ style=v; store('style',v); ss.dataset.style=v; flip(covers[i],false); layout(); captionAndCounter(); classic(); if(playing) schedule(false) }
+
+  function open(group,n,autoplay){
+    P=[].map.call(group.querySelectorAll('[data-lb]'),read); if(!P.length) return;
+    lastFocus=document.activeElement;
+    $('kssLabel').textContent=group.dataset.lbLabel||'';
+    ss.classList.add('open'); ss.setAttribute('aria-hidden','false'); document.documentElement.style.overflow='hidden';
+    ss.dataset.cap=capMode; ss.dataset.style=style;
+    seg('kssCapSeg',capMode,setCap); seg('kssStyleSeg',style,setStyle); paintSpeed();
+    $('kssScrub').max=P.length-1; $('kssB').textContent=P.length;
+    build(); i=Math.max(0,Math.min(P.length-1,n||0));
+    covers.forEach(function(c){c.style.transition='none'}); layout(); captionAndCounter(); classic();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){covers.forEach(function(c){c.style.transition=''})})});
+    setPlay(autoplay!==false); $('kssPlay').focus();
+  }
+  function close(){
+    setPlay(false); ss.classList.remove('open'); ss.setAttribute('aria-hidden','true'); document.documentElement.style.overflow='';
+    setTimeout(function(){ if(!ss.classList.contains('open')){ covers.forEach(function(c){c.remove()}); covers=[]; classicBox.innerHTML=''; shots=[] } },400);
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  window.kSlideshow={open:open};
+
+  document.addEventListener('click',function(e){
+    var s=e.target.closest&&e.target.closest('[data-lb-play]'); if(!s) return;
+    var g=document.querySelector(s.getAttribute('data-lb-play')); if(!g) return;
+    e.preventDefault(); e.stopImmediatePropagation(); open(g,0,true);
+  },true);
+  $('kssClose').onclick=close;
+  $('kssPrev').onclick=function(){step(-1)}; $('kssNext').onclick=function(){step(1)};
+  $('kssPlay').onclick=function(){setPlay(!playing)};
+  $('kssSlower').onclick=function(){setSpeed(1)}; $('kssFaster').onclick=function(){setSpeed(-1)};
+  $('kssScrub').oninput=function(){go(+this.value)};
+  addEventListener('resize',function(){ if(ss.classList.contains('open')) layout() });
+  document.addEventListener('keydown',function(e){
+    if(!ss.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    else if(e.key==='ArrowRight') step(1);
+    else if(e.key==='ArrowLeft') step(-1);
+    else if(e.key===' '){ e.preventDefault(); setPlay(!playing) }
+    else if(e.key==='Enter'&&!/^(BUTTON|A|INPUT)$/.test(e.target.tagName)){ e.preventDefault(); flip() }
+    else if(e.key==='+'||e.key==='=') setSpeed(-1);
+    else if(e.key==='-'||e.key==='_') setSpeed(1);
+  });
+  // Drag or swipe to flick through, like spinning the iPod wheel; a trackpad or mouse wheel works too.
+  var dragX=null, dragI=0, dragMoved=false;
+  stage.addEventListener('pointerdown',function(e){ if(e.target.closest('.kss-back')) return; dragX=e.clientX; dragI=i; dragMoved=false });
+  addEventListener('pointermove',function(e){ if(dragX===null) return; var dx=e.clientX-dragX;
+    if(Math.abs(dx)>8) dragMoved=true; if(!dragMoved) return;
+    var n=Math.max(0,Math.min(P.length-1,dragI-Math.round(dx/(G.h*.32)))); if(n!==i) go(n) });
+  addEventListener('pointerup',function(){ dragX=null; setTimeout(function(){dragMoved=false},0) });
+  addEventListener('pointercancel',function(){ dragX=null; dragMoved=false });
+  var acc=0, last=0;
+  stage.addEventListener('wheel',function(e){ if(e.target.closest('.kss-back')) return; e.preventDefault();
+    acc+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; var now=performance.now();
+    if(Math.abs(acc)>60&&now-last>140){ step(acc>0?1:-1); acc=0; last=now } },{passive:false});
+})();
+</script>
