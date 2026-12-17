@@ -1,7 +1,8 @@
 ---
 // Slideshow with an iPod-style Cover Flow: photos fan out in 3D, the middle one flips over
 // to show its caption, and visitors choose how long each photo stays (2 to 20 seconds).
-// "Classic" is a one-photo crossfade. Speed, caption mode and style are remembered.
+// "Classic" is a one-photo crossfade. Defaults: 3 seconds, captions below, Cover Flow.
+// Speed, caption mode and style are remembered (keys start kss2-; the prefix changed when the defaults did).
 // Opened by any [data-lb-play="<group selector>"] button, or by the viewer's Slideshow button
 // through window.kSlideshow.open(groupElement, index). It reads the same data-* attributes
 // as Lightbox.astro, plus data-src (smaller photo), data-w and data-h, and the group's
@@ -29,7 +30,7 @@
     </div>
     <div class="kss-grp">
       <span class="kss-lbl">Each photo</span>
-      <div class="kss-speed"><button id="kssSlower" type="button" aria-label="Show each photo longer">−</button><output id="kssSpeed"></output><button id="kssFaster" type="button" aria-label="Show each photo for less time">+</button></div>
+      <div class="kss-speed"><button id="kssLess" type="button" aria-label="Fewer seconds on each photo">−</button><output id="kssSpeed"></output><button id="kssMore" type="button" aria-label="More seconds on each photo">+</button></div>
     </div>
     <div class="kss-grp">
       <span class="kss-lbl">Captions</span>
@@ -40,7 +41,7 @@
       <div class="kss-seg" id="kssStyleSeg"><button data-v="flow" type="button">Cover Flow</button><button data-v="classic" type="button">Classic</button></div>
     </div>
   </div>
-  <p class="kss-keys">← → move · Space play/pause · Enter flip · + / − speed · drag, swipe or scroll the photos</p>
+  <p class="kss-keys">← → move · Space play/pause · Enter flip · + / − seconds · drag, swipe or scroll the photos</p>
 </div>
 
 <style is:global>
@@ -59,6 +60,8 @@
   .kss-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .kss-front{-webkit-box-reflect:below 3px linear-gradient(transparent 68%,rgba(255,255,255,.16))}
   .kss-front img{width:100%;height:100%;object-fit:cover;display:block;background:#1e1c1a;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .kss-burst{position:absolute;left:50%;top:50%;z-index:5;font:400 clamp(64px,12vw,140px)/1 var(--sans);color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45);transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;animation:kssBurst .95s cubic-bezier(.2,.9,.3,1.2) forwards}
+  @keyframes kssBurst{15%{transform:translate(-50%,-50%) scale(1.15);opacity:.95}30%{transform:translate(-50%,-50%) scale(.95)}45%{transform:translate(-50%,-50%) scale(1)}75%{opacity:.95}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
   .kss-shade{position:absolute;inset:0;background:#0b0b0a;opacity:0;transition:opacity .7s;pointer-events:none}
   .kss-back{transform:rotateY(180deg);background:#f4efe6;color:#1c1a17;padding:clamp(14px,3.2%,30px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
   .kss-back .bk-place{font:600 10px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#b4593a;margin:0 0 6px}
@@ -122,18 +125,41 @@
   @media (prefers-reduced-motion:reduce){.kss-cf,.kss-in,.kss-cin{transition-duration:.01s}.kss-cl img.on{animation:none}}
 </style>
 
+<script>
+// Double-tap hearts, shared with the photo viewer's heart (src/lib/firebase-site.js, id photo-<key>).
+import { enabled, hearted, heartCount, heartTap } from '../lib/firebase-site.js';
+const kss = document.getElementById('kss');
+if (kss && enabled()) {
+  kss.dataset.hearts = 'on';
+  const toast = (t: string) => {
+    const e = document.getElementById('kssToast'); if (!e) return;
+    e.textContent = t; e.classList.add('on');
+    clearTimeout((e as any)._t); (e as any)._t = setTimeout(() => e.classList.remove('on'), 1600);
+  };
+  const said = (n: number) => '♥ You love this photo' + (n > 1 ? ` · ${n} hearts` : '');
+  kss.addEventListener('kss-love', async (ev) => {
+    const id = 'photo-' + (ev as CustomEvent).detail.key;
+    if (hearted(id)) { toast(said(await heartCount(id).catch(() => 0))); return; }
+    try {
+      await heartTap(id);
+      toast(said(await heartCount(id).catch(() => 1)));
+    } catch (err) { console.warn('hearts', err); toast(hearted(id) ? said(0) : 'Could not save the heart, try again'); }
+  });
+}
+</script>
+
 <script is:inline>
 (function(){
   var ss=document.getElementById('kss'); if(!ss) return;
   var $=function(id){return document.getElementById(id)};
   var stage=$('kssStage'), cap=$('kssCap'), classicBox=$('kssClassic');
   var STEPS=[2,3,4,5,6,8,10,12,15,20];
-  var store=function(k,v){try{if(v===undefined)return localStorage.getItem('kss-'+k);localStorage.setItem('kss-'+k,v)}catch(e){}};
-  var speed=+store('speed')||5, capMode=store('cap')||'below', style=store('style')||'flow';
-  if(STEPS.indexOf(speed)<0) speed=5;
+  var store=function(k,v){try{if(v===undefined)return localStorage.getItem('kss2-'+k);localStorage.setItem('kss2-'+k,v)}catch(e){}};
+  var speed=+store('speed')||3, capMode=store('cap')||'below', style=store('style')||'flow';
+  if(STEPS.indexOf(speed)<0) speed=3;
   var P=[], covers=[], shots=[], i=0, playing=false, timer=null, raf=null, phaseStart=0, phaseLen=1, flipPhase=false, lastFocus=null, G={h:200};
 
-  function read(el){var d=el.dataset;return {full:d.full,src:d.src||d.full,title:d.title||'',place:d.place||'',cap:d.caption||'',cam:d.camera||'',time:d.time||'',buy:d.buy||'',story:d.story||'',ar:(+d.w&&+d.h)?(+d.w/+d.h):1.5}}
+  function read(el){var d=el.dataset;return {key:d.key||'',full:d.full,src:d.src||d.full,title:d.title||'',place:d.place||'',cap:d.caption||'',cam:d.camera||'',time:d.time||'',buy:d.buy||'',story:d.story||'',ar:(+d.w&&+d.h)?(+d.w/+d.h):1.5}}
 
   function measure(){
     var W=stage.clientWidth, H=stage.clientHeight, small=W<700;
@@ -158,7 +184,14 @@
       if(p.buy){var b=el('a','','Buy a print ↗');b.href=p.buy;b.target='_blank';b.rel='noopener';links.appendChild(b)}
       back.appendChild(links);
       inner.appendChild(front); inner.appendChild(back); c.appendChild(inner);
-      c.addEventListener('click',function(e){ if(e.target.closest('a')||dragMoved) return; if(n===i) flip(c); else go(n) });
+      // One tap flips the middle photo; a double tap loves it (the heart), without flipping.
+      c.addEventListener('click',function(e){
+        if(e.target.closest('a')||dragMoved) return;
+        if(n!==i){ clearTimeout(tapT); tapT=null; go(n); return }
+        if(ss.dataset.hearts!=='on'||!p.key){ flip(c); return }
+        if(tapT){ clearTimeout(tapT); tapT=null; love(c,p); return }
+        tapT=setTimeout(function(){ tapT=null; flip(c) },260);
+      });
       stage.insertBefore(c,cap); covers.push(c);
       var s=el('img'); s.alt=p.title; classicBox.appendChild(s); shots.push(s);
     });
@@ -186,7 +219,8 @@
     var p=P[i];
     cap.classList.add('turn'); void cap.offsetWidth;
     $('kssT').textContent=p.title; $('kssP').textContent=p.place; $('kssX').textContent=p.cap;
-    $('kssHint').textContent=capMode==='flip'?(playing?'Each photo turns over to show its story':'Tap the photo to turn it over'):'Tap the photo to flip it and read more';
+    var dbl=ss.dataset.hearts==='on'?' · double-tap to love it':'';
+    $('kssHint').textContent=(capMode==='flip'?(playing?'Each photo turns over to show its story':'Tap the photo to turn it over'):'Tap the photo to flip it and read more')+dbl;
     requestAnimationFrame(function(){cap.classList.remove('turn')});
     $('kssCount').textContent=(i+1)+' of '+P.length;
     var sc=$('kssScrub'); sc.value=i; sc.style.setProperty('--pct',(P.length>1?i/(P.length-1)*100:0)+'%');
@@ -196,6 +230,13 @@
     ss.style.setProperty('--kss-kb',(speed+2)+'s');
   }
   function flip(c,on){ c=c||covers[i]; if(!c) return; if(style!=='flow'&&on!==false) return; c.classList.toggle('flipped',on); ss.classList.toggle('isflipped',covers[i].classList.contains('flipped')) }
+  var tapT=null;
+  function love(c,p){
+    var h=el('span','kss-burst','♥'); h.setAttribute('aria-hidden','true');
+    c.querySelector(c.classList.contains('flipped')?'.kss-back':'.kss-front').appendChild(h);
+    setTimeout(function(){h.remove()},1000);
+    ss.dispatchEvent(new CustomEvent('kss-love',{detail:{key:p.key}}));
+  }
   function go(n){ i=Math.max(0,Math.min(P.length-1,n)); flipPhase=false; layout(); captionAndCounter(); classic(); if(playing) schedule(false) }
   function step(d){ go((i+d+P.length)%P.length) }
 
@@ -223,7 +264,7 @@
   function paintSpeed(){
     var label=speed<=3?'Brisk':speed<=6?'Relaxed':speed<=10?'Slow':'Linger';
     $('kssSpeed').innerHTML=speed+' sec<small>'+label+'</small>';
-    $('kssSlower').disabled=speed>=STEPS[STEPS.length-1]; $('kssFaster').disabled=speed<=STEPS[0];
+    $('kssMore').disabled=speed>=STEPS[STEPS.length-1]; $('kssLess').disabled=speed<=STEPS[0];
   }
   function setSpeed(dir){
     var k=Math.max(0,Math.min(STEPS.length-1,STEPS.indexOf(speed)+dir)); speed=STEPS[k]; store('speed',speed); paintSpeed();
@@ -263,7 +304,7 @@
   $('kssClose').onclick=close;
   $('kssPrev').onclick=function(){step(-1)}; $('kssNext').onclick=function(){step(1)};
   $('kssPlay').onclick=function(){setPlay(!playing)};
-  $('kssSlower').onclick=function(){setSpeed(1)}; $('kssFaster').onclick=function(){setSpeed(-1)};
+  $('kssLess').onclick=function(){setSpeed(-1)}; $('kssMore').onclick=function(){setSpeed(1)};
   $('kssScrub').oninput=function(){go(+this.value)};
   addEventListener('resize',function(){ if(ss.classList.contains('open')) layout() });
   document.addEventListener('keydown',function(e){
@@ -273,8 +314,8 @@
     else if(e.key==='ArrowLeft') step(-1);
     else if(e.key===' '){ e.preventDefault(); setPlay(!playing) }
     else if(e.key==='Enter'&&!/^(BUTTON|A|INPUT)$/.test(e.target.tagName)){ e.preventDefault(); flip() }
-    else if(e.key==='+'||e.key==='=') setSpeed(-1);
-    else if(e.key==='-'||e.key==='_') setSpeed(1);
+    else if(e.key==='+'||e.key==='=') setSpeed(1);
+    else if(e.key==='-'||e.key==='_') setSpeed(-1);
   });
   // Drag or swipe to flick through, like spinning the iPod wheel; a trackpad or mouse wheel works too.
   var dragX=null, dragI=0, dragMoved=false;
