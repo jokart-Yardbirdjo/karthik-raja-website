@@ -430,7 +430,7 @@
       // With a cover and a back cover, the pages between them must come in pairs.
       if ((pages.length + 1) % 2 === 1) { const f = h('div', 'mg-page mg-flow mg-blank', '<div class="mg-body"><p>#BeautifulWorld</p></div>'); addPage(f, 'flow'); }
       anchor = 'back';
-      const back = h('div', 'mg-page mg-back', `<div><p class="mg-k">Karthik Raja</p><h2>#BeautifulWorld</h2><p class="mg-bq">Every part of this world is beautiful. Go and see it for yourself.</p><p class="mg-blinks"><a href="${esc(backHref)}">More stories</a>${galHref ? ` · <a href="${esc(galHref)}">The galleries</a>` : ''}</p><button type="button" class="mg-again" data-go="0">↺ Back to the cover</button></div>`);
+      const back = h('div', 'mg-page mg-back', `<div><p class="mg-k">Travel stories</p><h2>Karthik Raja</h2><p class="mg-bq">“Every part of this world is beautiful. Go and see this #BeautifulWorld for yourself, and you'll realize we are all #MoreAlike than different.”</p><p class="mg-blinks"><a href="${esc(backHref)}">More stories</a>${galHref ? ` · <a href="${esc(galHref)}">The galleries</a>` : ''}</p><span class="mg-bact"><button type="button" data-blog=".kr-engage">♡ Love &amp; comments</button><button type="button" data-blog=".kd-story">Join the Dispatch</button></span><button type="button" class="mg-again" data-go="0">↺ Back to the cover</button></div>`);
       back.dataset.density = 'hard';
       addPage(back, 'hard');
 
@@ -497,6 +497,8 @@
       document.body.append(view);
       stage = view.querySelector('.mg-stage');
       view.addEventListener('click', (e) => {
+        const bl = e.target.closest('[data-blog]');
+        if (bl) { e.preventDefault(); e.stopPropagation(); setMode('blog'); const to = () => { const t = document.querySelector(bl.dataset.blog); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'instant' }); }; setTimeout(to, 60); setTimeout(to, 500); return; }
         const g = e.target.closest('[data-go]');
         if (g) { e.preventDefault(); e.stopPropagation(); if (g.classList.contains('mg-tocb')) go(1); else go(g.dataset.go); return; }
         if (e.target.closest('.mg-prev')) flip?.flipPrev(); else if (e.target.closest('.mg-next')) flip?.flipNext();
@@ -526,8 +528,11 @@
   })();
 
   // ---------- 5. Start in the reader's mode ----------
+  // A reader's own choice wins. Otherwise: Magazine on computers and tablets, Blog on phones
+  // (a phone is a screen under 600px on its short side).
   let want = new URL(location.href).searchParams.get('read');
   if (!want) try { want = localStorage.getItem(KEY); } catch {}
+  if (!want) want = Math.min(screen.width, screen.height) >= 600 ? 'magazine' : 'blog';
   root.dataset.read = 'blog';
   $$('.rm-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === 'blog')));
   if (want && want !== 'blog') setMode(want, false);
