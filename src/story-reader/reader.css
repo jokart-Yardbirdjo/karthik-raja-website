@@ -32,7 +32,9 @@ html.rv-lock,html.rv-lock body{overflow:hidden}
 /* ---------- Magazine ---------- */
 .mg-view{background:radial-gradient(ellipse at 50% 40%,#e9e4da 0%,#d9d2c5 100%);color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mg-view{background:radial-gradient(ellipse at 50% 40%,#2a2825 0%,#151412 100%)}}
-.mg-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.mg-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mg-view{overscroll-behavior:none}
+.mg-book img{-webkit-user-drag:none}
 .mg-loading{font:italic 400 20px/1.4 var(--display);color:var(--muted)}
 .mg-book .stf__item{box-shadow:0 24px 50px -28px rgba(0,0,0,.5)}
 .mg-nav{position:absolute;left:0;right:0;top:56px;bottom:0;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
