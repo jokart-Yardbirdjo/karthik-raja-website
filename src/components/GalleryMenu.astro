@@ -15,7 +15,9 @@ const label = i > -1 ? c.galleries[i].title : `${c.title} galleries`;
 ---
 <div class="gm-bar">
   <div class="gm-in">
-    <a class="gm-crumb" href={`${base}/galleries/${c.slug}/`}>{c.title}</a>
+    {i > -1
+      ? <a class="gm-crumb" href={`${base}/galleries/${c.slug}/`}>{c.title}</a>
+      : <a class="gm-crumb" href={`${base}/galleries/`}>All galleries</a>}
     <div class="gm-mid">
       {i > -1 && <a class="gm-arrow" href={prev ? href(prev) : undefined} aria-disabled={prev ? undefined : 'true'} aria-label={prev ? `Previous gallery: ${prev.title}` : 'No previous gallery'}>‹</a>}
       <button class="gm-cur" type="button" data-gm-open aria-haspopup="dialog">{label} <span aria-hidden="true">▾</span></button>

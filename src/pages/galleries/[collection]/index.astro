@@ -16,7 +16,6 @@ const total = c.total;
     <img src={cv.src} srcset={cv.srcset} sizes="100vw" alt={cv.title} />
     <div class="shade"></div>
     <div class="wrap txt">
-      <p class="crumbs"><a href={`${base}/galleries/`}>Galleries</a> / {c.title}</p>
       <h1>{c.title}</h1>
       <p class="meta">{c.year} · {c.galleries.length} galleries · {total} photographs</p>
       <div class="ctas">
@@ -58,8 +57,6 @@ const total = c.total;
   .col-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 40%,rgba(0,0,0,.7))}
   .txt{position:absolute;left:0;right:0;bottom:44px}
-  .crumbs{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0 0 16px}
-  .crumbs a{text-decoration:none}
   h1{font:300 clamp(56px,9vw,120px)/.95 var(--display);margin:0 0 12px}
   .meta{font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin:0 0 26px}
   .ctas{display:flex;gap:12px;flex-wrap:wrap}

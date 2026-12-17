@@ -4,7 +4,7 @@
     "title": "New Mexico",
     "year": "2026",
     "story": "new-mexico-holy-faith-and-high-roads",
-    "cover": 151,
+    "cover": 147,
     "albums": [
       {
         "path": "/Explore/Americancities/Santa-Fe-New-Mexico",
@@ -34,14 +34,14 @@
     "year": "2026",
     "folder": "/Explore/Worldgalleries/Mauritius",
     "story": "mauritius-inside-the-reef",
-    "cover": 8
+    "cover": 120
   },
   {
     "slug": "ireland",
     "title": "Ireland",
     "year": "2026",
     "story": "ireland-dublin-and-beyond",
-    "cover": 101,
+    "cover": 22,
     "albums": [
       {
         "path": "/Explore/Worldgalleries/Ireland/Ireland-Dublin",
@@ -74,7 +74,7 @@
     "title": "Bahamas",
     "year": "2026",
     "story": "bahamas-spring-break",
-    "cover": 116,
+    "cover": 39,
     "cleanCaptions": true,
     "albums": [
       {
@@ -88,7 +88,7 @@
     "title": "Singapore",
     "year": "2025",
     "story": "singapore-layers-light-and-living-history",
-    "cover": 32,
+    "cover": 87,
     "cleanCaptions": true,
     "albums": [
       {

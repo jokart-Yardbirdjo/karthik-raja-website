@@ -147,17 +147,15 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
             <figure class="print" style={`--ar:${art[0].w / art[0].h}`}>
               <img src={art[0].src} alt={art[0].title} width={art[0].w} height={art[0].h} loading="lazy" decoding="async" />
             </figure>
-            <div class="lamp" aria-hidden="true"><i></i><b></b></div>
-            <div class="sofa" aria-hidden="true"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="cush a"></i><i class="cush b"></i></div>
-            <div class="plant" aria-hidden="true"><i></i><b></b></div>
           </div>
           <div class="floor" aria-hidden="true"></div>
-          <p class="fa-scale">Sofa shown 7 ft wide</p>
+          <svg class="person" viewBox="0 0 24 69" aria-hidden="true"><circle cx="12" cy="5" r="3.9"/><path d="M12 10.2C9.6 10.2 7.6 10.6 6.4 11.4 5.2 12.2 4.8 13.6 4.7 15.6L4.3 32.8M12 10.2C14.4 10.2 16.4 10.6 17.6 11.4 18.8 12.2 19.2 13.6 19.3 15.6L19.7 32.8M7 16.5 7.3 36.8 8.2 67.6H11.2L11.9 42.5H12.1L12.8 67.6H15.8L16.7 36.8 17 16.5M7.3 36.8H16.7"/></svg>
+          <p class="fa-scale">Figure shown 5 ft 9 in tall</p>
         </div>
         <div class="fa-txt">
           <p class="row-k">Fine Art Collection</p>
           <h2 id="fa-t" class="fa-t">How will this look on your walls?</h2>
-          <p class="fa-l">A small collection of my strongest frames, printed big on fine art paper, metal or canvas. Pick a photograph and a size, and see it over the sofa.</p>
+          <p class="fa-l">A small collection of my strongest frames, printed big on fine art paper, metal or canvas. Pick a photograph and a size, and see it on a wall, to scale.</p>
           <div class="fa-ctl">
           <div class="fa-picks" role="radiogroup" aria-label="Choose a photograph">
             {art.map((p, i) => (
@@ -311,32 +309,19 @@ const licenseMail = `mailto:${site.email}?subject=${encodeURIComponent('Licensin
   @media (max-width:600px){.track{--pad:16px}}
   @media (max-width:700px){.row{padding-top:72px}.row-btn{display:none}.row-all{margin:0}.track{gap:14px}.ov{padding:70px 20px 20px}}
 
-  /* Fine Art teaser: a print over a sofa, to scale */
+  /* Fine Art teaser: a print on a plain wall beside a standing figure, to scale */
   .fa{background:var(--paper-2);padding:104px 0}
   .fa-in{display:grid;grid-template-columns:1.6fr 1fr;gap:64px;align-items:center}
   .fa-room{position:relative;aspect-ratio:4/3;overflow:hidden;background:#e9e4dc;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
   .wall{position:absolute;inset:0 0 8% 0;background:linear-gradient(180deg,#efebe4 0,#e4ded4 100%)}
-  .floor{position:absolute;left:0;right:0;bottom:0;height:8%;background:linear-gradient(180deg,#b79c7c,#a38766)}
-  /* Scale: the sofa is 84 in (7 ft) wide = 66% of the room, so 1 in = 66/84 % of the room's width. */
-  .print{--in:48;--ar:1.5;position:absolute;left:50%;bottom:40%;margin:0;transform:translateX(-50%);width:calc(var(--in) * 66% / 84 * min(1, var(--ar)));max-width:none;padding:0;background:#fff;box-shadow:0 12px 24px -8px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.15);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:8%;background:#dcd4c7;border-top:3px solid #f3efe8}
+  /* Scale: 1 in = 66/84 % of the room's width (the room is about 127 in wide, 95 in tall).
+     The print hangs centered 57 in above the floor (64.9% of the wall's height); the figure is 69 in tall. */
+  .print{--in:48;--ar:1.5;position:absolute;left:50%;bottom:64.9%;margin:0;transform:translate(-50%,50%);width:calc(var(--in) * 66% / 84 * min(1, var(--ar)));max-width:none;padding:0;background:#fff;box-shadow:0 12px 24px -8px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.15);transition:width .6s cubic-bezier(.2,.7,.2,1)}
   .print img{width:100%;aspect-ratio:var(--ar);object-fit:cover;transition:opacity .35s}
   .print.fade img{opacity:0}
-  .sofa{position:absolute;left:17%;width:66%;bottom:0;height:34%}
-  .sofa i{position:absolute;display:block;background:#5f6f6a;border-radius:10px}
-  .sofa .back{left:6%;right:6%;top:0;height:62%;background:#57665f}
-  .sofa .seat{left:0;right:0;top:48%;height:36%;background:#66766f}
-  .sofa .arm{top:26%;width:9%;height:58%;background:#4f5d57}
-  .sofa .arm.l{left:0}.sofa .arm.r{right:0}
-  .sofa .cush{top:14%;width:16%;height:40%;border-radius:8px;background:#c9a46e}
-  .sofa .cush.a{left:13%;transform:rotate(-8deg)}.sofa .cush.b{right:13%;transform:rotate(7deg);background:#d9cfc0}
-  .sofa::after{content:"";position:absolute;left:5%;right:5%;bottom:-6%;height:10%;background:repeating-linear-gradient(90deg,#3c3a36 0 3%,transparent 3% 94%,#3c3a36 94% 97%,transparent 97%)}
-  .lamp{position:absolute;left:1.5%;bottom:0;width:9%;height:72%}
-  .lamp i{position:absolute;left:48%;bottom:0;width:3px;height:82%;background:#3c3a36}
-  .lamp b{position:absolute;left:0;right:0;top:0;height:20%;background:#f4ead6;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 0 40px rgba(255,220,160,.6)}
-  .plant{position:absolute;right:1%;bottom:0;width:13%;height:44%}
-  .plant b{position:absolute;left:20%;right:20%;bottom:0;height:30%;background:#b4836a;border-radius:2px 2px 8px 8px}
-  .plant i{position:absolute;left:0;right:0;top:0;height:76%;background:radial-gradient(circle at 30% 40%,#6c8a5c 0 28%,transparent 29%),radial-gradient(circle at 70% 30%,#5d7c4f 0 30%,transparent 31%),radial-gradient(circle at 50% 70%,#7a9768 0 32%,transparent 33%)}
-  .fa-scale{position:absolute;right:12px;bottom:8px;margin:0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+  .person{position:absolute;left:9%;bottom:8%;width:calc(24 * 66% / 84);height:auto;fill:none;stroke:#9c9283;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+  .fa-scale{position:absolute;right:12px;bottom:8px;margin:0;font:500 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
   .fa-t{font:300 clamp(36px,4.4vw,58px)/1.04 var(--display);margin:0 0 18px}
   .fa-l{font:400 18px/1.6 var(--serif);color:var(--ink-2);margin:0 0 26px}
   .fa-picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
