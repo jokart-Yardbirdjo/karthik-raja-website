@@ -45,9 +45,9 @@ const total = c.total;
       <div class="share-row"><Share url={`${siteUrl}/galleries/${c.slug}/`} title={`${c.title}: photographs by Karthik Raja`} image={cv?.src} label="Share these galleries" /></div>
     </Comments>
   </div>
-  <div id="allPhotos" data-lb-group hidden>
+  <div id="allPhotos" data-lb-group data-lb-label={c.title} hidden>
     {c.all.map((p) => (
-      <a data-lb data-key={p.key} data-full={p.full} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
+      <a data-lb data-key={p.key} data-full={p.full} data-src={p.src} data-w={p.w} data-h={p.h} data-title={p.title} data-place={p.place} data-caption={p.caption} data-camera={p.camera} data-time={p.time}
         data-buy={p.buy} data-share={p.share} data-story={p.storyHref ?? undefined}></a>
     ))}
   </div>
