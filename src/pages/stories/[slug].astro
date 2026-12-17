@@ -15,6 +15,9 @@ import Comments from '../../components/Comments.astro';
 import Dispatch from '../../components/Dispatch.astro';
 import immersiveCss from '../../story-immersive/immersive.css?raw';
 import immersiveJs from '../../story-immersive/immersive.js?raw';
+import readerCss from '../../story-reader/reader.css?raw';
+import readerJs from '../../story-reader/reader.js?raw';
+import pageFlipUrl from 'page-flip/dist/js/page-flip.browser.js?url';
 
 export function getStaticPaths() {
   return stories.map((s) => ({ params: { slug: s.slug } }));
@@ -189,7 +192,7 @@ const css = `<style>
 .stops-box.can-l .stops-edge.l,.stops-box.can-r .stops-edge.r{opacity:1}
 @media (max-width:700px){.stops-ctl{display:none}}
 </style>`;
-html = html.replace('</head>', () => `${analyticsHead}\n${og}\n${css}\n<style>${immersiveCss}</style>\n</head>`);
+html = html.replace('</head>', () => `${analyticsHead}\n${og}\n${css}\n<style>${immersiveCss}</style>\n<style>${readerCss}</style>\n</head>`);
 const barJs = `(function(){
 var sh=document.querySelector('.ab-share');
 if(sh)sh.addEventListener('click',function(){var u=location.href.split('#')[0];
@@ -210,7 +213,7 @@ var box=document.querySelector('.stops-box');if(box){var tr=box.querySelector('.
 const itinJs = `(function(){var d=document.querySelector('#itinerary details');if(!d)return;
 function o(){if(location.hash==='#itinerary')d.open=true}o();addEventListener('hashchange',o);
 document.addEventListener('click',function(e){if(e.target.closest('a[href="#itinerary"]'))d.open=true})})();`;
-html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${immersiveJs}</script>\n<script>${itinJs}</script>\n<script>${barJs}</script>\n</body>`);
+html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${immersiveJs}</script>\n<script>window.KR_PAGEFLIP_SRC=${JSON.stringify(pageFlipUrl)};${readerJs}</script>\n<script>${itinJs}</script>\n<script>${barJs}</script>\n</body>`);
 
 const cut = html.indexOf('<p class="colophon">');
 const before = cut > -1 ? html.slice(0, cut) : html;
