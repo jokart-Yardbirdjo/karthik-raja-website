@@ -91,10 +91,8 @@
     const from = mode; mode = m;
     root.dataset.read = m;
     $$('.rm-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-    if (save) try { localStorage.setItem(KEY, m); } catch {}
-    const u = new URL(location.href);
-    if (m === 'blog') u.searchParams.delete('read'); else u.searchParams.set('read', m);
-    history.replaceState(history.state, '', u);
+    // A switch is remembered for this visit only, so the next visit opens in the device's default.
+    if (save) try { sessionStorage.setItem(KEY, m); } catch {}
     if (m === 'magazine') Magazine.open(); else Magazine.close();
     if (m === 'text') Text.open(); else Text.close();
     if (m === 'blog' && from !== 'blog') window.dispatchEvent(new Event('resize'));
@@ -477,6 +475,13 @@
       book.style.setProperty('--fs', `${Math.max(12.5, Math.min(17, P.w / 31))}px`);
       let start = 0;
       if (keep) { const i = pages.findIndex((p) => p.anchor === keep); if (i > 0) start = i; }
+      if (!P.two) {
+        flip = soloBook(book, pages.map((p) => p.el), start);
+        fstate = 'read';
+        flip.on('flip', counter);
+        built = true; counter();
+        return;
+      }
       flip = new window.St.PageFlip(book, {
         width: P.w, height: P.h, size: 'fixed', showCover: true, usePortrait: !P.two, autoSize: true,
         maxShadowOpacity: 0.3, flippingTime: P.two ? 750 : 550, mobileScrollSupport: false, startPage: start, drawShadow: true,
@@ -496,6 +501,58 @@
     // The book measures itself from the screen; while the Blog or Text view is showing it is hidden
     // and measures nothing, so measure again whenever it is shown.
     const touchy = matchMedia('(pointer: coarse)').matches;
+
+    // One page at a time (phones, portrait tablets): the page turns over on its left edge like a
+    // magazine page, using only transforms so the phone's graphics chip does the work, and it
+    // follows the finger while dragging.
+    const soloBook = (bookEl, pages, start) => {
+      let i = Math.max(0, Math.min(start, pages.length - 1)), busy = false, drag = null;
+      const subs = [];
+      bookEl.classList.add('mg-solo');
+      const set = (p, deg) => { p.style.transform = `rotateY(${deg}deg)`; p.style.setProperty('--shade', String(Math.min(1, Math.abs(deg) / 90) * 0.35)); };
+      const show = () => pages.forEach((p, j) => {
+        const near = j >= i - 1 && j <= i + 1;
+        p.style.display = near ? '' : 'none';
+        p.style.zIndex = j === i ? 3 : j === i - 1 ? 4 : 2;
+        set(p, j < i ? -180 : 0);
+      });
+      const emit = () => subs.forEach((f) => f({ data: i }));
+      const animate = (p, to, done) => {
+        busy = true;
+        p.classList.add('mg-anim');
+        requestAnimationFrame(() => set(p, to));
+        let ended = false;
+        const end = () => { if (ended) return; ended = true; p.classList.remove('mg-anim'); busy = false; done(); };
+        p.addEventListener('transitionend', end, { once: true });
+        setTimeout(end, 700);
+      };
+      const next = () => { if (busy || i >= pages.length - 1) return; animate(pages[i], -180, () => { i++; show(); emit(); }); };
+      const prev = () => { if (busy || i <= 0) return; animate(pages[i - 1], 0, () => { i--; show(); emit(); }); };
+      show();
+      return {
+        flipNext: next, flipPrev: prev,
+        flip: (k) => { k = Math.max(0, Math.min(+k, pages.length - 1)); if (k === i + 1) return next(); if (k === i - 1) return prev(); i = k; show(); emit(); },
+        turnToPage: (k) => { i = k; show(); emit(); },
+        getCurrentPageIndex: () => i, getPageCount: () => pages.length, getOrientation: () => 'portrait',
+        on: (ev, f) => { if (ev === 'flip') subs.push(f); }, getUI: () => ({ update() {} }), destroy() {},
+        busy: () => busy,
+        // Dragging: dir 1 turns forward, -1 back; f runs 0 to 1.
+        drag(dir, f) {
+          if (busy) return false;
+          const j = dir > 0 ? i : i - 1;
+          if (j < 0 || (dir > 0 && i >= pages.length - 1)) return false;
+          drag = { dir, p: pages[j] };
+          set(drag.p, dir > 0 ? -180 * f : -180 + 180 * f);
+          return true;
+        },
+        release(go) {
+          if (!drag) return;
+          const { dir, p } = drag; drag = null;
+          if (go) dir > 0 ? animate(p, -180, () => { i++; show(); emit(); }) : animate(p, 0, () => { i--; show(); emit(); });
+          else animate(p, dir > 0 ? 0 : -180, () => {});
+        },
+      };
+    };
     const relayout = () => {
       if (!flip) return;
       requestAnimationFrame(() => {
@@ -510,7 +567,7 @@
       view.innerHTML = `<div class="rv-bar"><a class="rv-back" href="${esc(backHref)}">← Stories</a><span class="rv-t">${esc(story.titleText)}</span><div class="rm-switch">${switchHtml}</div><button type="button" class="mg-tocb" data-go="1">Contents</button></div>
 <div class="mg-stage"><p class="mg-loading">Setting the pages…</p></div>
 <div class="mg-nav"><button type="button" class="mg-prev" aria-label="Previous page">‹</button><span class="mg-count"></span><button type="button" class="mg-next" aria-label="Next page">›</button></div>
-<p class="mg-hint" hidden>Drag a page corner, swipe, or use the ← → keys to turn the page.</p>`;
+<p class="mg-hint" hidden>${matchMedia('(pointer: coarse)').matches ? 'Tap the right or left side, or swipe, to turn the page.' : 'Click a page, drag its corner, or use the ← → keys to turn the page.'}</p>`;
       document.body.append(view);
       stage = view.querySelector('.mg-stage');
       view.addEventListener('click', (e) => {
@@ -520,23 +577,49 @@
         if (g) { e.preventDefault(); e.stopPropagation(); if (g.classList.contains('mg-tocb')) go(1); else go(g.dataset.go); return; }
         if (e.target.closest('.mg-prev')) flip?.flipPrev(); else if (e.target.closest('.mg-next')) flip?.flipNext();
       });
-      // Touch screens: tap the left side to go back, the right side to go forward, or swipe.
+      // Touch screens, and the one-page book with any pointer: tap the left side to go back and
+      // the right side to go forward, or drag the page over.
       let down = null;
-      stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
-      stage.addEventListener('pointerup', (e) => {
-        const d = down; down = null;
-        if (!d || !flip || !touchy || e.target.closest('a,button')) return;
+      const solo = () => flip && flip.drag;
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button > 0 || (!touchy && !solo()) || e.target.closest('a,button')) { down = null; return; }
+        down = { x: e.clientX, y: e.clientY, t: Date.now(), dragging: 0 };
+      });
+      stage.addEventListener('pointermove', (e) => {
+        const d = down; if (!d || !solo()) return;
         const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (!d.dragging) {
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+          const dir = dx < 0 ? 1 : -1;
+          if (!flip.drag(dir, 0)) { down = null; return; }
+          d.dragging = dir;
+          try { stage.setPointerCapture(e.pointerId); } catch {}
+        }
+        const w = stage.querySelector('.mg-solo')?.offsetWidth || 360;
+        flip.drag(d.dragging, Math.max(0, Math.min(1, (d.dragging > 0 ? -dx : dx) / w)));
+      });
+      const up = (e, cancel) => {
+        const d = down; down = null;
+        if (!d || !flip) return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y, dt = Date.now() - d.t;
+        if (d.dragging) {
+          const w = stage.querySelector('.mg-solo')?.offsetWidth || 360;
+          const f = (d.dragging > 0 ? -dx : dx) / w;
+          flip.release(!cancel && (f > 0.3 || (f > 0.08 && dt < 300)));
+          return;
+        }
+        if (cancel || e.target.closest('a,button')) return;
         let dir = 0;
         if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) dir = dx < 0 ? 1 : -1;
-        else if (Math.hypot(dx, dy) < 12 && Date.now() - d.t < 500) {
+        else if (Math.hypot(dx, dy) < 12 && dt < 500) {
           const r = stage.getBoundingClientRect();
           dir = e.clientX < r.left + r.width * (flip.getOrientation() === 'landscape' ? 0.5 : 0.35) ? -1 : 1;
         }
-        if (!dir || fstate === 'flipping') return;
+        if (!dir || fstate === 'flipping' || flip.busy?.()) return;
         dir > 0 ? flip.flipNext() : flip.flipPrev();
-      });
-      stage.addEventListener('pointercancel', () => { down = null; });
+      };
+      stage.addEventListener('pointerup', (e) => up(e, false));
+      stage.addEventListener('pointercancel', (e) => up(e, true));
       let t;
       addEventListener('resize', () => { if (mode !== 'magazine') return; clearTimeout(t); t = setTimeout(render, 250); });
       document.addEventListener('keydown', (e) => {
@@ -562,10 +645,10 @@
   })();
 
   // ---------- 5. Start in the reader's mode ----------
-  // A reader's own choice wins. Otherwise: Magazine on computers and tablets, Blog on phones
-  // (a phone is a screen under 600px on its short side).
+  // A ?read= link or the reader's switch during this visit wins. Otherwise: Magazine on computers
+  // and tablets, Blog on phones (a phone is a screen under 600px on its short side).
   let want = new URL(location.href).searchParams.get('read');
-  if (!want) try { want = localStorage.getItem(KEY); } catch {}
+  if (!want) try { want = sessionStorage.getItem(KEY); localStorage.removeItem(KEY); } catch {}
   if (!want) want = Math.min(screen.width, screen.height) >= 600 ? 'magazine' : 'blog';
   root.dataset.read = 'blog';
   $$('.rm-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === 'blog')));
