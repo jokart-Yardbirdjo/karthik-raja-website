@@ -43,13 +43,23 @@ async function main() {
   };
   let id = IG_ID;
   if (!id) {
-    // A system-user token's /me is the system user, not the Instagram account, so look the account up.
+    // A system-user token's /me is the system user, not the Instagram account, so find the account:
+    // first the accounts assigned to it, else the Instagram accounts the token's permissions name.
     const site = JSON.parse(await readFile(new URL('../src/data/site.json', import.meta.url), 'utf8'));
     const handle = (site.instagram?.handle || '').toLowerCase();
-    const accts = (await (await get(api('me/assigned_instagram_accounts', { fields: 'id,username' }))).json()).data || [];
+    let accts = [];
+    try { accts = (await (await get(api('me/assigned_instagram_accounts', { fields: 'id,username' }))).json()).data || []; } catch {}
+    if (!accts.length) {
+      const dbg = (await (await get(api('debug_token', { input_token: TOKEN }))).json()).data || {};
+      const ids = [...new Set((dbg.granular_scopes || []).filter((g) => /^instagram_/.test(g.scope)).flatMap((g) => g.target_ids || []))];
+      for (const x of ids) {
+        try { accts.push(await (await get(api(x, { fields: 'id,username' }))).json()); } catch {}
+      }
+    }
     const acct = accts.find((a) => (a.username || '').toLowerCase() === handle) || (accts.length === 1 ? accts[0] : null);
-    if (!acct) throw new Error(`the token has no Instagram account @${handle} assigned (found ${accts.map((a) => '@' + a.username).join(', ') || 'none'})`);
+    if (!acct) throw new Error(`the token has no Instagram account @${handle} (found ${accts.map((a) => '@' + a.username).join(', ') || 'none'}); set INSTAGRAM_USER_ID`);
     id = acct.id;
+    console.log(`[instagram] using @${acct.username} (${id})`);
   }
   const u = api(`${id}/media`);
   u.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp');
