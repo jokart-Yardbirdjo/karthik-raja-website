@@ -10,6 +10,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 
 const TOKEN = process.env.INSTAGRAM_TOKEN;
 const COUNT = 6;
+const MAX = 1080; // longest side of the saved copy; tiles are small, and full-size originals stay off the site
 const API = 'https://graph.facebook.com/v26.0';
 // Optional: the Instagram account's id. Without it, the account assigned to the token
 // whose username matches site.json's Instagram handle is used.
@@ -32,6 +33,15 @@ async function get(url) {
 function short(caption = '') {
   const line = caption.split('\n').map((s) => s.trim()).find((s) => s && !/^[#@.\s]+$/.test(s) && !s.startsWith('#')) || '';
   return line.replace(/(^|\s)[#@][\w.]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 140);
+}
+
+// Shrinks each picture to MAX px on its longest side. Without sharp, only small files are kept.
+let sharp = null;
+try { sharp = (await import('sharp')).default; } catch {}
+async function shrink(buf) {
+  if (sharp) return sharp(buf).rotate().resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  if (buf.length > 400_000) throw new Error('picture too large to keep without resizing (sharp is not installed)');
+  return buf;
 }
 
 async function main() {
@@ -78,7 +88,7 @@ async function main() {
       const r = await get(src);
       if (!/^image\//.test(r.headers.get('content-type') || '')) continue;
       const file = `${m.id}.jpg`;
-      await writeFile(new URL(file, imgDir), Buffer.from(await r.arrayBuffer()));
+      await writeFile(new URL(file, imgDir), await shrink(Buffer.from(await r.arrayBuffer())));
       posts.push({
         id: m.id,
         type: m.media_type, // IMAGE, CAROUSEL_ALBUM or VIDEO

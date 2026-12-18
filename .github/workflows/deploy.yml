@@ -29,6 +29,8 @@ jobs:
         run: node scripts/fetch-smugmug.mjs
         env:
           SMUGMUG_API_KEY: ${{ secrets.SMUGMUG_API_KEY }}
+      - name: Install packages (Instagram pictures are resized with sharp)
+        run: npm ci
       - name: Load latest Instagram posts
         run: node scripts/fetch-instagram.mjs
         env:
