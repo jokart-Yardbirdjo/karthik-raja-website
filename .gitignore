@@ -4,3 +4,5 @@ dist/
 .env
 .env.*
 *-debug.log
+public/instagram/
+src/data/instagram.json
