@@ -1,15 +1,19 @@
 // Fetches the latest Instagram posts for the home page strip, at build time.
-// Uses the official Instagram API (Instagram Login) with the INSTAGRAM_TOKEN secret.
+// Uses the official Instagram API with Unified Login: INSTAGRAM_TOKEN is a system-user
+// access token from Karthik's Meta business portfolio. It does not expire.
 // Each post's picture is downloaded into public/instagram/, so the live site serves
 // its own copies: visitors' browsers never load anything from Instagram or Meta.
 // Writes src/data/instagram.json. Without a token, or if Instagram fails, it writes
 // nothing and the home page shows the plain "Follow on Instagram" link instead.
 // It never fails the build.
-import { writeFile, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 
 const TOKEN = process.env.INSTAGRAM_TOKEN;
 const COUNT = 6;
-const API = 'https://graph.instagram.com';
+const API = 'https://graph.facebook.com/v26.0';
+// Optional: the Instagram account's id. Without it, the account assigned to the token
+// whose username matches site.json's Instagram handle is used.
+const IG_ID = process.env.INSTAGRAM_USER_ID;
 const imgDir = new URL('../public/instagram/', import.meta.url);
 const dataFile = new URL('../src/data/instagram.json', import.meta.url);
 
@@ -32,10 +36,24 @@ function short(caption = '') {
 
 async function main() {
   if (!TOKEN) { console.log('[instagram] no INSTAGRAM_TOKEN, skipping (home page shows the follow link only)'); return; }
-  const u = new URL(`${API}/me/media`);
-  u.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,alt_text');
+  const api = (path, params = {}) => {
+    const u = new URL(`${API}/${path}`);
+    for (const [k, v] of Object.entries({ ...params, access_token: TOKEN })) u.searchParams.set(k, String(v));
+    return u;
+  };
+  let id = IG_ID;
+  if (!id) {
+    // A system-user token's /me is the system user, not the Instagram account, so look the account up.
+    const site = JSON.parse(await readFile(new URL('../src/data/site.json', import.meta.url), 'utf8'));
+    const handle = (site.instagram?.handle || '').toLowerCase();
+    const accts = (await (await get(api('me/assigned_instagram_accounts', { fields: 'id,username' }))).json()).data || [];
+    const acct = accts.find((a) => (a.username || '').toLowerCase() === handle) || (accts.length === 1 ? accts[0] : null);
+    if (!acct) throw new Error(`the token has no Instagram account @${handle} assigned (found ${accts.map((a) => '@' + a.username).join(', ') || 'none'})`);
+    id = acct.id;
+  }
+  const u = api(`${id}/media`);
+  u.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp');
   u.searchParams.set('limit', String(COUNT * 2));
-  u.searchParams.set('access_token', TOKEN);
   const list = (await (await get(u)).json()).data || [];
 
   await rm(imgDir, { recursive: true, force: true });
@@ -58,7 +76,7 @@ async function main() {
         url: m.permalink,
         date: m.timestamp,
         text: short(m.caption),
-        alt: m.alt_text || short(m.caption) || 'Photograph on Instagram',
+        alt: short(m.caption) || 'Photograph on Instagram',
       });
     } catch (e) {
       console.warn(`::warning::[instagram] skipped one post: ${e.message}`);

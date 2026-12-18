@@ -33,6 +33,7 @@ jobs:
         run: node scripts/fetch-instagram.mjs
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
       - uses: withastro/action@v3
   deploy:
     needs: build
