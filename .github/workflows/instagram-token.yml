@@ -1,0 +1,40 @@
+name: Refresh Instagram token
+
+# The Instagram token lasts 60 days. This renews it twice a month and saves the
+# new one back into the INSTAGRAM_TOKEN secret, so the home page strip keeps working.
+# Needs a second secret, SECRETS_WRITE_TOKEN: a fine-grained GitHub token for this
+# repository only, with "Secrets: Read and write" permission.
+# If it fails, GitHub emails the repository owner; the site keeps working, and the
+# strip falls back to the plain Instagram link once the old token runs out.
+on:
+  schedule:
+    - cron: '41 4 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Renew the token and save it
+        env:
+          OLD: ${{ secrets.INSTAGRAM_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_WRITE_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$OLD" ]; then echo "::error::INSTAGRAM_TOKEN secret is not set"; exit 1; fi
+          if [ -z "$GH_TOKEN" ]; then echo "::error::SECRETS_WRITE_TOKEN secret is not set"; exit 1; fi
+          resp=$(curl -sS --get https://graph.instagram.com/refresh_access_token \
+            --data-urlencode grant_type=ig_refresh_token --data-urlencode "access_token=$OLD")
+          NEW=$(printf '%s' "$resp" | jq -r '.access_token // empty')
+          if [ -z "$NEW" ]; then
+            echo "::error::Instagram did not renew the token: $(printf '%s' "$resp" | jq -r '.error.message // "no reason given"')"
+            exit 1
+          fi
+          echo "::add-mask::$NEW"
+          printf '%s' "$NEW" | gh secret set INSTAGRAM_TOKEN --repo "$REPO"
+          days=$(printf '%s' "$resp" | jq -r '(.expires_in // 0) / 86400 | floor')
+          echo "Instagram token renewed; good for $days more days."

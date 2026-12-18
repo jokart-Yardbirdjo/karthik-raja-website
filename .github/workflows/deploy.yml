@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Rebuild daily so new SmugMug uploads and caption edits appear on the site.
+  # Rebuild daily so new SmugMug uploads, caption edits and Instagram posts appear on the site.
   schedule:
     - cron: '17 3 * * *'
 
@@ -29,6 +29,10 @@ jobs:
         run: node scripts/fetch-smugmug.mjs
         env:
           SMUGMUG_API_KEY: ${{ secrets.SMUGMUG_API_KEY }}
+      - name: Load latest Instagram posts
+        run: node scripts/fetch-instagram.mjs
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       - uses: withastro/action@v3
   deploy:
     needs: build
