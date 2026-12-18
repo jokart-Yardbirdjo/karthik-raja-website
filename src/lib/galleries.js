@@ -12,7 +12,8 @@ import { cleanCaption } from './captions.js';
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const siteUrl = (import.meta.env.SITE || '').replace(/\/$/, '') + base;
-const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4', 'X5'];
+// Largest size shown is X4 (2048 px), see scripts/smugmug-normalize.mjs.
+const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function when(iso) {

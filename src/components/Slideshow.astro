@@ -174,7 +174,7 @@ if (kss && enabled()) {
     covers.forEach(function(c){c.remove()}); classicBox.innerHTML=''; covers=[]; shots=[];
     P.forEach(function(p,n){
       var c=el('div','kss-cf'), inner=el('div','kss-in'), front=el('div','kss-face kss-front'), back=el('div','kss-face kss-back');
-      var img=el('img'); img.alt=p.title; img.draggable=false; img.decoding='async';
+      var img=el('img'); img.alt=p.title; if(p.buy) img.dataset.buy=p.buy; img.draggable=false; img.decoding='async';
       img.onload=function(){ if(img.naturalWidth&&Math.abs(img.naturalWidth/img.naturalHeight-p.ar)>.05){p.ar=img.naturalWidth/img.naturalHeight; layout()} };
       front.appendChild(img); front.appendChild(el('div','kss-shade'));
       back.appendChild(el('p','bk-place',p.place)); back.appendChild(el('h3','',p.title)); back.appendChild(el('p','bk-cap',p.cap));
@@ -198,7 +198,7 @@ if (kss && enabled()) {
         tapT=setTimeout(function(){ tapT=null; flip(c); tapFlipped=c; tapFlipAt=performance.now() },280);
       });
       stage.insertBefore(c,cap); covers.push(c);
-      var s=el('img'); s.alt=p.title; classicBox.appendChild(s); shots.push(s);
+      var s=el('img'); s.alt=p.title; if(p.buy) s.dataset.buy=p.buy; classicBox.appendChild(s); shots.push(s);
     });
   }
   function layout(){
