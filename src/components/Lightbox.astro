@@ -121,7 +121,7 @@ if (lbx && enabled()) {
   function data(el){return {full:el.dataset.full,title:el.dataset.title||'',place:el.dataset.place||'',cap:el.dataset.caption||'',cam:el.dataset.camera||'',time:el.dataset.time||'',buy:el.dataset.buy||'',story:el.dataset.story||'',share:el.dataset.share||'',key:el.dataset.key||'',alt:el.dataset.alt||el.dataset.title||''}}
   function show(n,instant){
     i=(n+items.length)%items.length; var d=items[i];
-    var go=function(){img.src=d.full;img.alt=d.alt;img.classList.remove('fading')};
+    var go=function(){img.src=d.full;img.alt=d.alt;img.dataset.buy=d.buy;img.classList.remove('fading')};
     if(instant){go()}else{img.classList.add('fading');setTimeout(go,200)}
     $('lbxCount').textContent=(i+1)+' / '+items.length;
     $('lbxTitle').textContent=d.title; $('lbxPlace').textContent=d.place;

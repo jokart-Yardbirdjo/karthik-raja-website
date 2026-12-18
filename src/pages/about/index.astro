@@ -6,7 +6,7 @@ import site from '../../data/site.json';
 
 const snap = Object.values(import.meta.glob('../../data/smugmug/extras.json', { eager: true }))[0];
 const extras = snap ? (snap.default ?? snap) : {};
-const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4', 'X5'];
+const ORDER = ['S', 'M', 'L', 'XL', 'X2', 'X3', 'X4'];
 const photo = (img, min) => {
   if (!img?.sizes) return null;
   const have = ORDER.filter((k) => img.sizes[k]);

@@ -1,6 +1,8 @@
 // Shape of the SmugMug data saved in src/data/smugmug/<slug>.json.
+// The site never shows a photo larger than X4 (2048 pixels on the long side), even where a
+// SmugMug gallery allows bigger, so the full-size originals stay on SmugMug.
 export const SIZES = { S: 'ImageSizeSmall', M: 'ImageSizeMedium', L: 'ImageSizeLarge', XL: 'ImageSizeXLarge',
-  X2: 'ImageSizeX2Large', X3: 'ImageSizeX3Large', X4: 'ImageSizeX4Large', X5: 'ImageSizeX5Large' };
+  X2: 'ImageSizeX2Large', X3: 'ImageSizeX3Large', X4: 'ImageSizeX4Large' };
 
 export function normalizeImage(img, sd, md) {
   const m = md || {};

@@ -21,7 +21,7 @@
   // ---------- 1. Read the story into a simple model ----------
   const img = (el) => el && {
     src: el.getAttribute('src'), srcset: el.getAttribute('srcset') || '', alt: el.getAttribute('alt') || '',
-    w: +el.getAttribute('width') || 3, h: +el.getAttribute('height') || 2, x: el.dataset.x || '',
+    w: +el.getAttribute('width') || 3, h: +el.getAttribute('height') || 2, x: el.dataset.x || '', buy: el.dataset.buy || '',
   };
   const cap = (fc) => {
     if (!fc) return null;
@@ -270,6 +270,7 @@
         if (im.srcset) { e.srcset = im.srcset; e.sizes = `${Math.round(width)}px`; }
         e.src = im.src;
         if (im.x) e.title = im.x;
+        if (im.buy) e.dataset.buy = im.buy;
         return e;
       };
       const bleed = (im, overlay, cls = '') => {
